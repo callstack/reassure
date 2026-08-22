@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import * as logger from '@callstack/reassure-logger';
 
 export type TestingLibrary = 'react' | 'react-native' | { render: Render; cleanup: Cleanup };
@@ -21,7 +22,8 @@ const defaultConfig: Config = {
   testingLibrary: undefined,
 };
 
-const DEFAULT_OUTPUT_FILE = '.reassure/current.perf';
+const DEFAULT_OUTPUT_DIRECTORY = '.reassure';
+const OUTPUT_FILE_NAME = 'current.perf';
 
 const RENDER_COUNT_MODE_DEFAULTS = {
   runs: 3,
@@ -68,7 +70,11 @@ export function getDefaultWarmupRuns(): number {
 }
 
 export function getOutputFile(): string {
-  return config.outputFile ?? readEnvAtRuntime('REASSURE_OUTPUT_FILE') ?? DEFAULT_OUTPUT_FILE;
+  return (
+    config.outputFile ??
+    readEnvAtRuntime('REASSURE_OUTPUT_FILE') ??
+    join(readEnvAtRuntime('REASSURE_OUTPUT_DIR') ?? DEFAULT_OUTPUT_DIRECTORY, OUTPUT_FILE_NAME)
+  );
 }
 
 function readEnvAtRuntime(name: string): string | undefined {
