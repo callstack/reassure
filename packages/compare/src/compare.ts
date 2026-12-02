@@ -127,12 +127,13 @@ export function loadFile(path: string): MeasureResults {
 /**
  * Compare results between baseline and current entries and categorize.
  */
-function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
+export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   // Unique test scenario names
   const names = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries || {})])];
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
+  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => entry.testPath));
 
   names.forEach((name) => {
     const currentEntry = current.entries[name];
@@ -148,6 +149,15 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
         stability: calculateEntryStability(currentEntry),
       });
     } else if (baselineEntry) {
+      // The current run didn't run this scenario's test file, which still exists, so the scenario wasn't removed.
+      if (
+        baselineEntry.testPath &&
+        !currentTestPaths.has(baselineEntry.testPath) &&
+        fsSync.existsSync(baselineEntry.testPath)
+      ) {
+        return;
+      }
+
       removed.push({
         name,
         type: baselineEntry.type,

@@ -40,7 +40,7 @@ Looking at the example you can notice that test scenarios can be assigned to cer
 - **Meaningless Changes To Duration** shows test scenarios where the performance change is not statistically significant
 - **Changes To Count** shows test scenarios where the render or execution count did change
 - **Added Scenarios** shows test scenarios which do not exist in the baseline measurements
-- **Removed Scenarios** shows test scenarios which do not exist in the current measurements
+- **Removed Scenarios** shows test scenarios which do not exist in the current measurements. A scenario is not listed when the current run skipped its test file and the file still exists, e.g. when you pass Jest a subset of test files
 
 ### Render issues (experimental)
 
