@@ -1,4 +1,5 @@
-import { loadFile } from '../compare';
+import { compareResults, loadFile } from '../compare';
+import type { MeasureEntry } from '../types';
 
 describe('loadFile', () => {
   it('should load results file with header', () => {
@@ -51,5 +52,36 @@ describe('loadFile', () => {
 
     const types = Object.entries(results.entries).map(([_, value]) => value.type);
     expect(types).toEqual(['render', 'render', 'function']);
+  });
+});
+
+describe('compareResults', () => {
+  const entry = (name: string, testPath?: string): MeasureEntry => ({
+    name,
+    testPath,
+    type: 'render',
+    runs: 1,
+    meanDuration: 10,
+    stdevDuration: 0,
+    durations: [10],
+    meanCount: 1,
+    stdevCount: 0,
+    counts: [1],
+  });
+
+  it('should not list scenarios from existing test files the current run skipped as removed', () => {
+    const baseline = {
+      entries: {
+        'skipped file': entry('skipped file', `${__dirname}/../compare.ts`),
+        'deleted file': entry('deleted file', `${__dirname}/deleted.perf-test.tsx`),
+        'ran file': entry('ran file', __filename),
+        'no test path': entry('no test path'),
+      },
+    };
+    const current = { entries: { 'new scenario': entry('new scenario', __filename) } };
+
+    const result = compareResults(current, baseline);
+
+    expect(result.removed.map((item) => item.name)).toEqual(['deleted file', 'no test path', 'ran file']);
   });
 });

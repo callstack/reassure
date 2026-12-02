@@ -22,6 +22,9 @@ export const MeasureEntryScheme = z.object({
   /** Name of the test scenario. */
   name: z.string(),
 
+  /** Test file the scenario is in, relative to the working directory. */
+  testPath: z.string().optional(),
+
   /** Type of the measured characteristic (render, function execution, async function execution). */
   type: z.enum(['render', 'function', 'async function']).default('render'),
 
