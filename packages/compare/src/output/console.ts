@@ -1,5 +1,6 @@
 import * as logger from '@callstack/reassure-logger';
 import type { AddedEntry, CompareResult, CompareEntry, RemovedEntry, SkippedEntry, EntryStability } from '../types';
+import { countBy } from '../utils/array';
 import {
   formatCount,
   formatDuration,
@@ -7,6 +8,7 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  formatScenarioCount,
 } from '../utils/format';
 import type { MeasureMetadata } from '../types';
 
@@ -55,7 +57,7 @@ export function printToConsole(data: CompareResult) {
 
   if (data.skipped.length > 0) {
     logger.log(`\n➡️  Skipped scenarios (not measured in this run): ${data.skipped.length}`);
-    data.skipped.forEach(printRemovedLine);
+    printSkippedLines(data.skipped);
   }
 
   logger.log('\n➡️  Stability');
@@ -109,13 +111,19 @@ function printAddedLine(entry: AddedEntry) {
   );
 }
 
-function printRemovedLine(entry: RemovedEntry | SkippedEntry) {
+function printRemovedLine(entry: RemovedEntry) {
   const { baseline } = entry;
   logger.log(
     ` - ${entry.name} [${entry.type}]: ${formatDuration(baseline.meanDuration)} | ${formatCount(
       baseline.meanCount
     )} | stability ${formatEntryStability(entry.stability)}`
   );
+}
+
+function printSkippedLines(entries: SkippedEntry[]) {
+  countBy(entries, (entry) => entry.baseline.testPath ?? '').forEach(([testPath, count]) => {
+    logger.log(` - ${testPath}: ${formatScenarioCount(count)}`);
+  });
 }
 
 function formatEntryStability(stability: EntryStability) {

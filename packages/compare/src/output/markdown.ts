@@ -9,7 +9,9 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  formatScenarioCount,
 } from '../utils/format';
+import { countBy } from '../utils/array';
 import { joinLines } from '../utils/markdown';
 import type {
   AddedEntry,
@@ -111,7 +113,7 @@ function buildMarkdown(data: CompareResult) {
       ...doc,
       md.heading(`Skipped Entries (${data.skipped.length})`, { level: 3 }),
       'Not measured in this run: the test file still exists, but the current run recorded no entries from it.',
-      buildSummaryTable(data.skipped, { open: false }),
+      buildSkippedTable(data.skipped),
     ];
   }
 
@@ -137,10 +139,16 @@ function buildStabilitySection(data: CompareResult) {
   );
 }
 
-function buildSummaryTable(
-  entries: Array<CompareEntry | AddedEntry | RemovedEntry | SkippedEntry>,
-  options?: { open?: boolean }
-) {
+function buildSkippedTable(entries: SkippedEntry[]) {
+  const rows = countBy(entries, (entry) => entry.baseline.testPath ?? '').map(([testPath, count]) => [
+    md.code(testPath),
+    formatScenarioCount(count),
+  ]);
+
+  return md.disclosure('Show test files', md.table(['Test file', 'Scenarios'], rows), { open: false });
+}
+
+function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: { open?: boolean }) {
   if (!entries.length) return md.italic('There are no entries');
 
   const open = options?.open ?? true;
@@ -155,7 +163,7 @@ function buildSummaryTable(
   return md.disclosure('Show entries', tableContent, { open });
 }
 
-function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry | SkippedEntry>) {
+function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>) {
   if (!entries.length) return '';
 
   const rows = entries.map((entry) => [
@@ -168,14 +176,14 @@ function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEnt
   return md.disclosure('Show details', md.table(tableHeader, rows));
 }
 
-function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
+function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry) {
   if (entry.baseline != null && entry.current != null) return formatDurationChange(entry);
   if (entry.baseline != null) return formatDuration(entry.baseline.meanDuration);
   if (entry.current != null) return formatDuration(entry.current.meanDuration);
   return '';
 }
 
-function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
+function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry) {
   if (entry.baseline != null && entry.current != null)
     return formatCountChange(entry.current.meanCount, entry.baseline.meanCount);
   if (entry.baseline != null) return formatCount(entry.baseline.meanCount);
@@ -183,14 +191,14 @@ function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry | Skip
   return '';
 }
 
-function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
+function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry) {
   return md.joinBlocks([
     entry.baseline != null ? buildDurationDetails('Baseline', entry.baseline, entry.stability.baseline) : '',
     entry.current != null ? buildDurationDetails('Current', entry.current, entry.stability.current) : '',
   ]);
 }
 
-function buildCountDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
+function buildCountDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry) {
   return md.joinBlocks([
     entry.baseline != null ? buildCountDetails('Baseline', entry.baseline) : '',
     entry.current != null ? buildCountDetails('Current', entry.current) : '',

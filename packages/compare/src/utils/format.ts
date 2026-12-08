@@ -136,3 +136,7 @@ export function formatMetadata(metadata?: MeasureMetadata) {
 
   return result;
 }
+
+export function formatScenarioCount(count: number) {
+  return count === 1 ? '1 scenario' : `${count} scenarios`;
+}
