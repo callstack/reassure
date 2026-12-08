@@ -3,6 +3,7 @@ import * as fsSync from 'fs';
 import type {
   AddedEntry,
   RemovedEntry,
+  SkippedEntry,
   CompareEntry,
   CompareResult,
   MeasureResults,
@@ -133,7 +134,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
-  const skipped: RemovedEntry[] = [];
+  const skipped: SkippedEntry[] = [];
   const currentTestPaths = new Set(Object.values(current.entries).map((entry) => entry.testPath));
   const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
@@ -151,7 +152,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
         stability: calculateEntryStability(currentEntry),
       });
     } else if (baselineEntry) {
-      const entry: RemovedEntry = {
+      const entry: RemovedEntry | SkippedEntry = {
         name,
         type: baselineEntry.type,
         baseline: baselineEntry,

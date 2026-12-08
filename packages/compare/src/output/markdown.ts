@@ -11,7 +11,15 @@ import {
   formatDurationChange,
 } from '../utils/format';
 import { joinLines } from '../utils/markdown';
-import type { AddedEntry, CompareEntry, CompareResult, RemovedEntry, MeasureEntry, RenderIssues } from '../types';
+import type {
+  AddedEntry,
+  CompareEntry,
+  CompareResult,
+  RemovedEntry,
+  SkippedEntry,
+  MeasureEntry,
+  RenderIssues,
+} from '../types';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
 
@@ -129,7 +137,10 @@ function buildStabilitySection(data: CompareResult) {
   );
 }
 
-function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: { open?: boolean }) {
+function buildSummaryTable(
+  entries: Array<CompareEntry | AddedEntry | RemovedEntry | SkippedEntry>,
+  options?: { open?: boolean }
+) {
   if (!entries.length) return md.italic('There are no entries');
 
   const open = options?.open ?? true;
@@ -144,7 +155,7 @@ function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEnt
   return md.disclosure('Show entries', tableContent, { open });
 }
 
-function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>) {
+function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry | SkippedEntry>) {
   if (!entries.length) return '';
 
   const rows = entries.map((entry) => [
@@ -157,14 +168,14 @@ function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEnt
   return md.disclosure('Show details', md.table(tableHeader, rows));
 }
 
-function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry) {
+function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
   if (entry.baseline != null && entry.current != null) return formatDurationChange(entry);
   if (entry.baseline != null) return formatDuration(entry.baseline.meanDuration);
   if (entry.current != null) return formatDuration(entry.current.meanDuration);
   return '';
 }
 
-function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry) {
+function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
   if (entry.baseline != null && entry.current != null)
     return formatCountChange(entry.current.meanCount, entry.baseline.meanCount);
   if (entry.baseline != null) return formatCount(entry.baseline.meanCount);
@@ -172,14 +183,14 @@ function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry) {
   return '';
 }
 
-function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry) {
+function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
   return md.joinBlocks([
     entry.baseline != null ? buildDurationDetails('Baseline', entry.baseline, entry.stability.baseline) : '',
     entry.current != null ? buildDurationDetails('Current', entry.current, entry.stability.current) : '',
   ]);
 }
 
-function buildCountDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry) {
+function buildCountDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry | SkippedEntry) {
   return md.joinBlocks([
     entry.baseline != null ? buildCountDetails('Baseline', entry.baseline) : '',
     entry.current != null ? buildCountDetails('Current', entry.current) : '',

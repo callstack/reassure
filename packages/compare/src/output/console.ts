@@ -1,5 +1,5 @@
 import * as logger from '@callstack/reassure-logger';
-import type { AddedEntry, CompareResult, CompareEntry, RemovedEntry, EntryStability } from '../types';
+import type { AddedEntry, CompareResult, CompareEntry, RemovedEntry, SkippedEntry, EntryStability } from '../types';
 import {
   formatCount,
   formatDuration,
@@ -109,7 +109,7 @@ function printAddedLine(entry: AddedEntry) {
   );
 }
 
-function printRemovedLine(entry: RemovedEntry) {
+function printRemovedLine(entry: RemovedEntry | SkippedEntry) {
   const { baseline } = entry;
   logger.log(
     ` - ${entry.name} [${entry.type}]: ${formatDuration(baseline.meanDuration)} | ${formatCount(
