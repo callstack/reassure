@@ -53,6 +53,11 @@ export function printToConsole(data: CompareResult) {
     logger.log(' - (none)');
   }
 
+  if (data.skipped.length > 0) {
+    logger.log(`\n➡️  Skipped scenarios (not measured in this run): ${data.skipped.length}`);
+    data.skipped.forEach(printRemovedLine);
+  }
+
   logger.log('\n➡️  Stability');
   printStability(data);
 

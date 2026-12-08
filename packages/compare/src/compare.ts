@@ -133,7 +133,9 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
+  const skipped: RemovedEntry[] = [];
   const currentTestPaths = new Set(Object.values(current.entries).map((entry) => entry.testPath));
+  const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
   names.forEach((name) => {
     const currentEntry = current.entries[name];
@@ -149,21 +151,20 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
         stability: calculateEntryStability(currentEntry),
       });
     } else if (baselineEntry) {
-      // The current run didn't run this scenario's test file, which still exists, so the scenario wasn't removed.
-      if (
-        baselineEntry.testPath &&
-        !currentTestPaths.has(baselineEntry.testPath) &&
-        fsSync.existsSync(baselineEntry.testPath)
-      ) {
-        return;
-      }
-
-      removed.push({
+      const entry: RemovedEntry = {
         name,
         type: baselineEntry.type,
         baseline: baselineEntry,
         stability: calculateEntryStability(undefined, baselineEntry),
-      });
+      };
+
+      const isSkipped =
+        hasCurrentTestPaths &&
+        !!baselineEntry.testPath &&
+        !currentTestPaths.has(baselineEntry.testPath) &&
+        fsSync.existsSync(baselineEntry.testPath);
+
+      (isSkipped ? skipped : removed).push(entry);
     }
   });
 
@@ -183,9 +184,16 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   );
   added.sort((a, b) => a.name.localeCompare(b.name));
   removed.sort((a, b) => a.name.localeCompare(b.name));
+  skipped.sort((a, b) => a.name.localeCompare(b.name));
 
+  const skippedNames = new Set(skipped.map((entry) => entry.name));
   const currentStability = calculateRunStability(current);
-  const baselineStability = baseline ? calculateRunStability(baseline) : undefined;
+  const baselineStability = baseline
+    ? calculateRunStability({
+        ...baseline,
+        entries: Object.fromEntries(Object.entries(baseline.entries).filter(([name]) => !skippedNames.has(name))),
+      })
+    : undefined;
 
   return {
     metadata: { current: current.metadata, baseline: baseline?.metadata },
@@ -197,6 +205,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     renderIssues,
     added,
     removed,
+    skipped,
     stability: {
       current: currentStability,
       baseline: baselineStability,

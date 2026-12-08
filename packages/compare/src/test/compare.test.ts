@@ -69,19 +69,45 @@ describe('compareResults', () => {
     counts: [1],
   });
 
-  it('should not list scenarios from existing test files the current run skipped as removed', () => {
-    const baseline = {
-      entries: {
-        'skipped file': entry('skipped file', `${__dirname}/../compare.ts`),
-        'deleted file': entry('deleted file', `${__dirname}/deleted.perf-test.tsx`),
-        'ran file': entry('ran file', __filename),
-        'no test path': entry('no test path'),
-      },
-    };
+  const baseline = {
+    entries: {
+      'skipped file': entry('skipped file', `${__dirname}/../compare.ts`),
+      'deleted file': entry('deleted file', `${__dirname}/deleted.perf-test.tsx`),
+      'ran file': entry('ran file', __filename),
+      'no test path': entry('no test path'),
+    },
+  };
+
+  it('should list scenarios from existing test files the current run skipped as skipped, not removed', () => {
     const current = { entries: { 'new scenario': entry('new scenario', __filename) } };
 
     const result = compareResults(current, baseline);
 
     expect(result.removed.map((item) => item.name)).toEqual(['deleted file', 'no test path', 'ran file']);
+    expect(result.skipped.map((item) => item.name)).toEqual(['skipped file']);
+  });
+
+  it('should list every missing scenario as removed when the current run has no test paths', () => {
+    const current = { entries: { 'new scenario': entry('new scenario') } };
+
+    const result = compareResults(current, baseline);
+
+    expect(result.removed.map((item) => item.name)).toEqual([
+      'deleted file',
+      'no test path',
+      'ran file',
+      'skipped file',
+    ]);
+    expect(result.skipped).toEqual([]);
+  });
+
+  it('should leave skipped scenarios out of baseline run stability', () => {
+    const current = { entries: { 'ran file': entry('ran file', __filename) } };
+    const unstableSkipped = { ...entry('skipped file', `${__dirname}/../compare.ts`), durations: [5, 15] };
+
+    const result = compareResults(current, { entries: { ...baseline.entries, 'skipped file': unstableSkipped } });
+
+    expect(result.skipped.map((item) => item.name)).toEqual(['skipped file']);
+    expect(result.stability.baseline?.weightedAverage).toBe(0);
   });
 });

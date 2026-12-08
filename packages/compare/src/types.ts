@@ -84,6 +84,7 @@ export interface CompareResult {
   renderIssues: Array<CompareEntry | AddedEntry>;
   added: AddedEntry[];
   removed: RemovedEntry[];
+  skipped: RemovedEntry[];
   errors: string[];
   warnings: string[];
   stability: CompareStability;

@@ -98,6 +98,15 @@ function buildMarkdown(data: CompareResult) {
     buildDetailsTable(data.removed),
   ];
 
+  if (data.skipped.length) {
+    doc = [
+      ...doc,
+      md.heading(`Skipped Entries (${data.skipped.length})`, { level: 3 }),
+      'Not measured in this run: the test file still exists, but the current run recorded no entries from it.',
+      buildSummaryTable(data.skipped, { open: false }),
+    ];
+  }
+
   doc = [
     ...doc, //
     md.heading('Stability', { level: 3 }),

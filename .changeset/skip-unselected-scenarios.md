@@ -3,4 +3,4 @@
 "@callstack/reassure-measure": minor
 ---
 
-feat: don't report scenarios from test files the current run skipped as removed. `reassure-measure` records each scenario's test file (`testPath`), and `reassure-compare` reports a baseline scenario as removed only when the current run ran its test file or the file no longer exists.
+feat: report scenarios from test files the current run didn't measure as skipped instead of removed. `reassure-measure` records each scenario's test file (`testPath`). `reassure-compare` lists a baseline scenario under "Skipped" when its test file still exists but recorded no entries in the current run, and leaves skipped scenarios out of the baseline run stability.
