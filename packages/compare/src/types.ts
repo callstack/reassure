@@ -90,6 +90,8 @@ export interface CompareStability {
 
 /** Output of compare function. */
 export interface CompareResult {
+  /** `render-count` when the current or baseline file was measured in render count mode (count-only output). */
+  mode: MeasureMode;
   metadata: CompareMetadata;
   significant: CompareEntry[];
   meaningless: CompareEntry[];
@@ -100,5 +102,6 @@ export interface CompareResult {
   skipped: SkippedEntry[];
   errors: string[];
   warnings: string[];
-  stability: CompareStability;
+  /** Omitted in render count mode, where durations are not reported. */
+  stability?: CompareStability;
 }

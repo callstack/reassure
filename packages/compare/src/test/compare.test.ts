@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { compareResults, loadFile } from '../compare';
 import { DuplicatedNamesError } from '../utils/validate';
@@ -54,6 +56,30 @@ describe('loadFile', () => {
 
     expect(error).toBeInstanceOf(DuplicatedNamesError);
     expect(error.message).toMatchSnapshot();
+  });
+
+  it('should read the mode from the header', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reassure-compare-'));
+    const file = path.join(dir, 'current.perf');
+    const entryLine = JSON.stringify({
+      name: 'a',
+      runs: 1,
+      meanDuration: 1,
+      stdevDuration: 0,
+      durations: [1],
+      meanCount: 1,
+      stdevCount: 0,
+      counts: [1],
+    });
+
+    fs.writeFileSync(file, `${JSON.stringify({ metadata: { mode: 'render-count' } })}\n${entryLine}\n`);
+    expect(loadFile(file).metadata?.mode).toBe('render-count');
+
+    fs.writeFileSync(file, `${JSON.stringify({ metadata: { mode: 'invalid' } })}\n${entryLine}\n`);
+    expect(() => loadFile(file)).toThrow();
+
+    fs.writeFileSync(file, `${JSON.stringify({ metadata: {} })}\n${entryLine}\n`);
+    expect(loadFile(file).metadata?.mode).toBeUndefined();
   });
 
   it('should support entries without type', () => {
@@ -141,6 +167,126 @@ describe('compareResults', () => {
     const result = compareResults(current, { entries: { ...baseline.entries, 'skipped file': unstableSkipped } });
 
     expect(result.skipped.map((item) => item.name)).toEqual(['skipped file']);
-    expect(result.stability.baseline?.weightedAverage).toBe(0);
+    expect(result.stability?.baseline?.weightedAverage).toBe(0);
+  });
+});
+
+describe('compareResults modes', () => {
+  const entry = (name: string, overrides: Partial<MeasureEntry> = {}): MeasureEntry => ({
+    name,
+    type: 'render',
+    runs: 3,
+    meanDuration: 10,
+    stdevDuration: 0,
+    durations: [10, 10, 10],
+    meanCount: 1,
+    stdevCount: 0,
+    counts: [1, 1, 1],
+    ...overrides,
+  });
+
+  const entries = (list: MeasureEntry[]) => Object.fromEntries(list.map((item) => [item.name, item]));
+
+  // Same count, but significantly different duration: significant in default mode
+  const defaultCurrent = (mode?: 'default' | 'render-count') => ({
+    metadata: mode ? { mode } : {},
+    entries: entries([
+      entry('same', { meanDuration: 100, durations: [100, 100, 100] }),
+      entry('counted', { meanCount: 3 }),
+    ]),
+  });
+  const defaultBaseline = (mode?: 'default' | 'render-count') => ({
+    metadata: mode ? { mode } : {},
+    entries: entries([entry('same', { stdevDuration: 1 }), entry('counted')]),
+  });
+
+  it('should use default output and report mode "default" for files without mode', () => {
+    const result = compareResults(defaultCurrent(), defaultBaseline());
+
+    expect(result.mode).toBe('default');
+    expect(result.significant.map((item) => item.name)).toEqual(['same']);
+    expect(result.meaningless.map((item) => item.name)).toEqual(['counted']);
+    expect(result.stability).toBeDefined();
+    expect(result.warnings).not.toContainEqual(expect.stringContaining('mode'));
+  });
+
+  it('should use default output for explicit default mode on both sides', () => {
+    const result = compareResults(defaultCurrent('default'), defaultBaseline('default'));
+
+    expect(result.mode).toBe('default');
+    expect(result.significant).toHaveLength(1);
+    expect(result.stability).toBeDefined();
+  });
+
+  it('should use count-only output when both files are render count', () => {
+    const result = compareResults(defaultCurrent('render-count'), defaultBaseline('render-count'));
+
+    expect(result.mode).toBe('render-count');
+    expect(result.significant).toEqual([]);
+    expect(result.meaningless).toEqual([]);
+    expect(result).not.toHaveProperty('stability');
+    expect(result.countChanged.map((item) => item.name)).toEqual(['counted']);
+  });
+
+  it.each([
+    ['current', 'render-count', 'default'],
+    ['baseline', 'default', 'render-count'],
+  ] as const)('should use count-only output when only %s is render count', (_, currentMode, baselineMode) => {
+    const result = compareResults(defaultCurrent(currentMode), defaultBaseline(baselineMode));
+
+    expect(result.mode).toBe('render-count');
+    expect(result.significant).toEqual([]);
+    expect(result.meaningless).toEqual([]);
+    expect(result).not.toHaveProperty('stability');
+    expect(result.countChanged.map((item) => item.name)).toEqual(['counted']);
+  });
+
+  it('should add one warning for mixed modes and exclude function entries from added and removed', () => {
+    const current = {
+      metadata: { mode: 'render-count' as const },
+      entries: entries([entry('render new'), entry('kept')]),
+    };
+    const baseline = {
+      metadata: { mode: 'default' as const },
+      entries: entries([
+        entry('kept'),
+        entry('fn old', { type: 'function' }),
+        entry('async fn old', { type: 'async function' }),
+        entry('render old'),
+      ]),
+    };
+
+    const result = compareResults(current, baseline);
+    compareResults(current, baseline);
+
+    expect(result.warnings.filter((warning) => warning.includes('mode'))).toHaveLength(1);
+    expect(result.added.map((item) => item.name)).toEqual(['render new']);
+    expect(result.removed.map((item) => item.name)).toEqual(['render old']);
+  });
+
+  it('should keep function entries in added and removed in default mode', () => {
+    const current = { entries: entries([entry('fn new', { type: 'function' })]) };
+    const baseline = { entries: entries([entry('fn old', { type: 'function' })]) };
+
+    const result = compareResults(current, baseline);
+
+    expect(result.added.map((item) => item.name)).toEqual(['fn new']);
+    expect(result.removed.map((item) => item.name)).toEqual(['fn old']);
+  });
+
+  it('should keep render issues in count-only output', () => {
+    const current = {
+      metadata: { mode: 'render-count' as const },
+      entries: entries([entry('issues', { issues: { initialUpdateCount: 1, redundantUpdates: [] } })]),
+    };
+
+    const result = compareResults(current, null);
+
+    expect(result.renderIssues.map((item) => item.name)).toEqual(['issues']);
+    expect(result.added.map((item) => item.name)).toEqual(['issues']);
+  });
+
+  it('should put mode first in JSON output keys', () => {
+    expect(Object.keys(compareResults(defaultCurrent(), defaultBaseline()))[0]).toBe('mode');
   });
 });

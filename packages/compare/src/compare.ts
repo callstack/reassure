@@ -1,4 +1,5 @@
 import * as fsSync from 'fs';
+import * as logger from '@callstack/reassure-logger';
 
 import type {
   AddedEntry,
@@ -9,6 +10,7 @@ import type {
   MeasureResults,
   MeasureEntry,
   MeasureHeader,
+  MeasureMode,
 } from './types';
 import { printToConsole } from './output/console';
 import { writeToJson } from './output/json';
@@ -146,6 +148,20 @@ function normalizeTestPath(testPath: string | undefined): string | undefined {
  * Compare results between baseline and current entries and categorize.
  */
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
+  const currentMode = getMeasureMode(current);
+  const baselineMode = baseline ? getMeasureMode(baseline) : undefined;
+  const mode: MeasureMode =
+    currentMode === 'render-count' || baselineMode === 'render-count' ? 'render-count' : 'default';
+  const isCountOnly = mode === 'render-count';
+
+  const modeMismatchWarning =
+    baselineMode && baselineMode !== currentMode
+      ? `Baseline was measured in "${baselineMode}" mode, but current in "${currentMode}" mode. Only render counts are compared, durations and function measurements are not reported.`
+      : undefined;
+  if (modeMismatchWarning) {
+    logger.warn(`🟡 ${modeMismatchWarning}`);
+  }
+
   // Unique test scenario names
   const names = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries || {})])];
   const compared: CompareEntry[] = [];
@@ -187,14 +203,20 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     }
   });
 
+  if (isCountOnly) {
+    // Function measurements are skipped in render count mode, so they would all show up as falsely added/removed.
+    excludeFunctionEntries(added);
+    excludeFunctionEntries(removed);
+  }
+
   const withCurrent = [...compared, ...added];
 
-  const significant = compared
-    .filter((item) => item.isDurationDiffSignificant)
-    .sort((a, b) => b.durationDiff - a.durationDiff);
-  const meaningless = compared
-    .filter((item) => !item.isDurationDiffSignificant)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const significant = isCountOnly
+    ? []
+    : compared.filter((item) => item.isDurationDiffSignificant).sort((a, b) => b.durationDiff - a.durationDiff);
+  const meaningless = isCountOnly
+    ? []
+    : compared.filter((item) => !item.isDurationDiffSignificant).sort((a, b) => a.name.localeCompare(b.name));
   const countChanged = compared
     .filter((item) => Math.abs(item.countDiff) > COUNT_DIFF_THRESHOLD)
     .sort((a, b) => b.countDiff - a.countDiff);
@@ -206,18 +228,23 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   skipped.sort((a, b) => a.name.localeCompare(b.name));
 
   const skippedNames = new Set(skipped.map((entry) => entry.name));
-  const currentStability = calculateRunStability(current);
-  const baselineStability = baseline
-    ? calculateRunStability({
-        ...baseline,
-        entries: Object.fromEntries(Object.entries(baseline.entries).filter(([name]) => !skippedNames.has(name))),
-      })
-    : undefined;
+  const stability = isCountOnly
+    ? undefined
+    : {
+        current: calculateRunStability(current),
+        baseline: baseline
+          ? calculateRunStability({
+              ...baseline,
+              entries: Object.fromEntries(Object.entries(baseline.entries).filter(([name]) => !skippedNames.has(name))),
+            })
+          : undefined,
+      };
 
   return {
+    mode,
     metadata: { current: current.metadata, baseline: baseline?.metadata },
     errors,
-    warnings,
+    warnings: modeMismatchWarning ? [...warnings, modeMismatchWarning] : warnings,
     significant,
     meaningless,
     countChanged,
@@ -225,11 +252,21 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     added,
     removed,
     skipped,
-    stability: {
-      current: currentStability,
-      baseline: baselineStability,
-    },
+    ...(stability ? { stability } : {}),
   };
+}
+
+/** Measurement mode of a results file, a missing value (e.g. old files) means `default`. */
+function getMeasureMode(results: MeasureResults): MeasureMode {
+  return results.metadata?.mode ?? 'default';
+}
+
+function excludeFunctionEntries(entries: Array<AddedEntry | RemovedEntry>) {
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    if (entries[index].type !== 'render') {
+      entries.splice(index, 1);
+    }
+  }
 }
 
 /**
