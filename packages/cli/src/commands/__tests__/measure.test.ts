@@ -2,11 +2,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { compare } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
 import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
 jest.mock('@callstack/reassure-compare', () => ({
+  ...jest.requireActual('@callstack/reassure-compare'),
   compare: jest.fn(),
   formatMetadata: jest.fn(() => 'metadata'),
 }));
@@ -53,6 +55,13 @@ describe('measure command', () => {
     spawnSyncMock.mockImplementation(() => {
       writeTo.forEach((file) => writeFileSync(file, '{"name":"scenario"}\n', { flag: 'a' }));
       return { status } as ReturnType<typeof spawnSync>;
+    });
+  }
+
+  function mockTestRunnerWritingEntries(file: string, names: string[]) {
+    spawnSyncMock.mockImplementation(() => {
+      names.forEach((name) => writeFileSync(file, JSON.stringify(createEntry(name)) + '\n', { flag: 'a' }));
+      return { status: 0 } as ReturnType<typeof spawnSync>;
     });
   }
 
@@ -106,6 +115,35 @@ describe('measure command', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
+  it('fails a baseline run that records the same test name twice and names the test', async () => {
+    mockTestRunnerWritingEntries(BASELINE_FILE, ['renders list', 'renders list']);
+    jest.mocked(logger.error).mockClear();
+
+    await run({ ...options, baseline: true });
+
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('"renders list" recorded 2 times');
+  });
+
+  it('fails a current run that records the same test name twice without comparing', async () => {
+    mkdirAndWriteBaseline();
+    mockTestRunnerWritingEntries(RESULTS_FILE, ['renders list', 'renders list']);
+    jest.mocked(compare).mockClear();
+
+    await run({ ...options, compare: true });
+
+    expect(process.exitCode).toBe(1);
+    expect(compare).not.toHaveBeenCalled();
+  });
+
+  it('accepts a run that records each test name once', async () => {
+    mockTestRunnerWritingEntries(BASELINE_FILE, ['renders list', 'sorts items']);
+
+    await run({ ...options, baseline: true });
+
+    expect(process.exitCode).toBeUndefined();
+  });
+
   it('does not flag the other file when it was untouched by the run', async () => {
     mkdirAndWriteBaseline();
     mockTestRunner([RESULTS_FILE]);
@@ -119,4 +157,19 @@ describe('measure command', () => {
 function mkdirAndWriteBaseline() {
   mkdirSync('.reassure', { recursive: true });
   writeFileSync(BASELINE_FILE, '{"metadata":{}}\n');
+}
+
+function createEntry(name: string) {
+  return {
+    name,
+    testPath: 'src/List.perf-test.tsx',
+    type: 'render',
+    runs: 1,
+    meanDuration: 1,
+    stdevDuration: 0,
+    durations: [1],
+    meanCount: 1,
+    stdevCount: 0,
+    counts: [1],
+  };
 }
