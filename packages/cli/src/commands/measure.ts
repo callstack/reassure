@@ -47,9 +47,8 @@ export async function run(options: MeasureOptions) {
   const header = { metadata };
   writeFileSync(outputFile, JSON.stringify(header) + '\n');
 
-  // Measurements must only go to `outputFile`. Track the size of the other results file to detect appends going to the wrong place.
-  const otherFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
-  const otherFileSizeBefore = getFileSize(otherFile);
+  const otherResultsFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
+  const otherResultsFileSizeBefore = getFileSizeOrZero(otherResultsFile);
 
   const nodeMajorVersion = getNodeMajorVersion();
   logger.verbose(`Node.js version: ${nodeMajorVersion} (${process.versions.node})`);
@@ -89,11 +88,10 @@ export async function run(options: MeasureOptions) {
 
   logger.newLine();
 
-  // Check this first so the misdirected writes are reported even when the test run fails.
-  const wroteToOtherFile = getFileSize(otherFile) > otherFileSizeBefore;
-  if (wroteToOtherFile) {
+  const appendedToOtherResultsFile = getFileSizeOrZero(otherResultsFile) > otherResultsFileSizeBefore;
+  if (appendedToOtherResultsFile) {
     logger.error(
-      `❌  Performance measurements were written to ${otherFile} instead of ${outputFile}.\n` +
+      `❌  Performance measurements were written to ${otherResultsFile} instead of ${outputFile}.\n` +
         `This usually happens when a build-time plugin inlines environment variables (e.g. ` +
         `babel-plugin-transform-inline-environment-variables) into Reassure code and Jest reuses a stale cached ` +
         `transform. Exclude Reassure packages from that plugin or transformation, run 'jest --clearCache', then ` +
@@ -108,7 +106,7 @@ export async function run(options: MeasureOptions) {
     return;
   }
 
-  if (wroteToOtherFile) {
+  if (appendedToOtherResultsFile) {
     return;
   }
 
@@ -174,8 +172,7 @@ export const command: CommandModule<{}, MeasureOptions> = {
   handler: (args) => run(args),
 };
 
-/** Returns the file size in bytes, or 0 when the file does not exist. Measurements are appended, so they grow it. */
-function getFileSize(path: string): number {
+function getFileSizeOrZero(path: string): number {
   return statSync(path, { throwIfNoEntry: false })?.size ?? 0;
 }
 
