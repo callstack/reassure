@@ -15,6 +15,7 @@ jest.mock('@callstack/reassure-compare', () => ({
 jest.mock('@callstack/reassure-logger', () => ({
   ...jest.requireActual('@callstack/reassure-logger'),
   error: jest.fn(),
+  log: jest.fn(),
 }));
 jest.mock('../../utils/git', () => ({
   getGitBranch: jest.fn(() => Promise.resolve('branch')),
@@ -53,7 +54,7 @@ describe('measure command', () => {
 
   function mockTestRunner(writeTo: string[], status = 0) {
     spawnSyncMock.mockImplementation(() => {
-      writeTo.forEach((file) => writeFileSync(file, '{"name":"scenario"}\n', { flag: 'a' }));
+      writeTo.forEach((file) => writeFileSync(file, JSON.stringify(createEntry('scenario')) + '\n', { flag: 'a' }));
       return { status } as ReturnType<typeof spawnSync>;
     });
   }
@@ -61,6 +62,13 @@ describe('measure command', () => {
   function mockTestRunnerWritingEntries(file: string, names: string[]) {
     spawnSyncMock.mockImplementation(() => {
       names.forEach((name) => writeFileSync(file, JSON.stringify(createEntry(name)) + '\n', { flag: 'a' }));
+      return { status: 0 } as ReturnType<typeof spawnSync>;
+    });
+  }
+
+  function mockTestRunnerWritingRawLine(file: string, line: string) {
+    spawnSyncMock.mockImplementation(() => {
+      writeFileSync(file, line + '\n', { flag: 'a' });
       return { status: 0 } as ReturnType<typeof spawnSync>;
     });
   }
@@ -134,6 +142,29 @@ describe('measure command', () => {
 
     expect(process.exitCode).toBe(1);
     expect(compare).not.toHaveBeenCalled();
+  });
+
+  it('fails a run whose results file has a line that is not valid JSON', async () => {
+    mockTestRunnerWritingRawLine(BASELINE_FILE, '{"name":"renders list","meanDura');
+    jest.mocked(logger.error).mockClear();
+    jest.mocked(logger.log).mockClear();
+
+    await run({ ...options, baseline: true });
+
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('Invalid Baseline performance file');
+    expect(jest.mocked(logger.log).mock.calls.flat().join('\n')).not.toContain('Written');
+  });
+
+  it('fails a run whose results file has an entry that does not match the schema', async () => {
+    const incompleteEntry = { ...createEntry('renders list'), meanDuration: undefined };
+    mockTestRunnerWritingRawLine(BASELINE_FILE, JSON.stringify(incompleteEntry));
+    jest.mocked(logger.log).mockClear();
+
+    await run({ ...options, baseline: true });
+
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.log).mock.calls.flat().join('\n')).not.toContain('Written');
   });
 
   it('accepts a run that records each test name once', async () => {

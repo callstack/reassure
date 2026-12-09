@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { CommandModule } from 'yargs';
-import { compare, DuplicatedNamesError, formatMetadata, validateResultsFile } from '@callstack/reassure-compare';
+import { compare, formatMetadata, validateResultsFile } from '@callstack/reassure-compare';
 import type { MeasureMetadata } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
@@ -115,9 +115,9 @@ export async function run(options: MeasureOptions) {
     return;
   }
 
-  const duplicatedNamesError = findDuplicatedNamesError(outputFile);
-  if (duplicatedNamesError) {
-    logger.error(`❌  Invalid ${measurementType} performance file (${outputFile}):\n${duplicatedNamesError.message}\n`);
+  const resultsFileError = findResultsFileError(outputFile);
+  if (resultsFileError) {
+    logger.error(`❌  Invalid ${measurementType} performance file (${outputFile}):\n${resultsFileError.message}\n`);
     process.exitCode = 1;
     return;
   }
@@ -183,13 +183,11 @@ function getFileSizeOrZero(path: string): number {
   return statSync(path, { throwIfNoEntry: false })?.size ?? 0;
 }
 
-function findDuplicatedNamesError(resultsFile: string): DuplicatedNamesError | undefined {
+function findResultsFileError(resultsFile: string): Error | undefined {
   try {
     validateResultsFile(resultsFile);
   } catch (error) {
-    if (error instanceof DuplicatedNamesError) {
-      return error;
-    }
+    return error instanceof Error ? error : new Error(String(error));
   }
 
   return undefined;
