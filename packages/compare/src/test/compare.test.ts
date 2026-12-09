@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { compareResults, loadFile } from '../compare';
 import type { MeasureEntry } from '../types';
 
@@ -98,6 +99,21 @@ describe('compareResults', () => {
       'ran file',
       'skipped file',
     ]);
+    expect(result.skipped).toEqual([]);
+  });
+
+  it('should match test paths written with different path separators', () => {
+    const posixPath = path.relative(process.cwd(), __filename).split(path.sep).join('/');
+    const windowsPath = posixPath.replace(/\//g, '\\');
+    const current = { entries: { 'ran file': entry('ran file', windowsPath) } };
+    const baselineEntries = {
+      'ran file': entry('ran file', posixPath),
+      'removed file': entry('removed file', posixPath),
+    };
+
+    const result = compareResults(current, { entries: baselineEntries });
+
+    expect(result.removed.map((item) => item.name)).toEqual(['removed file']);
     expect(result.skipped).toEqual([]);
   });
 

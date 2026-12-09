@@ -125,6 +125,11 @@ export function loadFile(path: string): MeasureResults {
   };
 }
 
+/** Test paths are written with the OS separator, so runs from different OSes need normalizing before comparison. */
+function normalizeTestPath(testPath: string | undefined): string | undefined {
+  return testPath?.replace(/\\/g, '/');
+}
+
 /**
  * Compare results between baseline and current entries and categorize.
  */
@@ -135,7 +140,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
   const skipped: SkippedEntry[] = [];
-  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => entry.testPath));
+  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => normalizeTestPath(entry.testPath)));
   const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
   names.forEach((name) => {
@@ -159,11 +164,12 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
         stability: calculateEntryStability(undefined, baselineEntry),
       };
 
+      const baselineTestPath = normalizeTestPath(baselineEntry.testPath);
       const isSkipped =
         hasCurrentTestPaths &&
-        !!baselineEntry.testPath &&
-        !currentTestPaths.has(baselineEntry.testPath) &&
-        fsSync.existsSync(baselineEntry.testPath);
+        !!baselineTestPath &&
+        !currentTestPaths.has(baselineTestPath) &&
+        fsSync.existsSync(baselineTestPath);
 
       (isSkipped ? skipped : removed).push(entry);
     }
