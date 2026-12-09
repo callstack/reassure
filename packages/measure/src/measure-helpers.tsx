@@ -1,5 +1,6 @@
 import { performance } from 'perf_hooks';
 import * as math from 'mathjs';
+import * as logger from '@callstack/reassure-logger';
 import type { MeasureResults } from './types';
 import { findOutliers } from './outlier-helpers';
 
@@ -44,4 +45,25 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
 
 export function getCurrentTime() {
   return performance.now();
+}
+
+const SKIPPED_MESSAGE =
+  '`measureFunction` and `measureAsyncFunction` are skipped in render count mode, because they do not produce render counts.';
+
+/** Valid but empty results returned when function measurements are skipped. */
+export function getSkippedMeasureResults(): MeasureResults {
+  return {
+    runs: 0,
+    meanDuration: 0,
+    stdevDuration: 0,
+    durations: [],
+    warmupDurations: [],
+    meanCount: 0,
+    stdevCount: 0,
+    counts: [],
+  };
+}
+
+export function warnFunctionMeasurementSkipped() {
+  logger.warnOnce(SKIPPED_MESSAGE);
 }

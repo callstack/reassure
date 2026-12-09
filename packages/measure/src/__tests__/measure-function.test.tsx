@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import stripAnsi from 'strip-ansi';
 import { measureFunction } from '../measure-function';
 import { measureAsyncFunction } from '../measure-async-function';
@@ -99,4 +102,38 @@ test('measureFunction should log error when running under incorrect node flags',
     Performance test code should be run in Jest with certain Node.js flags to increase measurements stability.
     Make sure you use the Reassure CLI and run it using "reassure" command."
   `);
+});
+
+describe('render count mode', () => {
+  let outputFile: string;
+
+  beforeEach(() => {
+    process.env.REASSURE_MODE = 'render-count';
+    outputFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'reassure-')), 'output.perf');
+    process.env.REASSURE_OUTPUT_FILE = outputFile;
+  });
+
+  afterEach(() => {
+    delete process.env.REASSURE_MODE;
+    delete process.env.REASSURE_OUTPUT_FILE;
+    jest.restoreAllMocks();
+  });
+
+  test('measureFunction and measureAsyncFunction skip fn, write nothing and warn once', async () => {
+    const warnSpy = jest.spyOn(realConsole, 'warn').mockImplementation(() => {});
+    const fn = jest.fn(() => fib(5));
+    const asyncFn = jest.fn(async () => fib(5));
+
+    const results = await measureFunction(fn);
+    const asyncResults = await measureAsyncFunction(asyncFn);
+    await measureFunction(fn);
+
+    expect(fn).not.toHaveBeenCalled();
+    expect(asyncFn).not.toHaveBeenCalled();
+    expect(fs.existsSync(outputFile)).toBe(false);
+    expect(results).toMatchObject({ runs: 0, durations: [], counts: [], meanDuration: 0, meanCount: 0 });
+    expect(asyncResults).toEqual(results);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(stripAnsi(warnSpy.mock.calls[0][0])).toContain('skipped in render count mode');
+  });
 });

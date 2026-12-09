@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as logger from '@callstack/reassure-logger';
-import { config, readEnvFlag } from './config';
+import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
 import { RunResult, processRunResults } from './measure-helpers';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
@@ -56,10 +56,11 @@ async function measureRendersInternal(
   ui: React.ReactElement,
   options?: MeasureRendersOptions
 ): Promise<MeasureRendersResults> {
-  const runs = options?.runs ?? config.runs;
+  const runs = options?.runs ?? getDefaultRuns();
   const scenario = options?.scenario;
-  const warmupRuns = options?.warmupRuns ?? config.warmupRuns;
+  const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
   const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
+  const renderCountMode = isRenderCountMode();
 
   const { render, cleanup } = resolveTestingLibrary();
   const testingLibrary = getTestingLibrary();
@@ -112,7 +113,10 @@ async function measureRendersInternal(
     }
 
     await cleanup();
-    global.gc?.();
+    // Garbage collection only stabilizes durations, so render count mode skips it.
+    if (!renderCountMode) {
+      global.gc?.();
+    }
 
     await options?.afterEach?.();
 

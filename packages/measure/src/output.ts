@@ -1,7 +1,7 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import * as logger from '@callstack/reassure-logger';
-import { getOutputFile } from './config';
+import { getOutputFile, isRenderCountMode } from './config';
 import type { MeasureResults, MeasureType } from './types';
 
 export async function writeTestStats(
@@ -38,6 +38,11 @@ let hasShownFlagsOutput = false;
 
 export function showFlagsOutputIfNeeded() {
   if (hasShownFlagsOutput) {
+    return;
+  }
+
+  // Render count mode does not need GC to stabilize measurements.
+  if (isRenderCountMode()) {
     return;
   }
 
