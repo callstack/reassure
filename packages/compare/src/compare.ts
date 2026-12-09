@@ -3,6 +3,7 @@ import * as fsSync from 'fs';
 import type {
   AddedEntry,
   RemovedEntry,
+  SkippedEntry,
   CompareEntry,
   CompareResult,
   MeasureResults,
@@ -124,15 +125,23 @@ export function loadFile(path: string): MeasureResults {
   };
 }
 
+/** Test paths are written with the OS separator, so runs from different OSes need normalizing before comparison. */
+function normalizeTestPath(testPath: string | undefined): string | undefined {
+  return testPath?.replace(/\\/g, '/');
+}
+
 /**
  * Compare results between baseline and current entries and categorize.
  */
-function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
+export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   // Unique test scenario names
   const names = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries || {})])];
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
+  const skipped: SkippedEntry[] = [];
+  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => normalizeTestPath(entry.testPath)));
+  const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
   names.forEach((name) => {
     const currentEntry = current.entries[name];
@@ -148,12 +157,21 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
         stability: calculateEntryStability(currentEntry),
       });
     } else if (baselineEntry) {
-      removed.push({
+      const entry: RemovedEntry | SkippedEntry = {
         name,
         type: baselineEntry.type,
         baseline: baselineEntry,
         stability: calculateEntryStability(undefined, baselineEntry),
-      });
+      };
+
+      const baselineTestPath = normalizeTestPath(baselineEntry.testPath);
+      const isSkipped =
+        hasCurrentTestPaths &&
+        !!baselineTestPath &&
+        !currentTestPaths.has(baselineTestPath) &&
+        fsSync.existsSync(baselineTestPath);
+
+      (isSkipped ? skipped : removed).push(entry);
     }
   });
 
@@ -173,9 +191,16 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
   );
   added.sort((a, b) => a.name.localeCompare(b.name));
   removed.sort((a, b) => a.name.localeCompare(b.name));
+  skipped.sort((a, b) => a.name.localeCompare(b.name));
 
+  const skippedNames = new Set(skipped.map((entry) => entry.name));
   const currentStability = calculateRunStability(current);
-  const baselineStability = baseline ? calculateRunStability(baseline) : undefined;
+  const baselineStability = baseline
+    ? calculateRunStability({
+        ...baseline,
+        entries: Object.fromEntries(Object.entries(baseline.entries).filter(([name]) => !skippedNames.has(name))),
+      })
+    : undefined;
 
   return {
     metadata: { current: current.metadata, baseline: baseline?.metadata },
@@ -187,6 +212,7 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
     renderIssues,
     added,
     removed,
+    skipped,
     stability: {
       current: currentStability,
       baseline: baselineStability,

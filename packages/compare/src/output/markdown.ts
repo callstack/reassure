@@ -9,9 +9,19 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  formatScenarioCount,
 } from '../utils/format';
+import { countBy } from '../utils/array';
 import { joinLines } from '../utils/markdown';
-import type { AddedEntry, CompareEntry, CompareResult, RemovedEntry, MeasureEntry, RenderIssues } from '../types';
+import type {
+  AddedEntry,
+  CompareEntry,
+  CompareResult,
+  RemovedEntry,
+  SkippedEntry,
+  MeasureEntry,
+  RenderIssues,
+} from '../types';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
 
@@ -98,6 +108,15 @@ function buildMarkdown(data: CompareResult) {
     buildDetailsTable(data.removed),
   ];
 
+  if (data.skipped.length) {
+    doc = [
+      ...doc,
+      md.heading(`Skipped Entries (${data.skipped.length})`, { level: 3 }),
+      'Not measured in this run: the test file still exists, but the current run recorded no entries from it.',
+      buildSkippedTable(data.skipped),
+    ];
+  }
+
   doc = [
     ...doc, //
     md.heading('Stability', { level: 3 }),
@@ -118,6 +137,15 @@ function buildStabilitySection(data: CompareResult) {
       ],
     ]
   );
+}
+
+function buildSkippedTable(entries: SkippedEntry[]) {
+  const rows = countBy(entries, (entry) => entry.baseline.testPath ?? '').map(([testPath, count]) => [
+    md.code(testPath),
+    formatScenarioCount(count),
+  ]);
+
+  return md.disclosure('Show test files', md.table(['Test file', 'Scenarios'], rows), { open: false });
 }
 
 function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: { open?: boolean }) {

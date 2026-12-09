@@ -1,4 +1,6 @@
-import { loadFile } from '../compare';
+import * as path from 'path';
+import { compareResults, loadFile } from '../compare';
+import type { MeasureEntry } from '../types';
 
 describe('loadFile', () => {
   it('should load results file with header', () => {
@@ -51,5 +53,77 @@ describe('loadFile', () => {
 
     const types = Object.entries(results.entries).map(([_, value]) => value.type);
     expect(types).toEqual(['render', 'render', 'function']);
+  });
+});
+
+describe('compareResults', () => {
+  const entry = (name: string, testPath?: string): MeasureEntry => ({
+    name,
+    testPath,
+    type: 'render',
+    runs: 1,
+    meanDuration: 10,
+    stdevDuration: 0,
+    durations: [10],
+    meanCount: 1,
+    stdevCount: 0,
+    counts: [1],
+  });
+
+  const baseline = {
+    entries: {
+      'skipped file': entry('skipped file', `${__dirname}/../compare.ts`),
+      'deleted file': entry('deleted file', `${__dirname}/deleted.perf-test.tsx`),
+      'ran file': entry('ran file', __filename),
+      'no test path': entry('no test path'),
+    },
+  };
+
+  it('should list scenarios from existing test files the current run skipped as skipped, not removed', () => {
+    const current = { entries: { 'new scenario': entry('new scenario', __filename) } };
+
+    const result = compareResults(current, baseline);
+
+    expect(result.removed.map((item) => item.name)).toEqual(['deleted file', 'no test path', 'ran file']);
+    expect(result.skipped.map((item) => item.name)).toEqual(['skipped file']);
+  });
+
+  it('should list every missing scenario as removed when the current run has no test paths', () => {
+    const current = { entries: { 'new scenario': entry('new scenario') } };
+
+    const result = compareResults(current, baseline);
+
+    expect(result.removed.map((item) => item.name)).toEqual([
+      'deleted file',
+      'no test path',
+      'ran file',
+      'skipped file',
+    ]);
+    expect(result.skipped).toEqual([]);
+  });
+
+  it('should match test paths written with different path separators', () => {
+    const posixPath = path.relative(process.cwd(), __filename).split(path.sep).join('/');
+    const windowsPath = posixPath.replace(/\//g, '\\');
+    const current = { entries: { 'ran file': entry('ran file', windowsPath) } };
+    const baselineEntries = {
+      'ran file': entry('ran file', posixPath),
+      'removed file': entry('removed file', posixPath),
+    };
+
+    const result = compareResults(current, { entries: baselineEntries });
+
+    expect(result.removed.map((item) => item.name)).toEqual(['removed file']);
+    expect(result.skipped).toEqual([]);
+  });
+
+  it('should leave skipped scenarios out of baseline run stability', () => {
+    const current = { entries: { 'ran file': entry('ran file', __filename) } };
+    const unstableSkipped = { ...entry('skipped file', `${__dirname}/../compare.ts`), durations: [5, 15] };
+
+    const result = compareResults(current, { entries: { ...baseline.entries, 'skipped file': unstableSkipped } });
+
+    expect(result.skipped.map((item) => item.name)).toEqual(['skipped file']);
+    expect(result.stability.baseline?.weightedAverage).toBe(0);
   });
 });

@@ -11,6 +11,7 @@ export type {
   CompareEntry,
   AddedEntry,
   RemovedEntry,
+  SkippedEntry,
   RunStability,
   EntryStability,
   RenderIssues,

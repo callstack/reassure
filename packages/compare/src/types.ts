@@ -56,6 +56,17 @@ export interface RemovedEntry {
   current?: undefined;
 }
 
+/**
+ * Compare entry for tests that have only baseline entry because the current run didn't measure their test file
+ */
+export interface SkippedEntry {
+  name: string;
+  type: MeasureType;
+  baseline: MeasureEntry;
+  stability: EntryStability;
+  current?: undefined;
+}
+
 export interface CompareMetadata {
   current?: MeasureMetadata;
   baseline?: MeasureMetadata;
@@ -84,6 +95,7 @@ export interface CompareResult {
   renderIssues: Array<CompareEntry | AddedEntry>;
   added: AddedEntry[];
   removed: RemovedEntry[];
+  skipped: SkippedEntry[];
   errors: string[];
   warnings: string[];
   stability: CompareStability;
