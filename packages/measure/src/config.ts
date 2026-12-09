@@ -36,8 +36,15 @@ export function getOutputFile(): string {
   return config.outputFile ?? readEnv('REASSURE_OUTPUT_FILE') ?? DEFAULT_OUTPUT_FILE;
 }
 
-function readEnv(name: string): string | undefined {
+/** Reads an env var through a computed key, so build-time env inlining plugins cannot bake the value in. */
+export function readEnv(name: string): string | undefined {
   return process.env[name] || undefined;
+}
+
+/** Returns true when the env var is set to `true` or `1`. */
+export function readEnvFlag(name: string): boolean {
+  const value = readEnv(name);
+  return value === 'true' || value === '1';
 }
 
 export function configure(customConfig: Partial<Config>) {
