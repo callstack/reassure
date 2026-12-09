@@ -1,11 +1,4 @@
 /**
- * Check if array has duplicates.
- */
-export function hasDuplicateValues<T>(elements: T[]) {
-  return elements.length !== new Set(elements).size;
-}
-
-/**
  * Count elements by key, sorted by key.
  */
 export function countBy<T>(elements: T[], getKey: (element: T) => string): Array<[string, number]> {

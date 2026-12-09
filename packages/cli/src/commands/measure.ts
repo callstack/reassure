@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { CommandModule } from 'yargs';
-import { compare, formatMetadata } from '@callstack/reassure-compare';
+import { compare, DuplicatedNamesError, formatMetadata, validateResultsFile } from '@callstack/reassure-compare';
 import type { MeasureMetadata } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
@@ -110,13 +110,20 @@ export async function run(options: MeasureOptions) {
     return;
   }
 
-  if (existsSync(outputFile)) {
-    logger.log(`✅  Written ${measurementType} performance measurements to ${outputFile}`);
-    logger.log(`🔗 ${resolve(outputFile)}\n`);
-  } else {
+  if (!existsSync(outputFile)) {
     logger.error(`❌  Something went wrong, ${measurementType} performance file (${outputFile}) does not exist\n`);
     return;
   }
+
+  const duplicatedNamesError = findDuplicatedNamesError(outputFile);
+  if (duplicatedNamesError) {
+    logger.error(`❌  Invalid ${measurementType} performance file (${outputFile}):\n${duplicatedNamesError.message}\n`);
+    process.exitCode = 1;
+    return;
+  }
+
+  logger.log(`✅  Written ${measurementType} performance measurements to ${outputFile}`);
+  logger.log(`🔗 ${resolve(outputFile)}\n`);
 
   if (options.baseline) {
     logger.log("Hint: You can now run 'reassure' to measure & compare performance against modified code.\n");
@@ -174,6 +181,18 @@ export const command: CommandModule<{}, MeasureOptions> = {
 
 function getFileSizeOrZero(path: string): number {
   return statSync(path, { throwIfNoEntry: false })?.size ?? 0;
+}
+
+function findDuplicatedNamesError(resultsFile: string): DuplicatedNamesError | undefined {
+  try {
+    validateResultsFile(resultsFile);
+  } catch (error) {
+    if (error instanceof DuplicatedNamesError) {
+      return error;
+    }
+  }
+
+  return undefined;
 }
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {

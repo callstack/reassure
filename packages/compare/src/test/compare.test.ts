@@ -1,5 +1,6 @@
 import * as path from 'path';
 import { compareResults, loadFile } from '../compare';
+import { DuplicatedNamesError } from '../utils/validate';
 import type { MeasureEntry } from '../types';
 
 describe('loadFile', () => {
@@ -48,6 +49,13 @@ describe('loadFile', () => {
     expect(() => loadFile(`${__dirname}/invalid-entry.perf`)).toThrowErrorMatchingSnapshot();
   });
 
+  it('should fail with the duplicated names and their test files', () => {
+    const error = getThrownError(() => loadFile(`${__dirname}/duplicated-names.perf`));
+
+    expect(error).toBeInstanceOf(DuplicatedNamesError);
+    expect(error.message).toMatchSnapshot();
+  });
+
   it('should support entries without type', () => {
     const results = loadFile(`${__dirname}/default-type.perf`);
 
@@ -55,6 +63,15 @@ describe('loadFile', () => {
     expect(types).toEqual(['render', 'render', 'function']);
   });
 });
+
+function getThrownError(callback: () => unknown): Error {
+  try {
+    callback();
+  } catch (error) {
+    return error as Error;
+  }
+  throw new Error('Expected callback to throw');
+}
 
 describe('compareResults', () => {
   const entry = (name: string, testPath?: string): MeasureEntry => ({

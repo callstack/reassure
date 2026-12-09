@@ -14,7 +14,7 @@ import { printToConsole } from './output/console';
 import { writeToJson } from './output/json';
 import { writeToMarkdown } from './output/markdown';
 import { errors, warnings, logError, logWarning } from './utils/logs';
-import { parseHeader, parseMeasureEntries } from './utils/validate';
+import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
 
 /**
@@ -61,7 +61,7 @@ export async function compare({
   try {
     currentResults = loadFile(currentFile);
   } catch (error) {
-    logError(`Error while parsing file: ${currentFile}`, error);
+    logParseError(currentFile, error);
     process.exit(1);
   }
 
@@ -77,7 +77,7 @@ export async function compare({
     try {
       baselineResults = loadFile(baselineFile);
     } catch (error) {
-      logError(`Error while parsing file: ${baselineFile}`, error);
+      logParseError(baselineFile, error);
       process.exit(1);
     }
   }
@@ -93,6 +93,18 @@ export async function compare({
   if (outputFormat === 'markdown' || outputFormat === 'all') {
     await writeToMarkdown('.reassure/output.md', output);
   }
+}
+
+function logParseError(path: string, error: unknown) {
+  if (error instanceof DuplicatedNamesError) {
+    logError(`Error while parsing file: ${path}\n${error.message}`);
+  } else {
+    logError(`Error while parsing file: ${path}`, error);
+  }
+}
+
+export function validateResultsFile(path: string): void {
+  loadFile(path);
 }
 
 /**

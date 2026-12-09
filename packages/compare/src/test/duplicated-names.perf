@@ -1,0 +1,8 @@
+{"metadata":{"branch":"main","commitHash":"991427a413b1ff05497a881287c9ddcba7b8de54"}}
+{"name":"renders list","testPath":"src/A.perf.tsx","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"unique scenario","testPath":"src/A.perf.tsx","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"renders list","testPath":"src/B.perf.tsx","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"sorts items","testPath":"src/C.perf.tsx","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"sorts items","testPath":"src/C.perf.tsx","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"legacy scenario","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
+{"name":"legacy scenario","type":"render","runs":1,"meanDuration":1,"stdevDuration":0,"durations":[1],"meanCount":1,"stdevCount":0,"counts":[1]}
