@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { CommandModule } from 'yargs';
 import { compare, formatMetadata, validateResultsFile } from '@callstack/reassure-compare';
-import type { MeasureMetadata } from '@callstack/reassure-compare';
+import type { MeasureMetadata, MeasureMode } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, CommonOptions } from '../options';
@@ -16,6 +16,7 @@ const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test)
 
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
+  mode?: MeasureMode;
   compare?: boolean;
   branch?: string;
   commitHash?: string;
@@ -30,14 +31,18 @@ export async function run(options: MeasureOptions) {
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 
+  const mode: MeasureMode = options.mode ?? 'default';
+
   const metadata: MeasureMetadata = {
     creationDate: new Date().toISOString(),
     branch: options?.branch ?? (await getGitBranch()),
     commitHash: options?.commitHash ?? (await getGitCommitHash()),
+    mode,
   };
 
   logger.log(`\n❇️  Running performance tests:`);
-  logger.log(` - ${measurementType}: ${formatMetadata(metadata)}\n`);
+  logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);
+  logger.log(` - Mode: ${mode}\n`);
 
   mkdirSync(RESULTS_DIRECTORY, { recursive: true });
 
@@ -67,7 +72,7 @@ export async function run(options: MeasureOptions) {
   const passthroughTestRunnerArgs = options._ ?? [];
 
   const nodeArgs = [
-    ...getNodeFlags(nodeMajorVersion),
+    ...getNodeFlags(nodeMajorVersion, mode),
     `"${testRunnerPath}"`,
     ...baseTestRunnerArgs,
     ...passthroughTestRunnerArgs,
@@ -81,6 +86,7 @@ export async function run(options: MeasureOptions) {
     env: {
       ...process.env,
       REASSURE_OUTPUT_FILE: outputFile,
+      REASSURE_MODE: mode,
       REASSURE_SILENT: options.silent.toString(),
       REASSURE_VERBOSE: options.verbose.toString(),
     },
@@ -151,6 +157,13 @@ export const command: CommandModule<{}, MeasureOptions> = {
         type: 'boolean',
         default: false,
         describe: 'Save measurements as baseline instead of current',
+      })
+      .option('mode', {
+        type: 'string',
+        choices: ['default', 'render-count'] as const,
+        default: 'default' as const,
+        describe:
+          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations',
       })
       .option('compare', {
         type: 'boolean',

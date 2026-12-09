@@ -6,6 +6,7 @@ export type { DuplicatedName } from './utils/validate';
 export type {
   MeasureHeader,
   MeasureMetadata,
+  MeasureMode,
   MeasureEntry,
   CompareResult,
   CompareMetadata,

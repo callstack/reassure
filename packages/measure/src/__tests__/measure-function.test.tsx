@@ -122,7 +122,7 @@ describe('render count mode', () => {
   test('measureFunction and measureAsyncFunction skip fn, write nothing and warn once', async () => {
     const warnSpy = jest.spyOn(realConsole, 'warn').mockImplementation(() => {});
     const fn = jest.fn(() => fib(5));
-    const asyncFn = jest.fn(async () => fib(5));
+    const asyncFn = jest.fn(() => Promise.resolve(fib(5)));
 
     const results = await measureFunction(fn);
     const asyncResults = await measureAsyncFunction(asyncFn);

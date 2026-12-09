@@ -4,11 +4,13 @@ import type {
   MeasureEntryScheme,
   MeasureHeaderScheme,
   MeasureMetadataScheme,
+  MeasureModeScheme,
   RenderIssuesScheme,
 } from './type-schemas';
 
 export type MeasureHeader = z.infer<typeof MeasureHeaderScheme>;
 export type MeasureMetadata = z.infer<typeof MeasureMetadataScheme>;
+export type MeasureMode = z.infer<typeof MeasureModeScheme>;
 export type MeasureEntry = z.infer<typeof MeasureEntryScheme>;
 export type RenderIssues = z.infer<typeof RenderIssuesScheme>;
 export type MeasureType = MeasureEntry['type'];

@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
+/** Measurement mode: `render-count` skips duration-focused measurement and reports only counts. */
+export const MeasureModeScheme = z.enum(['default', 'render-count']);
+
 /** Metadata information for performance results. */
 export const MeasureMetadataScheme = z.object({
   branch: z.string().optional(),
   commitHash: z.string().optional(),
   creationDate: z.iso.datetime().optional(),
+  /** Measurement mode, a missing value means `default`. */
+  mode: MeasureModeScheme.optional(),
 });
 
 /** Header of performance results file. */
