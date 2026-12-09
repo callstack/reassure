@@ -1,0 +1,94 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { run } from '../measure';
+
+jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
+jest.mock('@callstack/reassure-compare', () => ({
+  compare: jest.fn(),
+  formatMetadata: jest.fn(() => 'metadata'),
+}));
+jest.mock('../../utils/git', () => ({
+  getGitBranch: jest.fn(() => Promise.resolve('branch')),
+  getGitCommitHash: jest.fn(() => Promise.resolve('hash')),
+}));
+
+const spawnSyncMock = jest.mocked(spawnSync);
+
+const BASELINE_FILE = '.reassure/baseline.perf';
+const RESULTS_FILE = '.reassure/current.perf';
+
+describe('measure command', () => {
+  const originalCwd = process.cwd();
+  const originalRunner = process.env.TEST_RUNNER_PATH;
+  let tempDir: string;
+
+  beforeEach(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'reassure-cli-'));
+    process.chdir(tempDir);
+    process.env.TEST_RUNNER_PATH = 'fake-jest';
+    process.exitCode = undefined;
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    rmSync(tempDir, { recursive: true, force: true });
+    process.exitCode = undefined;
+    if (originalRunner === undefined) {
+      delete process.env.TEST_RUNNER_PATH;
+    } else {
+      process.env.TEST_RUNNER_PATH = originalRunner;
+    }
+  });
+
+  const options = { silent: true, verbose: false, compare: false };
+
+  function mockTestRunner(writeTo: string[]) {
+    spawnSyncMock.mockImplementation(() => {
+      writeTo.forEach((file) => writeFileSync(file, '{"name":"scenario"}\n', { flag: 'a' }));
+      return { status: 0 } as ReturnType<typeof spawnSync>;
+    });
+  }
+
+  it('succeeds when measurements go to the requested file', async () => {
+    mockTestRunner([RESULTS_FILE]);
+
+    await run(options);
+
+    expect(process.exitCode).toBeUndefined();
+    expect(readFileSync(RESULTS_FILE, 'utf8')).toContain('scenario');
+    expect(existsSync(BASELINE_FILE)).toBe(false);
+  });
+
+  it('fails when a current run writes to the baseline file', async () => {
+    mkdirAndWriteBaseline();
+    mockTestRunner([BASELINE_FILE]);
+
+    await run(options);
+
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('fails when a baseline run writes to the current file', async () => {
+    mockTestRunner([RESULTS_FILE]);
+
+    await run({ ...options, baseline: true });
+
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('does not flag the other file when it was untouched by the run', async () => {
+    mkdirAndWriteBaseline();
+    mockTestRunner([RESULTS_FILE]);
+
+    await run(options);
+
+    expect(process.exitCode).toBeUndefined();
+  });
+});
+
+function mkdirAndWriteBaseline() {
+  mkdirSync('.reassure', { recursive: true });
+  writeFileSync(BASELINE_FILE, '{"metadata":{}}\n');
+}
