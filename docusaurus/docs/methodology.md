@@ -41,7 +41,7 @@ Looking at the example you can notice that test scenarios can be assigned to cer
 - **Changes To Count** shows test scenarios where the render or execution count did change
 - **Added Scenarios** shows test scenarios which do not exist in the baseline measurements
 - **Removed Scenarios** shows test scenarios which do not exist in the current measurements
-- **Skipped Scenarios** shows baseline test scenarios whose test file still exists but recorded no measurements in the current run, e.g. when you pass Jest a subset of test files or skip every test in a file. The baseline run stability leaves these scenarios out, so both stability values cover the same test files
+- **Skipped Scenarios** shows baseline test scenarios whose test file still exists but recorded no measurements in the current run, e.g. when you pass Jest a subset of test files or skip every test in a file. The baseline run stability leaves these scenarios out
 
 ### Render issues (experimental)
 
