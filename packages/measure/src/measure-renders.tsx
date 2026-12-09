@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as logger from '@callstack/reassure-logger';
-import { config } from './config';
+import { config, readEnvFlag } from './config';
 import { RunResult, processRunResults } from './measure-helpers';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
@@ -10,8 +10,8 @@ import { resolveTestingLibrary, getTestingLibrary } from './testing-library';
 import type { MeasureRendersResults } from './types';
 
 logger.configure({
-  verbose: process.env.REASSURE_VERBOSE === 'true' || process.env.REASSURE_VERBOSE === '1',
-  silent: process.env.REASSURE_SILENT === 'true' || process.env.REASSURE_SILENT === '1',
+  verbose: readEnvFlag('REASSURE_VERBOSE'),
+  silent: readEnvFlag('REASSURE_SILENT'),
 });
 
 export interface MeasureRendersOptions {

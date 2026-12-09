@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { CommandModule } from 'yargs';
@@ -47,6 +47,9 @@ export async function run(options: MeasureOptions) {
   const header = { metadata };
   writeFileSync(outputFile, JSON.stringify(header) + '\n');
 
+  const otherResultsFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
+  const otherResultsFileSizeBefore = getFileSizeOrZero(otherResultsFile);
+
   const nodeMajorVersion = getNodeMajorVersion();
   logger.verbose(`Node.js version: ${nodeMajorVersion} (${process.versions.node})`);
 
@@ -85,9 +88,25 @@ export async function run(options: MeasureOptions) {
 
   logger.newLine();
 
+  const appendedToOtherResultsFile = getFileSizeOrZero(otherResultsFile) > otherResultsFileSizeBefore;
+  if (appendedToOtherResultsFile) {
+    logger.error(
+      `❌  Performance measurements were written to ${otherResultsFile} instead of ${outputFile}.\n` +
+        `This usually happens when a build-time plugin inlines environment variables (e.g. ` +
+        `babel-plugin-transform-inline-environment-variables) into Reassure code and Jest reuses a stale cached ` +
+        `transform. Exclude Reassure packages from that plugin or transformation, run 'jest --clearCache', then ` +
+        `re-run both 'reassure --baseline' and 'reassure'.\n`
+    );
+    process.exitCode = 1;
+  }
+
   if (spawnInfo.status !== 0) {
     logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${spawnInfo.status}`);
     process.exitCode = 1;
+    return;
+  }
+
+  if (appendedToOtherResultsFile) {
     return;
   }
 
@@ -152,6 +171,10 @@ export const command: CommandModule<{}, MeasureOptions> = {
   },
   handler: (args) => run(args),
 };
+
+function getFileSizeOrZero(path: string): number {
+  return statSync(path, { throwIfNoEntry: false })?.size ?? 0;
+}
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
   if (options.testMatch && options.testRegex) {
