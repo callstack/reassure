@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { CommandModule } from 'yargs';
@@ -47,6 +47,10 @@ export async function run(options: MeasureOptions) {
   const header = { metadata };
   writeFileSync(outputFile, JSON.stringify(header) + '\n');
 
+  // Measurements must only go to `outputFile`. Track the other results file to detect writes going to the wrong place.
+  const otherFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
+  const otherFileStateBefore = getFileState(otherFile);
+
   const nodeMajorVersion = getNodeMajorVersion();
   logger.verbose(`Node.js version: ${nodeMajorVersion} (${process.versions.node})`);
 
@@ -87,6 +91,18 @@ export async function run(options: MeasureOptions) {
 
   if (spawnInfo.status !== 0) {
     logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${spawnInfo.status}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (getFileState(otherFile) !== otherFileStateBefore) {
+    logger.error(
+      `❌  Performance measurements were written to ${otherFile} instead of ${outputFile}.\n` +
+        `This usually happens when a build-time plugin inlines environment variables (e.g. ` +
+        `babel-plugin-transform-inline-environment-variables) into Reassure code and Jest reuses a stale cached ` +
+        `transform. Exclude Reassure packages from that plugin or transformation, run 'jest --clearCache', then ` +
+        `re-run both 'reassure --baseline' and 'reassure'.\n`
+    );
     process.exitCode = 1;
     return;
   }
@@ -152,6 +168,12 @@ export const command: CommandModule<{}, MeasureOptions> = {
   },
   handler: (args) => run(args),
 };
+
+/** Returns a value that changes whenever the file is created, removed, or modified. */
+function getFileState(path: string): string | undefined {
+  const stats = statSync(path, { throwIfNoEntry: false });
+  return stats ? `${stats.size}:${stats.mtimeMs}` : undefined;
+}
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
   if (options.testMatch && options.testRegex) {
