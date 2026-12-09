@@ -26,6 +26,43 @@ work on tweaking your machine stability.
 
 You can refer to our example [GitHub workflow](https://github.com/callstack/reassure/blob/main/.github/workflows/stability.yml).
 
+## Render count mode
+
+If you only care about **render counts** (how many times a component renders in a scenario) and not about render durations, you can run Reassure in render count mode. It runs much faster and reports only count-related results:
+
+```sh
+reassure --mode render-count
+reassure --baseline --mode render-count
+```
+
+The `--mode` option accepts `default` (the default) and `render-count`. It works the same way with `--baseline` and `--compare`. The mode is chosen only by the CLI, there is no `configure()` option for it, because the Node.js flags that depend on it must be set before Node.js starts.
+
+### What changes in render count mode
+
+- **Fewer runs**: `measureRenders` defaults to `3` runs and `0` warmup runs instead of `10` and `1`. Three runs still expose non-deterministic render counts (non-zero count standard deviation). Explicit values always win, in this order: per-test options, then `configure()` values, then the render count mode defaults, then the normal defaults.
+- **No garbage collection**: `global.gc()` is not called after each run, and the "incorrect Node.js configuration" error is not logged when `global.gc` is missing.
+- **Faster Node.js flags**: the CLI runs Jest with only `--expose-gc` and `--max-old-space-size=4096`. The flags that make durations stable but slow JavaScript down (`--max-opt=1` / `--no-opt` and `--no-concurrent-sweeping`) are left out.
+- **Function measurements are skipped**: `measureFunction` and `measureAsyncFunction` do not run your function and write no entry, because their count is always `1`. Reassure logs a single warning about this. The functions still return a valid, empty results object, so your tests do not crash.
+- **Render issue detection is unchanged**: initial updates and redundant updates are detected the same way as in the default mode.
+
+Measurement entries still contain duration fields, but they are not meaningful in this mode and are not reported.
+
+### Reports in render count mode
+
+The CLI writes the mode into the header of the `.perf` file (`metadata.mode`), and `reassure compare` (and Danger) decides what to show from the files, so no extra flag is needed. The comparison uses count-only output when the current **or** the baseline file was measured in render count mode:
+
+- The console and Markdown reports show a short "Render count mode" note, and hide the duration sections (Significant and Meaningless Changes To Duration) and the Stability section. Render count changes, render issues, added, removed and skipped scenarios are shown as usual.
+- The JSON output keeps all existing keys and adds a top-level `mode` field (`"default"` or `"render-count"`, also present in the default mode). In render count mode `significant` and `meaningless` are empty arrays and `stability` is omitted.
+- Files without `metadata.mode` (for example, created by an older version) are treated as `default`.
+
+#### Mixed modes
+
+When the baseline and current files were measured in different modes, e.g. when you turn the mode on in one pull request, the comparison still works because render counts are valid on both sides. The report is count-only and a warning notes that the modes differ. Scenarios measured with `measureFunction` or `measureAsyncFunction` are left out of the added and removed scenarios, because render count mode does not measure them and they would all show up as added or removed.
+
+### Running Jest directly
+
+If you run Jest yourself instead of using the `reassure` CLI, you can set the `REASSURE_MODE=render-count` environment variable (and your own Node.js flags). Without the CLI no mode is written to the `.perf` file header, so the comparison uses the normal, duration-based output. Unknown values of `REASSURE_MODE` fall back to `default` with a warning.
+
 ## Analyzing results
 
 <p align="center">
