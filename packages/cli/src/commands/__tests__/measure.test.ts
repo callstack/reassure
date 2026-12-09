@@ -2,12 +2,17 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import * as logger from '@callstack/reassure-logger';
 import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
 jest.mock('@callstack/reassure-compare', () => ({
   compare: jest.fn(),
   formatMetadata: jest.fn(() => 'metadata'),
+}));
+jest.mock('@callstack/reassure-logger', () => ({
+  ...jest.requireActual('@callstack/reassure-logger'),
+  error: jest.fn(),
 }));
 jest.mock('../../utils/git', () => ({
   getGitBranch: jest.fn(() => Promise.resolve('branch')),
@@ -44,10 +49,10 @@ describe('measure command', () => {
 
   const options = { silent: true, verbose: false, compare: false };
 
-  function mockTestRunner(writeTo: string[]) {
+  function mockTestRunner(writeTo: string[], status = 0) {
     spawnSyncMock.mockImplementation(() => {
       writeTo.forEach((file) => writeFileSync(file, '{"name":"scenario"}\n', { flag: 'a' }));
-      return { status: 0 } as ReturnType<typeof spawnSync>;
+      return { status } as ReturnType<typeof spawnSync>;
     });
   }
 
@@ -76,6 +81,29 @@ describe('measure command', () => {
     await run({ ...options, baseline: true });
 
     expect(process.exitCode).toBe(1);
+  });
+
+  it('reports a wrong results file even when the test run fails', async () => {
+    mkdirAndWriteBaseline();
+    mockTestRunner([BASELINE_FILE], 1);
+    jest.mocked(logger.error).mockClear();
+
+    await run(options);
+
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('instead of');
+  });
+
+  it('does not blame the plugin when the other file is deleted or touched', async () => {
+    mkdirAndWriteBaseline();
+    spawnSyncMock.mockImplementation(() => {
+      rmSync(BASELINE_FILE);
+      return { status: 0 } as ReturnType<typeof spawnSync>;
+    });
+
+    await run(options);
+
+    expect(process.exitCode).toBeUndefined();
   });
 
   it('does not flag the other file when it was untouched by the run', async () => {

@@ -47,9 +47,9 @@ export async function run(options: MeasureOptions) {
   const header = { metadata };
   writeFileSync(outputFile, JSON.stringify(header) + '\n');
 
-  // Measurements must only go to `outputFile`. Track the other results file to detect writes going to the wrong place.
+  // Measurements must only go to `outputFile`. Track the size of the other results file to detect appends going to the wrong place.
   const otherFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
-  const otherFileStateBefore = getFileState(otherFile);
+  const otherFileSizeBefore = getFileSize(otherFile);
 
   const nodeMajorVersion = getNodeMajorVersion();
   logger.verbose(`Node.js version: ${nodeMajorVersion} (${process.versions.node})`);
@@ -89,13 +89,9 @@ export async function run(options: MeasureOptions) {
 
   logger.newLine();
 
-  if (spawnInfo.status !== 0) {
-    logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${spawnInfo.status}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  if (getFileState(otherFile) !== otherFileStateBefore) {
+  // Check this first so the misdirected writes are reported even when the test run fails.
+  const wroteToOtherFile = getFileSize(otherFile) > otherFileSizeBefore;
+  if (wroteToOtherFile) {
     logger.error(
       `❌  Performance measurements were written to ${otherFile} instead of ${outputFile}.\n` +
         `This usually happens when a build-time plugin inlines environment variables (e.g. ` +
@@ -104,6 +100,15 @@ export async function run(options: MeasureOptions) {
         `re-run both 'reassure --baseline' and 'reassure'.\n`
     );
     process.exitCode = 1;
+  }
+
+  if (spawnInfo.status !== 0) {
+    logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${spawnInfo.status}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (wroteToOtherFile) {
     return;
   }
 
@@ -169,10 +174,9 @@ export const command: CommandModule<{}, MeasureOptions> = {
   handler: (args) => run(args),
 };
 
-/** Returns a value that changes whenever the file is created, removed, or modified. */
-function getFileState(path: string): string | undefined {
-  const stats = statSync(path, { throwIfNoEntry: false });
-  return stats ? `${stats.size}:${stats.mtimeMs}` : undefined;
+/** Returns the file size in bytes, or 0 when the file does not exist. Measurements are appended, so they grow it. */
+function getFileSize(path: string): number {
+  return statSync(path, { throwIfNoEntry: false })?.size ?? 0;
 }
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
