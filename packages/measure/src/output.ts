@@ -1,13 +1,13 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import * as logger from '@callstack/reassure-logger';
-import { config } from './config';
+import { getOutputFile } from './config';
 import type { MeasureResults, MeasureType } from './types';
 
 export async function writeTestStats(
   stats: MeasureResults,
   type: MeasureType,
-  outputFilePath: string = config.outputFile
+  outputFilePath: string = getOutputFile()
 ): Promise<void> {
   const { currentTestName: name, testPath } = expect.getState();
   const line =
@@ -26,7 +26,7 @@ export async function writeTestStats(
   }
 }
 
-export async function clearTestStats(outputFilePath: string = config.outputFile): Promise<void> {
+export async function clearTestStats(outputFilePath: string = getOutputFile()): Promise<void> {
   try {
     await fs.unlink(outputFilePath);
   } catch {

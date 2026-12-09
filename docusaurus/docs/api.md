@@ -192,7 +192,7 @@ type Config = {
 const defaultConfig: Config = {
   runs: 10,
   warmupRuns: 1,
-  outputFile: '.reassure/current.perf',
+  outputFile: undefined, // Resolved when writing: file chosen by the Reassure CLI, or '.reassure/current.perf'
   verbose: false,
   testingLibrary: undefined, // Will try auto-detect first RNTL, then RTL
 };
@@ -200,7 +200,7 @@ const defaultConfig: Config = {
 
 - **`runs`**: number of repeated runs in a series per test (allows for higher accuracy by aggregating more data). Should be handled with care.
 - **`warmupRuns`**: number of additional warmup runs that will be done and discarded before the actual runs.
-- **`outputFile`**: name of the file the records will be saved to
+- **`outputFile`**: name of the file the records will be saved to. When not set, Reassure uses the file chosen by the Reassure CLI (`baseline.perf` or `current.perf`), read when each record is written, or `.reassure/current.perf` outside the CLI.
 - **`verbose`**: make Reassure log more, e.g. for debugging purposes
 - **`testingLibrary`**: where to look for `render` and `cleanup` functions, supported values `'react-native'`, `'react'` or object providing custom `render` and `cleanup` functions
 
