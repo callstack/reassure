@@ -21,6 +21,10 @@ beforeEach(() => {
   outputFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'reassure-')), 'output.perf');
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 function readLine() {
   return JSON.parse(fs.readFileSync(outputFile, 'utf8'));
 }
