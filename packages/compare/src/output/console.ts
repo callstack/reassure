@@ -17,9 +17,9 @@ import {
   formatCountChange,
   formatDurationChange,
   formatScenarioCount,
+  RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
 import type { MeasureMetadata } from '../types';
-import { RENDER_COUNT_MODE_NOTE } from '../utils/format';
 
 export function printToConsole(data: CompareResult) {
   // No need to log errors or warnings as these were be logged on the fly
