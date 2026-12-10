@@ -141,6 +141,5 @@ export function formatScenarioCount(count: number) {
   return count === 1 ? '1 scenario' : `${count} scenarios`;
 }
 
-/** Note shown in reports generated in render count mode. */
 export const RENDER_COUNT_MODE_NOTE =
   'Render count mode: only render counts are compared. Durations, run stability and function measurements are not reported.';

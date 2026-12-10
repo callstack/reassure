@@ -148,8 +148,8 @@ function normalizeTestPath(testPath: string | undefined): string | undefined {
  * Compare results between baseline and current entries and categorize.
  */
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
-  const currentMode = getMeasureMode(current);
-  const baselineMode = baseline ? getMeasureMode(baseline) : undefined;
+  const currentMode = getMeasureModeDefaultingForOldFiles(current);
+  const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
   const mode: MeasureMode =
     currentMode === 'render-count' || baselineMode === 'render-count' ? 'render-count' : 'default';
   const isCountOnly = mode === 'render-count';
@@ -204,9 +204,8 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   });
 
   if (isCountOnly) {
-    // Function measurements are skipped in render count mode, so they would all show up as falsely added/removed.
-    excludeFunctionEntries(added);
-    excludeFunctionEntries(removed);
+    excludeFunctionEntriesSkippedInRenderCountMode(added);
+    excludeFunctionEntriesSkippedInRenderCountMode(removed);
   }
 
   const withCurrent = [...compared, ...added];
@@ -256,12 +255,11 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   };
 }
 
-/** Measurement mode of a results file, a missing value (e.g. old files) means `default`. */
-function getMeasureMode(results: MeasureResults): MeasureMode {
+function getMeasureModeDefaultingForOldFiles(results: MeasureResults): MeasureMode {
   return results.metadata?.mode ?? 'default';
 }
 
-function excludeFunctionEntries(entries: Array<AddedEntry | RemovedEntry>) {
+function excludeFunctionEntriesSkippedInRenderCountMode(entries: Array<AddedEntry | RemovedEntry>) {
   for (let index = entries.length - 1; index >= 0; index -= 1) {
     if (entries[index].type !== 'render') {
       entries.splice(index, 1);

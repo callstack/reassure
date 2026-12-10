@@ -60,7 +60,7 @@ async function measureRendersInternal(
   const scenario = options?.scenario;
   const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
   const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
-  const renderCountMode = isRenderCountMode();
+  const shouldCollectGarbageBetweenRuns = !isRenderCountMode();
 
   const { render, cleanup } = resolveTestingLibrary();
   const testingLibrary = getTestingLibrary();
@@ -113,8 +113,7 @@ async function measureRendersInternal(
     }
 
     await cleanup();
-    // Garbage collection only stabilizes durations, so render count mode skips it.
-    if (!renderCountMode) {
+    if (shouldCollectGarbageBetweenRuns) {
       global.gc?.();
     }
 

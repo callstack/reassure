@@ -41,7 +41,6 @@ export function showFlagsOutputIfNeeded() {
     return;
   }
 
-  // Render count mode does not need GC to stabilize measurements.
   if (isRenderCountMode()) {
     return;
   }

@@ -22,6 +22,8 @@ const MEMORY_FLAGS = [
   '--max-old-space-size=4096',
 ];
 
+const RENDER_COUNT_NODE_FLAGS = [...MEMORY_FLAGS];
+
 const COMMON_NODE_FLAGS = [
   // Expose garbage collector to be able to run it manually
   '--expose-gc',
@@ -35,9 +37,8 @@ export function getNodeFlags(nodeMajorVersion: number, mode: MeasureMode = 'defa
     throw new Error('Node.js version 18 or higher is required to run performance tests');
   }
 
-  // Render counts do not depend on timing, so keep full JIT and concurrent sweeping for speed.
   if (mode === 'render-count') {
-    return [...MEMORY_FLAGS];
+    return RENDER_COUNT_NODE_FLAGS;
   }
 
   if (nodeMajorVersion == 18) {

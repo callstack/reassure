@@ -50,7 +50,6 @@ export function getCurrentTime() {
 const SKIPPED_MESSAGE =
   '`measureFunction` and `measureAsyncFunction` are skipped in render count mode, because they do not produce render counts.';
 
-/** Valid but empty results returned when function measurements are skipped. */
 export function getSkippedMeasureResults(): MeasureResults {
   return {
     runs: 0,
