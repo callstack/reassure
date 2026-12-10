@@ -204,6 +204,23 @@ describe('measure command', () => {
       const { args } = getSpawnCall();
       expect(args.slice(-3)).toEqual(['--runInBand', '--testMatch=**/*.perf.tsx', '--ci']);
     });
+
+    it('unquotes quoted TEST_RUNNER_ARGS values', async () => {
+      process.env.TEST_RUNNER_ARGS = `--runInBand --testMatch "**/fib.perf.tsx" '**/a b/*.perf.tsx' --name="x y" ""`;
+      mockTestRunner([RESULTS_FILE]);
+
+      await run(options);
+
+      const { args } = getSpawnCall();
+      expect(args.slice(-6)).toEqual([
+        '--runInBand',
+        '--testMatch',
+        '**/fib.perf.tsx',
+        '**/a b/*.perf.tsx',
+        '--name=x y',
+        '',
+      ]);
+    });
   });
 
   it('fails when a current run writes to the baseline file', async () => {

@@ -69,7 +69,7 @@ export async function run(options: MeasureOptions) {
 
   const baseTestRunnerArgs =
     process.env.TEST_RUNNER_ARGS !== undefined
-      ? process.env.TEST_RUNNER_ARGS.split(/\s+/).filter(Boolean)
+      ? splitTestRunnerArgs(process.env.TEST_RUNNER_ARGS)
       : buildDefaultTestRunnerArgs(options);
   const passthroughTestRunnerArgs = (options._ ?? []).map(String);
 
@@ -205,6 +205,41 @@ function findResultsFileError(resultsFile: string): Error | undefined {
   }
 
   return undefined;
+}
+
+function splitTestRunnerArgs(value: string): string[] {
+  const args: string[] = [];
+  let current = '';
+  let hasToken = false;
+  let quote: string | null = null;
+
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) {
+        quote = null;
+      } else {
+        current += char;
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+      hasToken = true;
+    } else if (/\s/.test(char)) {
+      if (hasToken) {
+        args.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += char;
+      hasToken = true;
+    }
+  }
+
+  if (hasToken) {
+    args.push(current);
+  }
+
+  return args;
 }
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
