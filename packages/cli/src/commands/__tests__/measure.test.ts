@@ -145,6 +145,84 @@ describe('measure command', () => {
     });
   });
 
+  describe('test runner command', () => {
+    const originalRunnerArgs = process.env.TEST_RUNNER_ARGS;
+
+    afterEach(() => {
+      if (originalRunnerArgs === undefined) {
+        delete process.env.TEST_RUNNER_ARGS;
+      } else {
+        process.env.TEST_RUNNER_ARGS = originalRunnerArgs;
+      }
+    });
+
+    function getSpawnCall() {
+      const [command, args, spawnOptions] = spawnSyncMock.mock.calls[0] as unknown as [
+        string,
+        string[],
+        { shell?: boolean },
+      ];
+      return { command, args, spawnOptions };
+    }
+
+    it('runs the current Node binary without a shell', async () => {
+      process.env.TEST_RUNNER_PATH = '/path with spaces/jest';
+      mockTestRunner([RESULTS_FILE]);
+
+      await run(options);
+
+      const { command, args, spawnOptions } = getSpawnCall();
+      expect(command).toBe(process.execPath);
+      expect(spawnOptions.shell).toBeUndefined();
+      expect(args).toContain('/path with spaces/jest');
+    });
+
+    it('passes each test match pattern as its own arg', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, testMatch: ['**/a b/*.perf.tsx', '**/$HOME/"x".tsx'] });
+
+      const { args } = getSpawnCall();
+      expect(args.slice(-4)).toEqual(['--runInBand', '--testMatch', '**/a b/*.perf.tsx', '**/$HOME/"x".tsx']);
+    });
+
+    it('passes passthrough args unchanged', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, _: ['-t', 'renders "big" list; rm -rf /'] });
+
+      const { args } = getSpawnCall();
+      expect(args.slice(-2)).toEqual(['-t', 'renders "big" list; rm -rf /']);
+    });
+
+    it('splits TEST_RUNNER_ARGS on whitespace', async () => {
+      process.env.TEST_RUNNER_ARGS = ' --runInBand  --testMatch=**/*.perf.tsx\t--ci ';
+      mockTestRunner([RESULTS_FILE]);
+
+      await run(options);
+
+      const { args } = getSpawnCall();
+      expect(args.slice(-3)).toEqual(['--runInBand', '--testMatch=**/*.perf.tsx', '--ci']);
+    });
+
+    it('unquotes quoted TEST_RUNNER_ARGS values', async () => {
+      process.env.TEST_RUNNER_ARGS = `--runInBand --testMatch "**/fib.perf.tsx" '**/a b/*.perf.tsx' --name="x y" ""`;
+      mockTestRunner([RESULTS_FILE]);
+
+      await run(options);
+
+      const { args } = getSpawnCall();
+      expect(args.slice(-6)).toEqual([
+        '--runInBand',
+        '--testMatch',
+        '**/fib.perf.tsx',
+        '**/a b/*.perf.tsx',
+        '--name=x y',
+        '',
+      ]);
+    });
+  });
+
   it('fails when a current run writes to the baseline file', async () => {
     mkdirAndWriteBaseline();
     mockTestRunner([BASELINE_FILE]);

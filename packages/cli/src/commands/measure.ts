@@ -68,20 +68,21 @@ export async function run(options: MeasureOptions) {
   }
 
   const baseTestRunnerArgs =
-    process.env.TEST_RUNNER_ARGS !== undefined ? [process.env.TEST_RUNNER_ARGS] : buildDefaultTestRunnerArgs(options);
-  const passthroughTestRunnerArgs = options._ ?? [];
+    process.env.TEST_RUNNER_ARGS !== undefined
+      ? splitTestRunnerArgs(process.env.TEST_RUNNER_ARGS)
+      : buildDefaultTestRunnerArgs(options);
+  const passthroughTestRunnerArgs = (options._ ?? []).map(String);
 
   const nodeArgs = [
     ...getNodeFlags(nodeMajorVersion, mode),
-    `"${testRunnerPath}"`,
+    testRunnerPath,
     ...baseTestRunnerArgs,
     ...passthroughTestRunnerArgs,
   ];
   logger.verbose('Running tests using command:');
-  logger.verbose(`$ node \\\n    ${nodeArgs.join(' \\\n    ')}\n`);
+  logger.verbose(`$ ${process.execPath} \\\n    ${nodeArgs.map((arg) => JSON.stringify(arg)).join(' \\\n    ')}\n`);
 
-  const spawnInfo = spawnSync('node', nodeArgs, {
-    shell: true,
+  const spawnInfo = spawnSync(process.execPath, nodeArgs, {
     stdio: 'inherit',
     env: {
       ...process.env,
@@ -206,6 +207,41 @@ function findResultsFileError(resultsFile: string): Error | undefined {
   return undefined;
 }
 
+function splitTestRunnerArgs(value: string): string[] {
+  const args: string[] = [];
+  let current = '';
+  let hasToken = false;
+  let quote: string | null = null;
+
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) {
+        quote = null;
+      } else {
+        current += char;
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+      hasToken = true;
+    } else if (/\s/.test(char)) {
+      if (hasToken) {
+        args.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += char;
+      hasToken = true;
+    }
+  }
+
+  if (hasToken) {
+    args.push(current);
+  }
+
+  return args;
+}
+
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
   if (options.testMatch && options.testRegex) {
     logger.error('Configuration options "testMatch" and "testRegex" cannot be used together.');
@@ -215,23 +251,12 @@ function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {
   const commonArgs = ['--runInBand'];
 
   if (options.testMatch) {
-    return [...commonArgs, `--testMatch=${toShellArray(options.testMatch)}`];
+    return [...commonArgs, '--testMatch', ...options.testMatch];
   }
 
   if (options.testRegex) {
-    return [...commonArgs, `--testRegex=${toShellArray(options.testRegex)}`];
+    return [...commonArgs, '--testRegex', ...options.testRegex];
   }
 
-  return [...commonArgs, `--testMatch=${toShellArray(DEFAULT_TEST_MATCH)}`];
-}
-
-function toShellArray(texts: string[]): string {
-  return texts
-    .map(shellEscape)
-    .map((text) => `"${text}"`)
-    .join(' ');
-}
-
-function shellEscape(text: string) {
-  return text.replace(/(["'$`\\])/g, '\\$1');
+  return [...commonArgs, '--testMatch', ...DEFAULT_TEST_MATCH];
 }

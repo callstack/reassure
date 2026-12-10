@@ -242,7 +242,7 @@ Reset current config to the original `defaultConfig` object. You can call `reset
 The `reassure` CLI can be parametrized using available environmental variables:
 
 - `TEST_RUNNER_PATH`: an alternative path for your test runner. Defaults to `'node_modules/.bin/jest'` or on Windows `'node_modules/jest/bin/jest'`
-- `TEST_RUNNER_ARGS`: a set of arguments fed to the runner. Defaults to `'--runInBand --testMatch "**/__perf__/**/*.[jt]s?(x)", "**/*.(perf|perf-test).[jt]s?(x)"`
+- `TEST_RUNNER_ARGS`: a set of arguments fed to the runner, separated by whitespace. Defaults to `'--runInBand --testMatch **/__perf__/**/*.[jt]s?(x) **/*.(perf|perf-test).[jt]s?(x)'`. The value is not run through a shell: use single or double quotes to wrap an argument containing spaces, other shell syntax (escapes, variables, globs) is not interpreted
 - `REASSURE_MODE`: measurement mode, `default` or `render-count`. The CLI always sets it from the `--mode` option. Set it yourself only when you run Jest without the CLI. See [Render count mode](./methodology.md#render-count-mode)
 - `RTC_SKIP_DISABLE_OWNER_STACKS`: set to any truthy value to skip disabling React owner-stack collection during render measurements
 
