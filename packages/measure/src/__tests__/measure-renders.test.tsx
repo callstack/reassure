@@ -258,3 +258,81 @@ test('buildUiToRender does not wrap when no wrapper is passed', () => {
     </UNDEFINED>
   `);
 });
+
+describe('render count mode', () => {
+  const originalGc = global.gc;
+
+  beforeEach(() => {
+    process.env.REASSURE_MODE = 'render-count';
+  });
+
+  afterEach(() => {
+    delete process.env.REASSURE_MODE;
+    global.gc = originalGc;
+  });
+
+  test('uses 3 runs and no warmup runs by default', async () => {
+    const scenario = jest.fn(() => Promise.resolve(null));
+    const results = await measureRenders(<View />, { scenario, writeFile: false });
+
+    expect(scenario).toHaveBeenCalledTimes(3);
+    expect(results.runs).toBe(3);
+    expect(results.counts).toHaveLength(3);
+    expect(results.warmupDurations).toHaveLength(0);
+  });
+
+  test('per-test options win over mode defaults', async () => {
+    const scenario = jest.fn(() => Promise.resolve(null));
+    const results = await measureRenders(<View />, { runs: 5, scenario, writeFile: false });
+
+    expect(scenario).toHaveBeenCalledTimes(5);
+    expect(results.counts).toHaveLength(5);
+  });
+
+  test('configure() values win over mode defaults', async () => {
+    configure({ testingLibrary: 'react-native', runs: 4 });
+    const scenario = jest.fn(() => Promise.resolve(null));
+    const results = await measureRenders(<View />, { scenario, writeFile: false });
+
+    expect(scenario).toHaveBeenCalledTimes(4);
+    expect(results.counts).toHaveLength(4);
+  });
+
+  test('does not call global.gc', async () => {
+    const gc = jest.fn();
+    global.gc = gc;
+
+    await measureRenders(<View />, { writeFile: false });
+
+    expect(gc).not.toHaveBeenCalled();
+  });
+
+  test('does not log missing GC error', async () => {
+    const errorSpy = jest.spyOn(realConsole, 'error').mockImplementation(() => {});
+    global.gc = undefined;
+    setHasShownFlagsOutput(false);
+
+    await measureRenders(<View />, { writeFile: false });
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  test('detects render issues the same way as default mode', async () => {
+    const scenario = async () => {
+      await fireEvent.press(screen.getByText('Redundant'));
+    };
+
+    const renderCountResults = await measureRenders(<RenderIssues />, { scenario, writeFile: false });
+    const initialResults = await measureRenders(<InitialUpdates updateCount={2} />, { writeFile: false });
+
+    delete process.env.REASSURE_MODE;
+    const defaultResults = await measureRenders(<RenderIssues />, { scenario, writeFile: false });
+    const defaultInitialResults = await measureRenders(<InitialUpdates updateCount={2} />, { writeFile: false });
+
+    expect(renderCountResults.issues).toEqual(defaultResults.issues);
+    expect(initialResults.issues).toEqual(defaultInitialResults.issues);
+    expect(renderCountResults.issues.redundantUpdates).toEqual([1]);
+    expect(initialResults.issues.initialUpdateCount).toBe(2);
+  });
+});

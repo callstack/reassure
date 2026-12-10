@@ -1,3 +1,5 @@
+import * as logger from '@callstack/reassure-logger';
+
 export type TestingLibrary = 'react' | 'react-native' | { render: Render; cleanup: Cleanup };
 
 export type Render = (component: React.ReactElement<any>) => any | Promise<any>;
@@ -21,7 +23,49 @@ const defaultConfig: Config = {
 
 const DEFAULT_OUTPUT_FILE = '.reassure/current.perf';
 
+const RENDER_COUNT_MODE_DEFAULTS = {
+  runs: 3,
+  warmupRuns: 0,
+} as const;
+
+export type Mode = 'default' | 'render-count';
+
+const MODES: Mode[] = ['default', 'render-count'];
+
 export let config = defaultConfig;
+
+let explicitlyConfiguredValues: Partial<Config> = {};
+
+export function getMode(): Mode {
+  const value = readEnvAtRuntime('REASSURE_MODE');
+  if (value === undefined) {
+    return 'default';
+  }
+
+  if (MODES.includes(value as Mode)) {
+    return value as Mode;
+  }
+
+  logger.warnOnce(`Unknown REASSURE_MODE value "${value}". Falling back to "default" mode.`);
+  return 'default';
+}
+
+export function isRenderCountMode(): boolean {
+  return getMode() === 'render-count';
+}
+
+export function getDefaultRuns(): number {
+  return (
+    explicitlyConfiguredValues.runs ?? (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.runs : defaultConfig.runs)
+  );
+}
+
+export function getDefaultWarmupRuns(): number {
+  return (
+    explicitlyConfiguredValues.warmupRuns ??
+    (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.warmupRuns : defaultConfig.warmupRuns)
+  );
+}
 
 export function getOutputFile(): string {
   return config.outputFile ?? readEnvAtRuntime('REASSURE_OUTPUT_FILE') ?? DEFAULT_OUTPUT_FILE;
@@ -37,6 +81,7 @@ export function readEnvFlag(name: string): boolean {
 }
 
 export function configure(customConfig: Partial<Config>) {
+  explicitlyConfiguredValues = { ...customConfig };
   config = {
     ...defaultConfig,
     ...customConfig,
@@ -44,5 +89,6 @@ export function configure(customConfig: Partial<Config>) {
 }
 
 export function resetToDefaults() {
+  explicitlyConfiguredValues = {};
   config = defaultConfig;
 }

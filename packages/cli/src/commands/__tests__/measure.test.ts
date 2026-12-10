@@ -83,6 +83,68 @@ describe('measure command', () => {
     expect(existsSync(BASELINE_FILE)).toBe(false);
   });
 
+  describe('mode', () => {
+    function getSpawnCall() {
+      const [, args, spawnOptions] = spawnSyncMock.mock.calls[0] as unknown as [
+        string,
+        string[],
+        { env: Record<string, string> },
+      ];
+      return { args, env: spawnOptions.env };
+    }
+
+    function readHeader(file: string) {
+      return JSON.parse(readFileSync(file, 'utf8').split('\n')[0]);
+    }
+
+    it('render-count mode drops duration-stabilizing Node flags and sets REASSURE_MODE', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, mode: 'render-count' });
+
+      const { args, env } = getSpawnCall();
+      expect(args).toContain('--max-old-space-size=4096');
+      expect(args).not.toContain('--expose-gc');
+      expect(args).not.toContain('--max-opt=1');
+      expect(args).not.toContain('--no-opt');
+      expect(args).not.toContain('--no-concurrent-sweeping');
+      expect(env.REASSURE_MODE).toBe('render-count');
+    });
+
+    it('default mode keeps the Node flags', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, mode: 'default' });
+
+      const { args, env } = getSpawnCall();
+      expect(args).toContain('--expose-gc');
+      expect(args).toContain('--no-concurrent-sweeping');
+      expect(args.some((arg) => arg === '--max-opt=1' || arg === '--no-opt')).toBe(true);
+      expect(env.REASSURE_MODE).toBe('default');
+    });
+
+    it('treats a missing mode as default', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run(options);
+
+      const { args, env } = getSpawnCall();
+      expect(args).toContain('--no-concurrent-sweeping');
+      expect(env.REASSURE_MODE).toBe('default');
+      expect(readHeader(RESULTS_FILE).metadata.mode).toBe('default');
+    });
+
+    it('writes the mode to the header of the current and baseline files', async () => {
+      mockTestRunner([RESULTS_FILE]);
+      await run({ ...options, mode: 'render-count' });
+      expect(readHeader(RESULTS_FILE).metadata.mode).toBe('render-count');
+
+      mockTestRunner([BASELINE_FILE]);
+      await run({ ...options, baseline: true, mode: 'render-count' });
+      expect(readHeader(BASELINE_FILE).metadata.mode).toBe('render-count');
+    });
+  });
+
   it('fails when a current run writes to the baseline file', async () => {
     mkdirAndWriteBaseline();
     mockTestRunner([BASELINE_FILE]);

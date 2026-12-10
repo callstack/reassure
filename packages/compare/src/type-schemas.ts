@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
+export const MeasureModeScheme = z.enum(['default', 'render-count']);
+
 /** Metadata information for performance results. */
 export const MeasureMetadataScheme = z.object({
   branch: z.string().optional(),
   commitHash: z.string().optional(),
   creationDate: z.iso.datetime().optional(),
+  mode: MeasureModeScheme.optional(),
 });
 
 /** Header of performance results file. */

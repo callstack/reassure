@@ -1,4 +1,5 @@
 import { dirname, resolve } from 'node:path';
+import type { MeasureMode } from '@callstack/reassure-compare';
 
 export function getJestBinPath() {
   try {
@@ -16,18 +17,28 @@ export function getNodeMajorVersion(): number {
   return parseInt(version.split('.')[0], 10);
 }
 
+const MEMORY_FLAGS = [
+  // Increase max memory size to reduce garbage collection frequency
+  '--max-old-space-size=4096',
+];
+
+const RENDER_COUNT_NODE_FLAGS = [...MEMORY_FLAGS];
+
 const COMMON_NODE_FLAGS = [
   // Expose garbage collector to be able to run it manually
   '--expose-gc',
   // Disable concurrent sweeping to make measurements more stable
   '--no-concurrent-sweeping',
-  // Increase max memory size to reduce garbage collection frequency
-  '--max-old-space-size=4096',
+  ...MEMORY_FLAGS,
 ];
 
-export function getNodeFlags(nodeMajorVersion: number): string[] {
+export function getNodeFlags(nodeMajorVersion: number, mode: MeasureMode = 'default'): string[] {
   if (nodeMajorVersion < 18) {
     throw new Error('Node.js version 18 or higher is required to run performance tests');
+  }
+
+  if (mode === 'render-count') {
+    return RENDER_COUNT_NODE_FLAGS;
   }
 
   if (nodeMajorVersion == 18) {

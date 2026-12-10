@@ -73,6 +73,12 @@ interface MeasureRendersOptions {
 
 ### `measureFunction` function {#measure-function}
 
+:::note
+
+In [render count mode](./methodology.md#render-count-mode) (`reassure --mode render-count`) `measureFunction` and `measureAsyncFunction` do not run your function and write no measurement. They log one warning and return empty results.
+
+:::
+
 Allows you to wrap any synchronous function, measure its performance and write results to the output file. You can use optional `options` to customize aspects of the testing.
 
 ```ts
@@ -198,8 +204,8 @@ const defaultConfig: Config = {
 };
 ```
 
-- **`runs`**: number of repeated runs in a series per test (allows for higher accuracy by aggregating more data). Should be handled with care.
-- **`warmupRuns`**: number of additional warmup runs that will be done and discarded before the actual runs.
+- **`runs`**: number of repeated runs in a series per test (allows for higher accuracy by aggregating more data). Should be handled with care. In [render count mode](./methodology.md#render-count-mode) the default is `3`.
+- **`warmupRuns`**: number of additional warmup runs that will be done and discarded before the actual runs. In [render count mode](./methodology.md#render-count-mode) the default is `0`.
 - **`outputFile`**: name of the file the records will be saved to. When not set, Reassure uses the file chosen by the Reassure CLI (`baseline.perf` or `current.perf`), read when each record is written, or `.reassure/current.perf` outside the CLI.
 - **`verbose`**: make Reassure log more, e.g. for debugging purposes
 - **`testingLibrary`**: where to look for `render` and `cleanup` functions, supported values `'react-native'`, `'react'` or object providing custom `render` and `cleanup` functions
@@ -237,6 +243,7 @@ The `reassure` CLI can be parametrized using available environmental variables:
 
 - `TEST_RUNNER_PATH`: an alternative path for your test runner. Defaults to `'node_modules/.bin/jest'` or on Windows `'node_modules/jest/bin/jest'`
 - `TEST_RUNNER_ARGS`: a set of arguments fed to the runner. Defaults to `'--runInBand --testMatch "**/__perf__/**/*.[jt]s?(x)", "**/*.(perf|perf-test).[jt]s?(x)"`
+- `REASSURE_MODE`: measurement mode, `default` or `render-count`. The CLI always sets it from the `--mode` option. Set it yourself only when you run Jest without the CLI. See [Render count mode](./methodology.md#render-count-mode)
 - `RTC_SKIP_DISABLE_OWNER_STACKS`: set to any truthy value to skip disabling React owner-stack collection during render measurements
 
 Example:
