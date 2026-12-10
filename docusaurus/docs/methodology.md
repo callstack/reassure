@@ -69,6 +69,8 @@ If you run Jest yourself instead of using the `reassure` CLI, you can set the `R
 <img src="https://github.com/callstack/reassure/raw/main/packages/reassure/docs/report-markdown.png" width="920px" alt="Markdown report" />
 </p>
 
+The report header lists the **Current** and **Baseline** run metadata (commit and creation date) and the **Reassure** version used to generate the report, linked to the project repository.
+
 ### Results categorization
 
 Looking at the example you can notice that test scenarios can be assigned to certain categories:
