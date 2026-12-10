@@ -76,8 +76,8 @@ export async function run(options: MeasureOptions) {
   const nodeArgs = [
     ...getNodeFlags(nodeMajorVersion, mode),
     testRunnerPath,
-    ...baseTestRunnerArgs,
     ...passthroughTestRunnerArgs,
+    ...baseTestRunnerArgs,
   ];
   logger.verbose('Running tests using command:');
   logger.verbose(`$ ${process.execPath} \\\n    ${nodeArgs.map((arg) => JSON.stringify(arg)).join(' \\\n    ')}\n`);

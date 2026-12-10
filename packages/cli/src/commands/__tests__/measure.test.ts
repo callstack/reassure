@@ -192,7 +192,17 @@ describe('measure command', () => {
       await run({ ...options, _: ['-t', 'renders "big" list; rm -rf /'] });
 
       const { args } = getSpawnCall();
-      expect(args.slice(-2)).toEqual(['-t', 'renders "big" list; rm -rf /']);
+      const passthroughIndex = args.indexOf('-t');
+      expect(args.slice(passthroughIndex, passthroughIndex + 2)).toEqual(['-t', 'renders "big" list; rm -rf /']);
+    });
+
+    it('passes passthrough args before the test match patterns so a path filter is not read as a pattern', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, _: ['src/List'] });
+
+      const { args } = getSpawnCall();
+      expect(args.indexOf('src/List')).toBeLessThan(args.indexOf('--testMatch'));
     });
 
     it('splits TEST_RUNNER_ARGS on whitespace', async () => {
