@@ -1,0 +1,20 @@
+{
+  "mode": "pre",
+  "tag": "rc",
+  "initialVersions": {
+    "@callstack/reassure-cli": "1.6.1",
+    "@callstack/reassure-compare": "1.6.1",
+    "@callstack/reassure-danger": "1.6.1",
+    "@callstack/reassure-logger": "1.6.1",
+    "@callstack/reassure-measure": "1.6.1",
+    "reassure": "1.6.1",
+    "reassure-test-app": "1.6.1"
+  },
+  "changesets": [
+    "fix-duplicated-names-error",
+    "fix-output-file-env-inlining",
+    "render-count-mode",
+    "skip-unselected-scenarios",
+    "spawn-test-runner-without-shell"
+  ]
+}

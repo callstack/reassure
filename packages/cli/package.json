@@ -1,6 +1,6 @@
 {
   "name": "@callstack/reassure-cli",
-  "version": "1.6.1",
+  "version": "1.7.0-rc.0",
   "description": "Performance testing companion for React and React Native",
   "keywords": [
     "android",
@@ -55,8 +55,8 @@
     "test": "jest"
   },
   "dependencies": {
-    "@callstack/reassure-compare": "1.6.1",
-    "@callstack/reassure-logger": "1.6.1",
+    "@callstack/reassure-compare": "1.7.0-rc.0",
+    "@callstack/reassure-logger": "1.7.0-rc.0",
     "chalk": "4.1.2",
     "simple-git": "^4.0.2",
     "yargs": "^17.7.3"

@@ -1,5 +1,22 @@
 # @callstack/reassure-cli
 
+## 1.7.0-rc.0
+
+### Minor Changes
+
+- 77a8573: feat: add render count mode for faster runs that check only render counts. `reassure --mode render-count` runs each scenario 3 times with no warmup runs (unless `runs` or `warmupRuns` are set explicitly), skips forced GC and keeps the optimizing JIT on. `reassure-measure` reads the mode from `REASSURE_MODE`; in this mode `measureFunction` and `measureAsyncFunction` skip the function, log one warning and write no measurement. `reassure-compare` records the mode in results metadata and, when either run used render count mode, reports only render count changes, without durations or run stability, and warns if the baseline and current modes differ.
+
+### Patch Changes
+
+- 4705c92: fix: report duplicated test names right away and say which tests they are (#567). `reassure` and `reassure --baseline` now fail as soon as their results file is invalid (the same test name more than once, a malformed line, or an entry missing required fields), instead of on the next compare. The error lists each duplicated name with its test files and common causes. `reassure-compare` shows the same readable error, and exports `validateResultsFile` and `DuplicatedNamesError`.
+- 29855d7: fix: stop `reassure` from writing current measurements to `baseline.perf` when a build-time plugin inlines environment variables and Jest reuses a cached transform (#567). `reassure-measure` now reads `REASSURE_OUTPUT_FILE` each time it writes a record. `reassure-cli` fails with an explanation if a run writes to the other results file.
+- 143b6f2: fix: run the test runner without a shell. This removes the Node.js `DEP0190` warning, and test runner paths, `--testMatch`/`--testRegex` patterns and args after `--` are passed through intact, even with spaces, quotes or shell syntax. `TEST_RUNNER_ARGS` is split on whitespace, and single or double quotes group an argument with spaces. Backslash escapes and shell variables are not interpreted.
+- Updated dependencies [4705c92]
+- Updated dependencies [77a8573]
+- Updated dependencies [b6e7832]
+  - @callstack/reassure-compare@1.7.0-rc.0
+  - @callstack/reassure-logger@1.7.0-rc.0
+
 ## 1.6.1
 
 ### Patch Changes

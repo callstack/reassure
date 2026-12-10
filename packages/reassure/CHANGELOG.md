@@ -1,5 +1,19 @@
 # reassure
 
+## 1.7.0-rc.0
+
+### Patch Changes
+
+- Updated dependencies [4705c92]
+- Updated dependencies [29855d7]
+- Updated dependencies [77a8573]
+- Updated dependencies [b6e7832]
+- Updated dependencies [143b6f2]
+  - @callstack/reassure-compare@1.7.0-rc.0
+  - @callstack/reassure-cli@1.7.0-rc.0
+  - @callstack/reassure-measure@1.7.0-rc.0
+  - @callstack/reassure-danger@1.7.0-rc.0
+
 ## 1.6.1
 
 ### Patch Changes

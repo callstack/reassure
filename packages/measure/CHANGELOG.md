@@ -1,5 +1,17 @@
 # @callstack/reassure-measure
 
+## 1.7.0-rc.0
+
+### Minor Changes
+
+- 77a8573: feat: add render count mode for faster runs that check only render counts. `reassure --mode render-count` runs each scenario 3 times with no warmup runs (unless `runs` or `warmupRuns` are set explicitly), skips forced GC and keeps the optimizing JIT on. `reassure-measure` reads the mode from `REASSURE_MODE`; in this mode `measureFunction` and `measureAsyncFunction` skip the function, log one warning and write no measurement. `reassure-compare` records the mode in results metadata and, when either run used render count mode, reports only render count changes, without durations or run stability, and warns if the baseline and current modes differ.
+- b6e7832: feat: report scenarios from test files the current run didn't measure as skipped instead of removed. `reassure-measure` records each scenario's test file (`testPath`). `reassure-compare` lists a baseline scenario under "Skipped" when its test file still exists but recorded no entries in the current run, and leaves skipped scenarios out of the baseline run stability.
+
+### Patch Changes
+
+- 29855d7: fix: stop `reassure` from writing current measurements to `baseline.perf` when a build-time plugin inlines environment variables and Jest reuses a cached transform (#567). `reassure-measure` now reads `REASSURE_OUTPUT_FILE` each time it writes a record. `reassure-cli` fails with an explanation if a run writes to the other results file.
+  - @callstack/reassure-logger@1.7.0-rc.0
+
 ## 1.6.1
 
 ### Patch Changes
