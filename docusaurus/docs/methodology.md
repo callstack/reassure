@@ -41,7 +41,7 @@ The `--mode` option accepts `default` (the default) and `render-count`. It works
 
 - **Fewer runs**: `measureRenders` defaults to `3` runs and `0` warmup runs instead of `10` and `1`. Three runs still expose non-deterministic render counts (non-zero count standard deviation). Explicit values always win, in this order: per-test options, then `configure()` values, then the render count mode defaults, then the normal defaults.
 - **No garbage collection**: `global.gc()` is not called after each run, and the "incorrect Node.js configuration" error is not logged when `global.gc` is missing.
-- **Faster Node.js flags**: the CLI runs Jest with only `--expose-gc` and `--max-old-space-size=4096`. The flags that make durations stable but slow JavaScript down (`--max-opt=1` / `--no-opt` and `--no-concurrent-sweeping`) are left out.
+- **Faster Node.js flags**: the CLI runs Jest with only `--max-old-space-size=4096`. `--expose-gc` is not needed because garbage collection is not run, and the flags that make durations stable but slow JavaScript down (`--max-opt=1` / `--no-opt` and `--no-concurrent-sweeping`) are left out.
 - **Function measurements are skipped**: `measureFunction` and `measureAsyncFunction` do not run your function and write no entry, because their count is always `1`. Reassure logs a single warning about this. The functions still return a valid, empty results object, so your tests do not crash.
 - **Render issue detection is unchanged**: initial updates and redundant updates are detected the same way as in the default mode.
 

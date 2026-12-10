@@ -17,9 +17,7 @@ export function getNodeMajorVersion(): number {
   return parseInt(version.split('.')[0], 10);
 }
 
-const RENDER_COUNT_NODE_FLAGS = [
-  // Expose garbage collector to be able to run it manually
-  '--expose-gc',
+const MEMORY_FLAGS = [
   // Increase max memory size to reduce garbage collection frequency
   '--max-old-space-size=4096',
 ];
@@ -29,8 +27,7 @@ const COMMON_NODE_FLAGS = [
   '--expose-gc',
   // Disable concurrent sweeping to make measurements more stable
   '--no-concurrent-sweeping',
-  // Increase max memory size to reduce garbage collection frequency
-  '--max-old-space-size=4096',
+  ...MEMORY_FLAGS,
 ];
 
 export function getNodeFlags(nodeMajorVersion: number, mode: MeasureMode = 'default'): string[] {
@@ -40,7 +37,7 @@ export function getNodeFlags(nodeMajorVersion: number, mode: MeasureMode = 'defa
 
   // Render counts do not depend on timing, so keep full JIT and concurrent sweeping for speed.
   if (mode === 'render-count') {
-    return [...RENDER_COUNT_NODE_FLAGS];
+    return [...MEMORY_FLAGS];
   }
 
   if (nodeMajorVersion == 18) {

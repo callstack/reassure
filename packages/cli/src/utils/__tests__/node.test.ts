@@ -25,7 +25,7 @@ describe('getNodeFlags', () => {
     expect(getNodeFlags(22, 'default')).toEqual(getNodeFlags(22));
   });
 
-  test.each([18, 20, 22])('render-count mode on Node.js %i keeps only GC and memory flags', (version) => {
-    expect(getNodeFlags(version, 'render-count')).toEqual(['--expose-gc', '--max-old-space-size=4096']);
+  test.each([18, 20, 22])('render-count mode on Node.js %i keeps only the memory flag', (version) => {
+    expect(getNodeFlags(version, 'render-count')).toEqual(['--max-old-space-size=4096']);
   });
 });
