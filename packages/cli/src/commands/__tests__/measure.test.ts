@@ -249,8 +249,11 @@ describe('measure command', () => {
     jest.mocked(logger.error).mockClear();
     spawnSyncMock.mockClear();
 
-    await expect(run(options)).resolves.toBeUndefined();
-    assertSpy.mockRestore();
+    try {
+      await expect(run(options)).resolves.toBeUndefined();
+    } finally {
+      assertSpy.mockRestore();
+    }
 
     expect(process.exitCode).toBe(1);
     expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain(unsupportedVersionMessage);
@@ -264,8 +267,11 @@ describe('measure command', () => {
     jest.mocked(logger.error).mockClear();
     spawnSyncMock.mockClear();
 
-    await expect(run(options)).rejects.toThrow('unexpected failure');
-    assertSpy.mockRestore();
+    try {
+      await expect(run(options)).rejects.toThrow('unexpected failure');
+    } finally {
+      assertSpy.mockRestore();
+    }
 
     expect(jest.mocked(logger.error)).not.toHaveBeenCalled();
     expect(spawnSyncMock).not.toHaveBeenCalled();
