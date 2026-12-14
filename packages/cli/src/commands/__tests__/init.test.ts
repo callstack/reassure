@@ -57,4 +57,25 @@ describe('init command', () => {
     expect(readFileSync('dangerfile.js', 'utf8')).toBe('custom reassure dangerfile');
     expect(readFileSync('.gitignore', 'utf8')).toBe('.reassure\n');
   });
+
+  test.each([
+    ['dangerfile.js', 'dangerfile-reassure.js'],
+    ['dangerfile.ts', 'dangerfile-reassure.ts'],
+  ])('creates a fallback dangerfile next to an existing %s without Reassure code', (existingFile, fallbackFile) => {
+    writeFileSync(existingFile, "message('hi');");
+
+    run(options);
+
+    expect(readFileSync(existingFile, 'utf8')).toBe("message('hi');");
+    expect(readFileSync(fallbackFile, 'utf8')).toBe(DANGERFILE_TEMPLATE);
+  });
+
+  test('does not overwrite an existing fallback dangerfile', () => {
+    writeFileSync('dangerfile.js', "message('hi');");
+    writeFileSync('dangerfile-reassure.js', 'merge in progress');
+
+    run(options);
+
+    expect(readFileSync('dangerfile-reassure.js', 'utf8')).toBe('merge in progress');
+  });
 });

@@ -84,6 +84,10 @@ function setUpDangerFile() {
     return;
   }
 
+  if (!existsSync(fallbackFile)) {
+    writeFileSync(fallbackFile, DANGERFILE_TEMPLATE);
+  }
+
   logger.clearLine();
   logger.log(`⚠️   Dangerfile: created ${fallbackFile} - merge with existing ${existingFile}`);
   logger.log(`🔗 ${path.resolve(fallbackFile)}`);
