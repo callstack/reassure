@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { compare } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
+import * as nodeUtils from '../../utils/node';
 import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
@@ -106,7 +107,6 @@ describe('measure command', () => {
       expect(args).toContain('--max-old-space-size=4096');
       expect(args).not.toContain('--expose-gc');
       expect(args).not.toContain('--max-opt=1');
-      expect(args).not.toContain('--no-opt');
       expect(args).not.toContain('--no-concurrent-sweeping');
       expect(env.REASSURE_MODE).toBe('render-count');
     });
@@ -119,7 +119,7 @@ describe('measure command', () => {
       const { args, env } = getSpawnCall();
       expect(args).toContain('--expose-gc');
       expect(args).toContain('--no-concurrent-sweeping');
-      expect(args.some((arg) => arg === '--max-opt=1' || arg === '--no-opt')).toBe(true);
+      expect(args).toContain('--max-opt=1');
       expect(env.REASSURE_MODE).toBe('default');
     });
 
@@ -238,6 +238,43 @@ describe('measure command', () => {
     await run({ ...options, baseline: true });
 
     expect(process.exitCode).toBe(1);
+  });
+
+  it('reports an unsupported Node.js version as a logged error without running tests', async () => {
+    const unsupportedVersionMessage = `Node.js version ${nodeUtils.MIN_NODE_VERSION} or higher is required to run performance tests (current: 22.11.0)`;
+    const realAssertSupportedNodeVersion = nodeUtils.assertSupportedNodeVersion;
+    const assertSpy = jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
+      realAssertSupportedNodeVersion('22.11.0');
+    });
+    jest.mocked(logger.error).mockClear();
+    spawnSyncMock.mockClear();
+
+    try {
+      await expect(run(options)).resolves.toBeUndefined();
+    } finally {
+      assertSpy.mockRestore();
+    }
+
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain(unsupportedVersionMessage);
+    expect(spawnSyncMock).not.toHaveBeenCalled();
+  });
+
+  it('does not swallow unexpected errors from the Node.js version check', async () => {
+    const assertSpy = jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
+      throw new TypeError('unexpected failure');
+    });
+    jest.mocked(logger.error).mockClear();
+    spawnSyncMock.mockClear();
+
+    try {
+      await expect(run(options)).rejects.toThrow('unexpected failure');
+    } finally {
+      assertSpy.mockRestore();
+    }
+
+    expect(jest.mocked(logger.error)).not.toHaveBeenCalled();
+    expect(spawnSyncMock).not.toHaveBeenCalled();
   });
 
   it('reports a wrong results file even when the test run fails', async () => {
