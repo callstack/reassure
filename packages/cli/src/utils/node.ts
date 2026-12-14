@@ -12,7 +12,7 @@ export function getJestBinPath() {
   }
 }
 
-export const MIN_NODE_VERSION = { major: 22, minor: 12 };
+export const MIN_NODE_VERSION = '22.12.0';
 
 export class UnsupportedNodeVersionError extends Error {
   constructor(message: string) {
@@ -21,14 +21,28 @@ export class UnsupportedNodeVersionError extends Error {
   }
 }
 
-export function assertSupportedNodeVersion(version: string = process.versions.node): void {
-  const [major, minor] = version.split('.').map((part) => parseInt(part, 10));
-  const isSupported =
-    major > MIN_NODE_VERSION.major || (major === MIN_NODE_VERSION.major && minor >= MIN_NODE_VERSION.minor);
+function parseVersion(version: string): number[] {
+  return version.split('.').map((part) => parseInt(part, 10) || 0);
+}
 
-  if (!isSupported) {
+function isVersionAtLeast(version: string, minimumVersion: string): boolean {
+  const actualParts = parseVersion(version);
+  const minimumParts = parseVersion(minimumVersion);
+
+  for (let index = 0; index < minimumParts.length; index += 1) {
+    const actual = actualParts[index] ?? 0;
+    if (actual !== minimumParts[index]) {
+      return actual > minimumParts[index];
+    }
+  }
+
+  return true;
+}
+
+export function assertSupportedNodeVersion(version: string = process.versions.node): void {
+  if (!isVersionAtLeast(version, MIN_NODE_VERSION)) {
     throw new UnsupportedNodeVersionError(
-      `Node.js version ${MIN_NODE_VERSION.major}.${MIN_NODE_VERSION.minor}.0 or higher is required to run performance tests (current: ${version})`
+      `Node.js version ${MIN_NODE_VERSION} or higher is required to run performance tests (current: ${version})`
     );
   }
 }

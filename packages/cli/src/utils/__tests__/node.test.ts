@@ -1,9 +1,9 @@
-import { assertSupportedNodeVersion, getNodeFlags, UnsupportedNodeVersionError } from '../node';
+import { assertSupportedNodeVersion, getNodeFlags, MIN_NODE_VERSION, UnsupportedNodeVersionError } from '../node';
 
 describe('assertSupportedNodeVersion', () => {
-  test.each(['18.20.5', '20.18.3', '22.11.0'])('throws for Node.js %s', (version) => {
+  test.each(['18.20.5', '20.18.3', '22.11.0', '22.11.9'])('throws for Node.js %s', (version) => {
     expect(() => assertSupportedNodeVersion(version)).toThrow(
-      `Node.js version 22.12.0 or higher is required to run performance tests (current: ${version})`
+      `Node.js version ${MIN_NODE_VERSION} or higher is required to run performance tests (current: ${version})`
     );
     expect(() => assertSupportedNodeVersion(version)).toThrow(UnsupportedNodeVersionError);
   });
