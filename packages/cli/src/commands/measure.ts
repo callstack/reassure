@@ -28,7 +28,14 @@ export interface MeasureOptions extends CommonOptions {
 
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
-  assertSupportedNodeVersion();
+
+  try {
+    assertSupportedNodeVersion();
+  } catch (error) {
+    logger.error(`❌  ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+    return;
+  }
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 

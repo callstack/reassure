@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { compare } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
+import * as nodeUtils from '../../utils/node';
 import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
@@ -237,6 +238,22 @@ describe('measure command', () => {
     await run({ ...options, baseline: true });
 
     expect(process.exitCode).toBe(1);
+  });
+
+  it('reports an unsupported Node.js version as a logged error without running tests', async () => {
+    const unsupportedVersionMessage = 'Node.js version 22.12.0 or higher is required (current: 22.11.0)';
+    const assertSpy = jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
+      throw new Error(unsupportedVersionMessage);
+    });
+    jest.mocked(logger.error).mockClear();
+    spawnSyncMock.mockClear();
+
+    await expect(run(options)).resolves.toBeUndefined();
+
+    assertSpy.mockRestore();
+    expect(process.exitCode).toBe(1);
+    expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain(unsupportedVersionMessage);
+    expect(spawnSyncMock).not.toHaveBeenCalled();
   });
 
   it('reports a wrong results file even when the test run fails', async () => {
