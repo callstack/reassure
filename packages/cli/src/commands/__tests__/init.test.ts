@@ -46,6 +46,22 @@ describe('init command', () => {
     expect(readFileSync('.gitignore', 'utf8')).toBe(`node_modules\n${GITIGNORE_TEMPLATE}`);
   });
 
+  test('starts a new line when the existing .gitignore does not end with a newline', () => {
+    writeFileSync('.gitignore', 'node_modules');
+
+    run(options);
+
+    expect(readFileSync('.gitignore', 'utf8')).toBe(`node_modules\n${GITIGNORE_TEMPLATE}`);
+  });
+
+  test('appends the .reassure entry to an empty .gitignore without a leading blank line', () => {
+    writeFileSync('.gitignore', '');
+
+    run(options);
+
+    expect(readFileSync('.gitignore', 'utf8')).toBe(GITIGNORE_TEMPLATE);
+  });
+
   test('keeps existing files that already contain Reassure setup', () => {
     writeFileSync('reassure-tests.sh', 'custom script');
     writeFileSync('dangerfile.js', 'custom dangerReassure dangerfile');

@@ -132,7 +132,8 @@ function setUpGitIgnore() {
     return;
   }
 
-  appendFileSync(GIT_IGNORE, GITIGNORE_TEMPLATE);
+  const needsLineBreak = existingContent.length > 0 && !existingContent.endsWith('\n');
+  appendFileSync(GIT_IGNORE, `${needsLineBreak ? '\n' : ''}${GITIGNORE_TEMPLATE}`);
   logger.clearLine();
   logger.log(`✅  .gitignore: added '.reassure' entry.`);
   logger.log(`🔗 ${path.resolve(GIT_IGNORE)}`);
