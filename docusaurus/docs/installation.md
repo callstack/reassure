@@ -22,7 +22,9 @@ yarn add --dev reassure
 </TabItem>
 </Tabs>
 
-Reassure requires Node.js 22.12.0 or higher.
+Reassure requires Node.js 22.12.0 or higher, starting with version 1.7.0. If your project uses an older Node.js version, stay on Reassure 1.6.0.
+
+Reassure supports only Node.js versions that are not end-of-life. A minor release may drop support for a Node.js version once it reaches end-of-life.
 
 You will also need a working [Jest](https://jestjs.io/docs/getting-started) setup as well as one of either [React Native Testing Library](https://github.com/callstack/react-native-testing-library#installation) or [React Testing Library](https://testing-library.com/docs/react-testing-library/intro).
 
