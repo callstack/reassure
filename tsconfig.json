@@ -8,7 +8,7 @@
     "forceConsistentCasingInFileNames": true,
     "jsx": "react",
     "lib": ["esnext"],
-    "module": "CommonJS",
+    "module": "preserve",
     "moduleResolution": "bundler",
     "types": ["node", "jest"],
     "paths": {
