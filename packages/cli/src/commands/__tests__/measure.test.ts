@@ -243,7 +243,7 @@ describe('measure command', () => {
   it('reports an unsupported Node.js version as a logged error without running tests', async () => {
     const unsupportedVersionMessage = 'Node.js version 22.12.0 or higher is required (current: 22.11.0)';
     const assertSpy = jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
-      throw new Error(unsupportedVersionMessage);
+      throw new nodeUtils.UnsupportedNodeVersionError(unsupportedVersionMessage);
     });
     jest.mocked(logger.error).mockClear();
     spawnSyncMock.mockClear();
@@ -253,6 +253,20 @@ describe('measure command', () => {
     assertSpy.mockRestore();
     expect(process.exitCode).toBe(1);
     expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain(unsupportedVersionMessage);
+    expect(spawnSyncMock).not.toHaveBeenCalled();
+  });
+
+  it('does not swallow unexpected errors from the Node.js version check', async () => {
+    const assertSpy = jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
+      throw new TypeError('unexpected failure');
+    });
+    jest.mocked(logger.error).mockClear();
+    spawnSyncMock.mockClear();
+
+    await expect(run(options)).rejects.toThrow('unexpected failure');
+
+    assertSpy.mockRestore();
+    expect(jest.mocked(logger.error)).not.toHaveBeenCalled();
     expect(spawnSyncMock).not.toHaveBeenCalled();
   });
 

@@ -9,7 +9,7 @@ import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
 import { configureLoggerOptions } from '../utils/logger';
-import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags } from '../utils/node';
+import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
 
 // Jest default testMatch: [ "**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)" ]
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
@@ -32,7 +32,11 @@ export async function run(options: MeasureOptions) {
   try {
     assertSupportedNodeVersion();
   } catch (error) {
-    logger.error(`❌  ${error instanceof Error ? error.message : String(error)}`);
+    if (!(error instanceof UnsupportedNodeVersionError)) {
+      throw error;
+    }
+
+    logger.error(`❌  ${error.message}`);
     process.exitCode = 1;
     return;
   }

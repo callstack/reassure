@@ -14,13 +14,20 @@ export function getJestBinPath() {
 
 export const MIN_NODE_VERSION = { major: 22, minor: 12 };
 
+export class UnsupportedNodeVersionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnsupportedNodeVersionError';
+  }
+}
+
 export function assertSupportedNodeVersion(version: string = process.versions.node): void {
   const [major, minor] = version.split('.').map((part) => parseInt(part, 10));
   const isSupported =
     major > MIN_NODE_VERSION.major || (major === MIN_NODE_VERSION.major && minor >= MIN_NODE_VERSION.minor);
 
   if (!isSupported) {
-    throw new Error(
+    throw new UnsupportedNodeVersionError(
       `Node.js version ${MIN_NODE_VERSION.major}.${MIN_NODE_VERSION.minor}.0 or higher is required to run performance tests (current: ${version})`
     );
   }
