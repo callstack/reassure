@@ -13,6 +13,7 @@ jest.mock('@callstack/reassure-logger', () => ({
 }));
 
 const OWNER_EXECUTE_BIT = 0o100;
+const EXPECTED_EXECUTE_BIT = process.platform === 'win32' ? 0 : OWNER_EXECUTE_BIT;
 
 describe('init command', () => {
   const originalCwd = process.cwd();
@@ -33,7 +34,7 @@ describe('init command', () => {
     run(options);
 
     expect(readFileSync('reassure-tests.sh', 'utf8')).toBe(CI_SCRIPT_TEMPLATE);
-    expect(statSync('reassure-tests.sh').mode & OWNER_EXECUTE_BIT).toBe(OWNER_EXECUTE_BIT);
+    expect(statSync('reassure-tests.sh').mode & OWNER_EXECUTE_BIT).toBe(EXPECTED_EXECUTE_BIT);
     expect(readFileSync('dangerfile.js', 'utf8')).toBe(DANGERFILE_TEMPLATE);
     expect(readFileSync('.gitignore', 'utf8')).toBe(GITIGNORE_TEMPLATE);
   });
