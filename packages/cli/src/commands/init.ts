@@ -15,6 +15,13 @@ import { CI_SCRIPT_TEMPLATE, DANGERFILE_TEMPLATE, GITIGNORE_TEMPLATE } from '../
 import { ASCII_BYE, ASCII_HELLO } from '../utils/ascii';
 import { configureLoggerOptions } from '../utils/logger';
 
+const DANGERFILE_REASSURE_CALL = 'dangerReassure';
+const REASSURE_IGNORE_ENTRIES = ['.reassure', '.reassure/', '/.reassure', '/.reassure/'];
+
+function ignoresReassureOutput(gitIgnoreContent: string) {
+  return gitIgnoreContent.split(/\r?\n/).some((line) => REASSURE_IGNORE_ENTRIES.includes(line.trim()));
+}
+
 /**
  * Generate requred Reassure files.
  */
@@ -76,8 +83,8 @@ function setUpDangerFile() {
     return;
   }
 
-  const existingContent = readFileSync(existingFile);
-  if (existingContent.includes('reassure')) {
+  const existingContent = readFileSync(existingFile, 'utf8');
+  if (existingContent.includes(DANGERFILE_REASSURE_CALL)) {
     logger.clearLine();
     logger.log(`✅  Dangerfile: skipping - already contains Reassure code`);
     logger.log(`🔗 ${path.resolve(existingFile)}`);
@@ -117,8 +124,8 @@ function setUpGitIgnore() {
     return;
   }
 
-  const existingContent = readFileSync(GIT_IGNORE);
-  if (existingContent.includes('.reassure')) {
+  const existingContent = readFileSync(GIT_IGNORE, 'utf8');
+  if (ignoresReassureOutput(existingContent)) {
     logger.clearLine();
     logger.log(`✅  .gitignore: skipping - already contains '.reassure' entry.`);
     logger.log(`🔗 ${path.resolve(GIT_IGNORE)}`);

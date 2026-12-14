@@ -48,14 +48,44 @@ describe('init command', () => {
 
   test('keeps existing files that already contain Reassure setup', () => {
     writeFileSync('reassure-tests.sh', 'custom script');
-    writeFileSync('dangerfile.js', 'custom reassure dangerfile');
+    writeFileSync('dangerfile.js', 'custom dangerReassure dangerfile');
     writeFileSync('.gitignore', '.reassure\n');
 
     run(options);
 
     expect(readFileSync('reassure-tests.sh', 'utf8')).toBe('custom script');
-    expect(readFileSync('dangerfile.js', 'utf8')).toBe('custom reassure dangerfile');
+    expect(readFileSync('dangerfile.js', 'utf8')).toBe('custom dangerReassure dangerfile');
     expect(readFileSync('.gitignore', 'utf8')).toBe('.reassure\n');
+  });
+
+  test.each(['.reassure/', '/.reassure', ' .reassure ', 'node_modules\r\n.reassure\r\n'])(
+    'keeps a .gitignore that already ignores .reassure as %j',
+    (content) => {
+      writeFileSync('.gitignore', content);
+
+      run(options);
+
+      expect(readFileSync('.gitignore', 'utf8')).toBe(content);
+    }
+  );
+
+  test.each(['# TODO add .reassure later\n', '.reassure-old/\n', '.reassure/output.json\n'])(
+    'appends the .reassure entry to a .gitignore that only mentions it as %j',
+    (content) => {
+      writeFileSync('.gitignore', content);
+
+      run(options);
+
+      expect(readFileSync('.gitignore', 'utf8')).toBe(`${content}${GITIGNORE_TEMPLATE}`);
+    }
+  );
+
+  test('creates a fallback dangerfile when the existing one only mentions reassure', () => {
+    writeFileSync('dangerfile.js', "message('see .reassure/output.md');");
+
+    run(options);
+
+    expect(readFileSync('dangerfile-reassure.js', 'utf8')).toBe(DANGERFILE_TEMPLATE);
   });
 
   test.each([
