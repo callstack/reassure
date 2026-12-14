@@ -26,11 +26,10 @@ export interface MeasureOptions extends CommonOptions {
   _?: string[];
 }
 
-export async function run(options: MeasureOptions) {
-  configureLoggerOptions(options);
-
+export function failOnUnsupportedNodeVersion(): boolean {
   try {
     assertSupportedNodeVersion();
+    return false;
   } catch (error) {
     if (!(error instanceof UnsupportedNodeVersionError)) {
       throw error;
@@ -38,6 +37,14 @@ export async function run(options: MeasureOptions) {
 
     logger.error(`❌  ${error.message}`);
     process.exitCode = 1;
+    return true;
+  }
+}
+
+export async function run(options: MeasureOptions) {
+  configureLoggerOptions(options);
+
+  if (failOnUnsupportedNodeVersion()) {
     return;
   }
 
