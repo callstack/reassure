@@ -12,6 +12,9 @@
     "url": "https://github.com/callstack/reassure/issues"
   },
   "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "author": "Maciej Jastrzębski <mdjastrzebski@gmail.com> (https://github.com/mdjastrzebski)",
   "contributors": [
     "Jakub Bujko <jakub.bujko@callstack.com> (https://github.com/Xiltyn)",

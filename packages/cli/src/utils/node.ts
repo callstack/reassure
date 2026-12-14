@@ -12,9 +12,18 @@ export function getJestBinPath() {
   }
 }
 
-export function getNodeMajorVersion(): number {
-  const version = process.versions.node;
-  return parseInt(version.split('.')[0], 10);
+export const MIN_NODE_VERSION = { major: 22, minor: 12 };
+
+export function assertSupportedNodeVersion(version: string = process.versions.node): void {
+  const [major, minor] = version.split('.').map((part) => parseInt(part, 10));
+  const isSupported =
+    major > MIN_NODE_VERSION.major || (major === MIN_NODE_VERSION.major && minor >= MIN_NODE_VERSION.minor);
+
+  if (!isSupported) {
+    throw new Error(
+      `Node.js version ${MIN_NODE_VERSION.major}.${MIN_NODE_VERSION.minor}.0 or higher is required to run performance tests (current: ${version})`
+    );
+  }
 }
 
 const MEMORY_FLAGS = [
@@ -32,21 +41,9 @@ const COMMON_NODE_FLAGS = [
   ...MEMORY_FLAGS,
 ];
 
-export function getNodeFlags(nodeMajorVersion: number, mode: MeasureMode = 'default'): string[] {
-  if (nodeMajorVersion < 18) {
-    throw new Error('Node.js version 18 or higher is required to run performance tests');
-  }
-
+export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
   if (mode === 'render-count') {
     return RENDER_COUNT_NODE_FLAGS;
-  }
-
-  if (nodeMajorVersion == 18) {
-    return [
-      ...COMMON_NODE_FLAGS,
-      // Disable optimizing compilers, keep the baseline compilers: sparkplug (JS), liftoff (WASM)
-      '--no-opt',
-    ];
   }
 
   return [

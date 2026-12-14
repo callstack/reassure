@@ -9,7 +9,7 @@ import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
 import { configureLoggerOptions } from '../utils/logger';
-import { getJestBinPath, getNodeFlags, getNodeMajorVersion } from '../utils/node';
+import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags } from '../utils/node';
 
 // Jest default testMatch: [ "**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)" ]
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
@@ -28,6 +28,7 @@ export interface MeasureOptions extends CommonOptions {
 
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
+  assertSupportedNodeVersion();
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 
@@ -55,8 +56,7 @@ export async function run(options: MeasureOptions) {
   const otherResultsFile = options.baseline ? RESULTS_FILE : BASELINE_FILE;
   const otherResultsFileSizeBefore = getFileSizeOrZero(otherResultsFile);
 
-  const nodeMajorVersion = getNodeMajorVersion();
-  logger.verbose(`Node.js version: ${nodeMajorVersion} (${process.versions.node})`);
+  logger.verbose(`Node.js version: ${process.versions.node}`);
 
   const testRunnerPath = process.env.TEST_RUNNER_PATH ?? getJestBinPath();
   if (!testRunnerPath) {
@@ -73,12 +73,7 @@ export async function run(options: MeasureOptions) {
       : buildDefaultTestRunnerArgs(options);
   const passthroughTestRunnerArgs = (options._ ?? []).map(String);
 
-  const nodeArgs = [
-    ...getNodeFlags(nodeMajorVersion, mode),
-    testRunnerPath,
-    ...baseTestRunnerArgs,
-    ...passthroughTestRunnerArgs,
-  ];
+  const nodeArgs = [...getNodeFlags(mode), testRunnerPath, ...baseTestRunnerArgs, ...passthroughTestRunnerArgs];
   logger.verbose('Running tests using command:');
   logger.verbose(`$ ${process.execPath} \\\n    ${nodeArgs.map((arg) => JSON.stringify(arg)).join(' \\\n    ')}\n`);
 

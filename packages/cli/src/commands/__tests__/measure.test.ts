@@ -106,7 +106,6 @@ describe('measure command', () => {
       expect(args).toContain('--max-old-space-size=4096');
       expect(args).not.toContain('--expose-gc');
       expect(args).not.toContain('--max-opt=1');
-      expect(args).not.toContain('--no-opt');
       expect(args).not.toContain('--no-concurrent-sweeping');
       expect(env.REASSURE_MODE).toBe('render-count');
     });
@@ -119,7 +118,7 @@ describe('measure command', () => {
       const { args, env } = getSpawnCall();
       expect(args).toContain('--expose-gc');
       expect(args).toContain('--no-concurrent-sweeping');
-      expect(args.some((arg) => arg === '--max-opt=1' || arg === '--no-opt')).toBe(true);
+      expect(args).toContain('--max-opt=1');
       expect(env.REASSURE_MODE).toBe('default');
     });
 
