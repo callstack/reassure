@@ -19,9 +19,10 @@ describe('check-stability command', () => {
   });
 
   it('reports an unsupported Node.js version once and does not run measurements', async () => {
-    const unsupportedVersionMessage = 'Node.js version 22.12.0 or higher is required (current: 22.11.0)';
+    const unsupportedVersionMessage = `Node.js version ${nodeUtils.MIN_NODE_VERSION} or higher is required to run performance tests (current: 22.11.0)`;
+    const realAssertSupportedNodeVersion = nodeUtils.assertSupportedNodeVersion;
     jest.spyOn(nodeUtils, 'assertSupportedNodeVersion').mockImplementation(() => {
-      throw new nodeUtils.UnsupportedNodeVersionError(unsupportedVersionMessage);
+      realAssertSupportedNodeVersion('22.11.0');
     });
     const measureSpy = jest.spyOn(measureCommand, 'run');
     jest.mocked(logger.error).mockClear();
