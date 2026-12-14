@@ -1,4 +1,13 @@
-import { assertSupportedNodeVersion, getNodeFlags, MIN_NODE_VERSION, UnsupportedNodeVersionError } from '../node';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  assertSupportedNodeVersion,
+  getJestBinPath,
+  getNodeFlags,
+  MIN_NODE_VERSION,
+  UnsupportedNodeVersionError,
+} from '../node';
 
 describe('assertSupportedNodeVersion', () => {
   test.each(['18.20.5', '20.18.3', '22.11.0', '22.11.9'])('throws for Node.js %s', (version) => {
@@ -26,5 +35,41 @@ describe('getNodeFlags', () => {
 
   test('render-count mode keeps only the memory flag', () => {
     expect(getNodeFlags('render-count')).toEqual(['--max-old-space-size=4096']);
+  });
+});
+
+describe('getJestBinPath', () => {
+  let projectDir: string;
+
+  beforeEach(() => {
+    projectDir = realpathSync(mkdtempSync(join(tmpdir(), 'reassure-jest-bin-')));
+    writeFileSync(join(projectDir, 'package.json'), '{}');
+  });
+
+  afterEach(() => {
+    rmSync(projectDir, { recursive: true, force: true });
+  });
+
+  function installJest(bin: string | Record<string, string>) {
+    const jestDir = join(projectDir, 'node_modules', 'jest');
+    mkdirSync(jestDir, { recursive: true });
+    writeFileSync(join(jestDir, 'package.json'), JSON.stringify({ name: 'jest', bin }));
+    return jestDir;
+  }
+
+  test('resolves the Jest bin declared as an object in the project dependencies', () => {
+    const jestDir = installJest({ jest: './bin/jest.js' });
+
+    expect(getJestBinPath(projectDir)).toBe(join(jestDir, 'bin', 'jest.js'));
+  });
+
+  test('resolves the Jest bin declared as a string in the project dependencies', () => {
+    const jestDir = installJest('./bin/jest.js');
+
+    expect(getJestBinPath(projectDir)).toBe(join(jestDir, 'bin', 'jest.js'));
+  });
+
+  test('returns null when the project has no Jest installed', () => {
+    expect(getJestBinPath(projectDir)).toBeNull();
   });
 });

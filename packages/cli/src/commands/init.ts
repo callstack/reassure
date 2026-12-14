@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readFileSync, appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import * as logger from '@callstack/reassure-logger';
 import type { CommandModule } from 'yargs';
@@ -11,10 +11,9 @@ import {
   GIT_IGNORE,
 } from '../constants';
 import { applyCommonOptions, CommonOptions } from '../options';
+import { CI_SCRIPT_TEMPLATE, DANGERFILE_TEMPLATE, GITIGNORE_TEMPLATE } from '../templates';
 import { ASCII_BYE, ASCII_HELLO } from '../utils/ascii';
 import { configureLoggerOptions } from '../utils/logger';
-
-const TEMPLATE_PATH = path.join(__dirname, '..', 'templates');
 
 /**
  * Generate requred Reassure files.
@@ -56,7 +55,7 @@ function setUpCiScript() {
     return;
   }
 
-  copyFileSync(path.join(TEMPLATE_PATH, 'reassure-tests'), CI_SCRIPT);
+  writeFileSync(CI_SCRIPT, CI_SCRIPT_TEMPLATE, { mode: 0o755 });
   logger.clearLine();
   logger.log(`✅  CI Script: created`);
   logger.log(`🔗 ${path.resolve(CI_SCRIPT)}`);
@@ -70,7 +69,7 @@ function setUpDangerFile() {
 
   if (!existingFile) {
     // If users does not have existing dangerfile, let use the JS one, as potentially less prolematic.
-    copyFileSync(path.join(TEMPLATE_PATH, 'dangerfile'), DANGERFILE_JS);
+    writeFileSync(DANGERFILE_JS, DANGERFILE_TEMPLATE);
     logger.clearLine();
     logger.log(`✅  Dangerfile: created`);
     logger.log(`🔗 ${path.resolve(DANGERFILE_JS)}`);
@@ -107,7 +106,7 @@ function setUpGitIgnore() {
   logger.progress('#️⃣  .gitignore:');
 
   if (!existsSync(GIT_IGNORE)) {
-    copyFileSync(path.join(TEMPLATE_PATH, 'gitignore'), GIT_IGNORE);
+    writeFileSync(GIT_IGNORE, GITIGNORE_TEMPLATE);
     logger.clearLine();
     logger.log('✅  .gitignore: created');
     logger.log(`🔗 ${path.resolve(GIT_IGNORE)}`);
@@ -122,8 +121,7 @@ function setUpGitIgnore() {
     return;
   }
 
-  const gitIgnoreTemplate = readFileSync(`${TEMPLATE_PATH}/gitignore`);
-  appendFileSync('.gitignore', gitIgnoreTemplate);
+  appendFileSync(GIT_IGNORE, GITIGNORE_TEMPLATE);
   logger.clearLine();
   logger.log(`✅  .gitignore: added '.reassure' entry.`);
   logger.log(`🔗 ${path.resolve(GIT_IGNORE)}`);

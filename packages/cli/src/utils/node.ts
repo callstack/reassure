@@ -1,11 +1,12 @@
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import type { MeasureMode } from '@callstack/reassure-compare';
 
-export function getJestBinPath() {
+export function getJestBinPath(projectDir: string = process.cwd()) {
   try {
-    // eslint-disable-next-line import/no-extraneous-dependencies
-    const jestPackageJson = require('jest/package.json');
-    const jestPackagePath = dirname(require.resolve('jest/package.json'));
+    const projectRequire = createRequire(resolve(projectDir, 'package.json'));
+    const jestPackageJson = projectRequire('jest/package.json');
+    const jestPackagePath = dirname(projectRequire.resolve('jest/package.json'));
     return resolve(jestPackagePath, jestPackageJson.bin.jest || jestPackageJson.bin);
   } catch {
     return null;
