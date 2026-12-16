@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const MeasureModeScheme = z.enum(['default', 'render-count']);
+export const MeasureModeScheme = z.enum(['default', 'render-count', 'instruction-count']);
 
 export const MeasureMetadataScheme = z.object({
   branch: z.string().optional(),

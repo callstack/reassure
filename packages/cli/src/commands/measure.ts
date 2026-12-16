@@ -10,6 +10,7 @@ import { applyCommonOptions, type CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
+import { failOnUnusableInstructionCounter } from '../utils/instruction-counter';
 
 // External fact: the default `testMatch` of Jest is `**/__tests__/**/*.[jt]s?(x)` and `**/?(*.)+(spec|test).[jt]s?(x)`.
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
@@ -53,6 +54,10 @@ export async function run(options: MeasureOptions) {
   const mode: MeasureMode = options.mode ?? 'default';
 
   const metadata = await buildMetadata(options, mode);
+
+  if (mode === 'instruction-count' && failOnUnusableInstructionCounter()) {
+    return;
+  }
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);
@@ -176,10 +181,10 @@ export const command: CommandModule<object, MeasureOptions> = {
       })
       .option('mode', {
         type: 'string',
-        choices: ['default', 'render-count'] as const,
+        choices: ['default', 'render-count', 'instruction-count'] as const,
         default: 'default' as const,
         describe:
-          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations',
+          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations. "instruction-count" measures CPU instructions (in millions) instead of time, which barely varies between runs; it needs hardware counters (Linux or macOS)',
       })
       .option('compare', {
         type: 'boolean',

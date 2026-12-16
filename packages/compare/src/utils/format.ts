@@ -1,33 +1,55 @@
 import { buildRegExp, digit, repeat } from 'ts-regex-builder';
-import type { CompareEntry, MeasureMetadata } from '../types';
+import type { CompareEntry, MeasureEntry, MeasureMetadata, MeasureMode } from '../types';
+import { median } from './stats';
 
 const MIN_VISIBLE_RELATIVE_CHANGE = 0.005;
+const MIN_VISIBLE_RELATIVE_INSTRUCTION_CHANGE = 0.00005;
 
-export function formatPercent(value: number): string {
+export function formatPercent(value: number, fractionDigits = 1): string {
   const valueAsPercent = value * 100;
-  return `${valueAsPercent.toFixed(1)}%`;
+  return `${valueAsPercent.toFixed(fractionDigits)}%`;
 }
 
-export function formatPercentChange(value: number): string {
+/**
+ * Instruction counts are steady enough that changes below 0.5% are real, so they are shown with two decimals.
+ */
+export function formatPercentChange(value: number, mode?: MeasureMode): string {
+  const isInstructionCount = mode === 'instruction-count';
+  const fractionDigits = isInstructionCount ? 2 : 1;
   const absValue = Math.abs(value);
 
-  if (absValue < MIN_VISIBLE_RELATIVE_CHANGE) return `±0.0%`;
+  const minVisibleChange = isInstructionCount ? MIN_VISIBLE_RELATIVE_INSTRUCTION_CHANGE : MIN_VISIBLE_RELATIVE_CHANGE;
+  if (absValue < minVisibleChange) return `±${(0).toFixed(fractionDigits)}%`;
 
-  return `${value >= 0 ? '+' : '-'}${formatPercent(absValue)}`;
+  return `${value >= 0 ? '+' : '-'}${formatPercent(absValue, fractionDigits)}`;
 }
 
-export function formatDuration(duration: number): string {
-  return `${duration.toFixed(1)} ms`;
+/**
+ * Formats a duration: milliseconds, or millions of CPU instructions in instruction-count mode.
+ */
+export function formatDuration(duration: number, mode?: MeasureMode): string {
+  return mode === 'instruction-count' ? `${duration.toFixed(2)} M instr` : `${duration.toFixed(1)} ms`;
 }
 
-export function formatDurationDiff(value: number): string {
+export function formatDurationDiff(value: number, mode?: MeasureMode): string {
   if (value > 0) {
-    return `+${formatDuration(value)}`;
+    return `+${formatDuration(value, mode)}`;
   }
   if (value < 0) {
-    return formatDuration(value);
+    return formatDuration(value, mode);
   }
-  return '0 ms';
+  return mode === 'instruction-count' ? '0 M instr' : '0 ms';
+}
+
+/**
+ * The value an entry is compared and reported by. Instruction counts keep every run (outliers are real work), so
+ * the median stops one GC-heavy run from moving the result; time keeps the mean.
+ */
+export function getEntryDuration(entry: MeasureEntry, mode?: MeasureMode): number {
+  if (mode === 'instruction-count' && entry.durations.length > 0) {
+    return median(entry.durations);
+  }
+  return entry.meanDuration;
 }
 
 export function formatCount(value?: number) {
@@ -68,13 +90,14 @@ export function formatCountChange(current?: number, baseline?: number): string {
   return output;
 }
 
-export function formatDurationChange(entry: CompareEntry) {
-  const { baseline, current } = entry;
+export function formatDurationChange(entry: CompareEntry, mode?: MeasureMode) {
+  const baselineDuration = getEntryDuration(entry.baseline, mode);
+  const currentDuration = getEntryDuration(entry.current, mode);
 
-  let output = `${formatDuration(baseline.meanDuration)} → ${formatDuration(current.meanDuration)}`;
+  let output = `${formatDuration(baselineDuration, mode)} → ${formatDuration(currentDuration, mode)}`;
 
-  if (baseline.meanDuration !== current.meanDuration) {
-    output += ` (${formatDurationDiff(entry.durationDiff)}, ${formatPercentChange(entry.relativeDurationDiff)})`;
+  if (baselineDuration !== currentDuration) {
+    output += ` (${formatDurationDiff(entry.durationDiff, mode)}, ${formatPercentChange(entry.relativeDurationDiff, mode)})`;
   }
 
   output += ` ${getDurationChangeSymbols(entry)}`;
@@ -89,10 +112,11 @@ function getDurationChangeSymbols(entry: CompareEntry) {
     return '';
   }
 
+  // A significant change is at least the mode's threshold (5% for time, less for instruction counts).
   if (entry.relativeDurationDiff > 0.33) return '🔴🔴';
-  if (entry.relativeDurationDiff > 0.05) return '🔴';
+  if (entry.relativeDurationDiff > 0) return '🔴';
   if (entry.relativeDurationDiff < -0.33) return '🟢🟢';
-  if (entry.relativeDurationDiff < -0.05) return ' 🟢';
+  if (entry.relativeDurationDiff < 0) return ' 🟢';
 
   return '';
 }
