@@ -59,6 +59,7 @@
   },
   "dependencies": {
     "@callstack/reassure-compare": "1.7.0",
+    "@callstack/reassure-instruction-counter": "1.7.0",
     "@callstack/reassure-logger": "1.7.0",
     "chalk": "4.1.2",
     "simple-git": "^4.0.2",

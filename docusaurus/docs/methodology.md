@@ -59,9 +59,49 @@ The CLI writes the mode into the header of the `.perf` file (`metadata.mode`), a
 
 When the baseline and current files were measured in different modes, e.g. when you turn the mode on in one pull request, the comparison still works because render counts are valid on both sides. The report is count-only and a warning notes that the modes differ. Scenarios measured with `measureFunction` or `measureAsyncFunction` are left out of the added and removed scenarios, because render count mode does not measure them and they would all show up as added or removed.
 
-### Running Jest directly
+### Running Jest directly in render count mode
 
 If you run Jest yourself instead of using the `reassure` CLI, you can set the `REASSURE_MODE=render-count` environment variable (and your own Node.js flags). Without the CLI no mode is written to the `.perf` file header, so the comparison uses the normal, duration-based output. Unknown values of `REASSURE_MODE` fall back to `default` with a warning.
+
+## Instruction count mode (experimental)
+
+Durations change with CPU load, thermal state and the CI machine, so small regressions are hidden by noise. In instruction count mode Reassure measures the **number of CPU instructions** the JavaScript thread runs instead of time. The same code runs almost the same number of instructions on every run and on every machine of the same architecture, so the results are much steadier than durations:
+
+```sh
+reassure --baseline --mode instruction-count
+reassure --mode instruction-count
+```
+
+`measureRenders`, `measureFunction` and `measureAsyncFunction` all work in this mode. Results are reported in millions of instructions (`M instr`) instead of milliseconds.
+
+### Requirements
+
+The instructions are read from the CPU hardware counters through a small native module (`@callstack/reassure-instruction-counter`), built with `node-gyp` when it is installed.
+
+- **Linux**: uses `perf_event_open`. `/proc/sys/kernel/perf_event_paranoid` must be `2` or lower (the default on most distributions). Containers and CI runners need access to the hardware counters. Some virtual machines hide them, and then the counters read `0`.
+- **macOS**: uses `thread_selfcounts`. No setup is needed.
+- **Windows**: not supported. Use the default mode.
+
+Before running the tests, the CLI checks that the counter works by counting a small loop. When it does not (the module is not built, access is denied, or the counter reads `0`), the CLI stops with an error that explains the cause, instead of writing results that are not meaningful.
+
+### What changes in instruction count mode
+
+- **Instruction clock**: the start and end of each run read the instructions retired by the JavaScript thread, so work on other threads (for example, the garbage collector) is not counted.
+- **Steady Node.js flags**: the CLI runs Jest with flags that remove the sources of variation inside V8: no optimizing compilers (`--no-opt --no-maglev --no-sparkplug`), a single thread (`--single-threaded`), fixed random and hash seeds, no incremental marking, and a fixed young generation size (`--min-semi-space-size=128 --max-semi-space-size=128`). JavaScript runs slower than in the default mode, about 2x on our test suites, but all code runs in the interpreter the same way every time. WebAssembly still works.
+- **Minor garbage collection before each run**: `measureFunction` and `measureAsyncFunction` run a minor garbage collection (`gc({ type: 'minor' })`) after `beforeEach` and before the run starts, so every run starts with an empty young generation. A full collection is not used, because it also throws away compiled bytecode and makes the next run much slower.
+- **Outliers are kept**: `removeOutliers` defaults to `false`, because instruction counts have no large random outliers. A changed count is a real change. You can still set it per test or with `configure()`.
+
+### Reports in instruction count mode
+
+- **Medians**: changes are calculated from the median of the runs instead of the mean.
+- **Fixed thresholds**: a change is significant when the median changes by at least **2%** for renders, or **5%** for functions, and by at least **0.1M instructions**. The statistical test used for durations is not used, because the spread of the runs is too small for it to be meaningful.
+- **Two decimals**: percent changes are shown with two decimals (e.g. `-0.48%`), because changes below 1% are real in this mode.
+
+When the baseline and current files were measured in different modes, only render counts are compared, as described in [Mixed modes](#mixed-modes).
+
+### Running Jest directly
+
+If you run Jest yourself, set `REASSURE_MODE=instruction-count` and pass the same Node.js flags as the CLI (see `INSTRUCTION_COUNT_NODE_FLAGS` in `@callstack/reassure-cli`). Without the CLI the counter is not checked before the tests run.
 
 ## Analyzing results
 

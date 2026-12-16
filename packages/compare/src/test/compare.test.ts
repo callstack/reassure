@@ -290,3 +290,89 @@ describe('compareResults modes', () => {
     expect(Object.keys(compareResults(defaultCurrent(), defaultBaseline()))[0]).toBe('mode');
   });
 });
+
+describe('compareResults instruction-count mode', () => {
+  const instructionEntry = (
+    name: string,
+    durations: number[],
+    type: MeasureEntry['type'] = 'render'
+  ): MeasureEntry => ({
+    name,
+    type,
+    runs: durations.length,
+    meanDuration: durations.reduce((sum, value) => sum + value, 0) / durations.length,
+    stdevDuration: 0,
+    durations,
+    meanCount: 1,
+    stdevCount: 0,
+    counts: durations.map(() => 1),
+  });
+
+  const results = (list: MeasureEntry[]) => ({
+    metadata: { mode: 'instruction-count' as const },
+    entries: Object.fromEntries(list.map((item) => [item.name, item])),
+  });
+
+  it('should flag a render change of 2% or more on the median', () => {
+    const baseline = results([
+      instructionEntry('render +2.5%', [100, 100, 100]),
+      instructionEntry('render +1%', [50, 50, 50]),
+    ]);
+    const current = results([
+      instructionEntry('render +2.5%', [102.5, 102.5, 102.5]),
+      instructionEntry('render +1%', [50.5, 50.5, 50.5]),
+    ]);
+
+    const result = compareResults(current, baseline);
+
+    expect(result.mode).toBe('instruction-count');
+    expect(result.significant.map((item) => item.name)).toEqual(['render +2.5%']);
+    expect(result.meaningless.map((item) => item.name)).toEqual(['render +1%']);
+  });
+
+  it('should need 5% for function scenarios', () => {
+    const baseline = results([
+      instructionEntry('fn +4%', [100, 100, 100], 'function'),
+      instructionEntry('fn +6%', [100, 100, 100], 'function'),
+    ]);
+    const current = results([
+      instructionEntry('fn +4%', [104, 104, 104], 'function'),
+      instructionEntry('fn +6%', [106, 106, 106], 'function'),
+    ]);
+
+    const result = compareResults(current, baseline);
+
+    expect(result.significant.map((item) => item.name)).toEqual(['fn +6%']);
+  });
+
+  it('should compare medians, so one run with extra work does not move the result', () => {
+    const baseline = results([instructionEntry('gc in one run', [10, 10, 10, 10, 10])]);
+    const current = results([instructionEntry('gc in one run', [10, 10, 10, 10, 30])]);
+
+    const result = compareResults(current, baseline);
+
+    expect(result.significant).toEqual([]);
+    expect(result.meaningless[0].relativeDurationDiff).toBe(0);
+  });
+
+  it('should ignore relative changes of tiny scenarios below 0.1 M instructions', () => {
+    const baseline = results([instructionEntry('tiny', [0.03, 0.03, 0.03])]);
+    const current = results([instructionEntry('tiny', [0.06, 0.06, 0.06])]);
+
+    expect(compareResults(current, baseline).significant).toEqual([]);
+  });
+
+  it('should compare only render counts when one side was measured in time', () => {
+    const baseline = {
+      metadata: { mode: 'default' as const },
+      entries: results([instructionEntry('render', [10, 10, 10])]).entries,
+    };
+    const current = results([instructionEntry('render', [100, 100, 100])]);
+
+    const result = compareResults(current, baseline);
+
+    expect(result.mode).toBe('render-count');
+    expect(result.significant).toEqual([]);
+    expect(result.warnings).toContainEqual(expect.stringContaining('"default" mode'));
+  });
+});

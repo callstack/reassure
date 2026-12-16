@@ -27,4 +27,15 @@ describe('getNodeFlags', () => {
   test('render-count mode keeps only the memory flag', () => {
     expect(getNodeFlags('render-count')).toEqual(['--max-old-space-size=4096']);
   });
+
+  test('instruction-count mode keeps JS in the interpreter without --jitless and fixes the young generation', () => {
+    const flags = getNodeFlags('instruction-count');
+
+    expect(flags).toEqual(expect.arrayContaining(['--expose-gc', '--no-opt', '--no-maglev', '--no-sparkplug']));
+    expect(flags).toEqual(expect.arrayContaining(['--single-threaded', '--predictable', '--no-incremental-marking']));
+    expect(flags).toEqual(expect.arrayContaining(['--min-semi-space-size=128', '--max-semi-space-size=128']));
+    // --jitless would turn off WebAssembly, which Jest setups need.
+    expect(flags).not.toContain('--jitless');
+    expect(flags).not.toContain('--max-opt=1');
+  });
 });

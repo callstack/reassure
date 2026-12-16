@@ -1,6 +1,8 @@
 import { performance } from 'perf_hooks';
 import * as math from 'mathjs';
 import * as logger from '@callstack/reassure-logger';
+import { isInstructionCountMode } from './config';
+import { readInstructionClock } from './instruction-clock';
 import type { MeasureResults } from './types';
 import { findOutliers } from './outlier-helpers';
 
@@ -43,8 +45,22 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
   };
 }
 
+/**
+ * Current value of the measurement clock: milliseconds, or millions of CPU instructions in instruction-count mode.
+ */
 export function getCurrentTime() {
-  return performance.now();
+  return isInstructionCountMode() ? readInstructionClock() : performance.now();
+}
+
+/**
+ * In instruction-count mode, empties the young generation before each function run, so no scavenge lands inside the
+ * run. V8 runs a scavenge on whichever thread picks it up first, and only the main thread is counted. A full GC is
+ * avoided on purpose: it also drops compiled bytecode and inline caches, so every run would start cold.
+ */
+export function prepareFunctionRun() {
+  if (isInstructionCountMode()) {
+    (global.gc as ((options?: { type: 'minor' | 'major' }) => void) | undefined)?.({ type: 'minor' });
+  }
 }
 
 const SKIPPED_MESSAGE =

@@ -54,6 +54,7 @@
     "clean": "del lib"
   },
   "dependencies": {
+    "@callstack/reassure-instruction-counter": "1.7.0",
     "@callstack/reassure-logger": "1.7.0",
     "mathjs": "^15.2.0",
     "pretty-format": "^30.5.1",

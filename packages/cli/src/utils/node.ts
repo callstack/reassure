@@ -62,9 +62,36 @@ const COMMON_NODE_FLAGS = [
   ...MEMORY_FLAGS,
 ];
 
+/**
+ * Flags that make V8 do the same work in every run, so instruction counts repeat run to run.
+ */
+const INSTRUCTION_COUNT_NODE_FLAGS = [
+  ...COMMON_NODE_FLAGS,
+  // Keep JS in the Ignition interpreter: no compiler tiers that kick in at different points per process.
+  // Unlike --jitless, this keeps WebAssembly, which Jest setups need (TS config files, es-module-lexer, parsers).
+  '--no-opt',
+  '--no-maglev',
+  '--no-sparkplug',
+  // No background threads for compilation or GC: their timing would change what the main thread does.
+  '--single-threaded',
+  '--predictable',
+  // Without helper threads, incremental marking steps would run inside measured code at varying points.
+  '--no-incremental-marking',
+  // Same hash table layout and Math.random() sequence in every process.
+  '--hash-seed=1',
+  '--random-seed=1',
+  // A fixed 128 MB young generation: after the minor GC Reassure runs before each run, a run never needs a scavenge.
+  '--min-semi-space-size=128',
+  '--max-semi-space-size=128',
+];
+
 export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
   if (mode === 'render-count') {
     return RENDER_COUNT_NODE_FLAGS;
+  }
+
+  if (mode === 'instruction-count') {
+    return INSTRUCTION_COUNT_NODE_FLAGS;
   }
 
   return [

@@ -28,9 +28,9 @@ const RENDER_COUNT_MODE_DEFAULTS = {
   warmupRuns: 0,
 } as const;
 
-export type Mode = 'default' | 'render-count';
+export type Mode = 'default' | 'render-count' | 'instruction-count';
 
-const MODES: Mode[] = ['default', 'render-count'];
+const MODES: Mode[] = ['default', 'render-count', 'instruction-count'];
 
 export let config = defaultConfig;
 
@@ -52,6 +52,18 @@ export function getMode(): Mode {
 
 export function isRenderCountMode(): boolean {
   return getMode() === 'render-count';
+}
+
+export function isInstructionCountMode(): boolean {
+  return getMode() === 'instruction-count';
+}
+
+/**
+ * Instruction counts barely vary between runs, so a run that looks like an outlier is real work (e.g. a GC), and
+ * dropping it in one process but not in another moves the mean. Keep all runs unless configured otherwise.
+ */
+export function getDefaultRemoveOutliers(): boolean {
+  return explicitlyConfiguredValues.removeOutliers ?? (isInstructionCountMode() ? false : defaultConfig.removeOutliers);
 }
 
 export function getDefaultRuns(): number {

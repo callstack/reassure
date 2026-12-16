@@ -9,6 +9,7 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  getEntryDuration,
   formatScenarioCount,
   RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
@@ -23,6 +24,7 @@ import type {
   SkippedEntry,
   MeasureEntry,
   RenderIssues,
+  MeasureMode,
 } from '../types';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
@@ -54,7 +56,8 @@ async function writeToFile(filePath: string, content: string) {
 
 function buildMarkdown(data: CompareResult) {
   const isCountOnly = data.mode === 'render-count';
-  const tableOptions = { countOnly: isCountOnly };
+  const tableOptions = { countOnly: isCountOnly, mode: data.mode };
+  const durationTableOptions = { mode: data.mode };
 
   let doc = [
     md.heading('Performance Comparison Report', { level: 1 }),
@@ -88,11 +91,11 @@ function buildMarkdown(data: CompareResult) {
     doc = [
       ...doc,
       md.heading('Significant Changes To Duration', { level: 3 }),
-      buildSummaryTable(data.significant),
-      buildDetailsTable(data.significant),
+      buildSummaryTable(data.significant, durationTableOptions),
+      buildDetailsTable(data.significant, durationTableOptions),
       md.heading('Meaningless Changes To Duration', { level: 3 }),
-      buildSummaryTable(data.meaningless, { open: false }),
-      buildDetailsTable(data.meaningless),
+      buildSummaryTable(data.meaningless, { ...durationTableOptions, open: false }),
+      buildDetailsTable(data.meaningless, durationTableOptions),
     ];
   }
 
@@ -162,7 +165,7 @@ function buildSkippedTable(entries: SkippedEntry[]) {
   return md.disclosure('Show test files', md.table(['Test file', 'Scenarios'], rows), { open: false });
 }
 
-type TableOptions = { open?: boolean; countOnly?: boolean };
+type TableOptions = { open?: boolean; countOnly?: boolean; mode?: MeasureMode };
 
 function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: TableOptions) {
   if (!entries.length) return md.italic('There are no entries');
@@ -172,7 +175,12 @@ function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEnt
   const rows = entries.map((entry) =>
     options?.countOnly
       ? [md.escape(entry.name), md.escape(entry.type), formatEntryCount(entry)]
-      : [md.escape(entry.name), md.escape(entry.type), formatEntryDuration(entry), formatEntryCount(entry)]
+      : [
+          md.escape(entry.name),
+          md.escape(entry.type),
+          formatEntryDuration(entry, options?.mode),
+          formatEntryCount(entry),
+        ]
   );
   const tableContent = md.table(options?.countOnly ? countOnlyTableHeader : tableHeader, rows);
   return md.disclosure('Show entries', tableContent, { open });
@@ -184,16 +192,21 @@ function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEnt
   const rows = entries.map((entry) =>
     options?.countOnly
       ? [md.escape(entry.name), md.escape(entry.type), buildCountDetailsEntry(entry)]
-      : [md.escape(entry.name), md.escape(entry.type), buildDurationDetailsEntry(entry), buildCountDetailsEntry(entry)]
+      : [
+          md.escape(entry.name),
+          md.escape(entry.type),
+          buildDurationDetailsEntry(entry, options?.mode),
+          buildCountDetailsEntry(entry),
+        ]
   );
 
   return md.disclosure('Show details', md.table(options?.countOnly ? countOnlyTableHeader : tableHeader, rows));
 }
 
-function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry) {
-  if (entry.baseline != null && entry.current != null) return formatDurationChange(entry);
-  if (entry.baseline != null) return formatDuration(entry.baseline.meanDuration);
-  if (entry.current != null) return formatDuration(entry.current.meanDuration);
+function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry, mode?: MeasureMode) {
+  if (entry.baseline != null && entry.current != null) return formatDurationChange(entry, mode);
+  if (entry.baseline != null) return formatDuration(getEntryDuration(entry.baseline, mode), mode);
+  if (entry.current != null) return formatDuration(getEntryDuration(entry.current, mode), mode);
   return '';
 }
 
@@ -205,10 +218,10 @@ function formatEntryCount(entry: CompareEntry | AddedEntry | RemovedEntry) {
   return '';
 }
 
-function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry) {
+function buildDurationDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry, mode?: MeasureMode) {
   return md.joinBlocks([
-    entry.baseline != null ? buildDurationDetails('Baseline', entry.baseline, entry.stability.baseline) : '',
-    entry.current != null ? buildDurationDetails('Current', entry.current, entry.stability.current) : '',
+    entry.baseline != null ? buildDurationDetails('Baseline', entry.baseline, entry.stability.baseline, mode) : '',
+    entry.current != null ? buildDurationDetails('Current', entry.current, entry.stability.current, mode) : '',
   ]);
 }
 
@@ -219,13 +232,14 @@ function buildCountDetailsEntry(entry: CompareEntry | AddedEntry | RemovedEntry)
   ]);
 }
 
-function buildDurationDetails(title: string, entry: MeasureEntry, stability?: number) {
+function buildDurationDetails(title: string, entry: MeasureEntry, stability?: number, mode?: MeasureMode) {
   const relativeStdev = entry.stdevDuration / entry.meanDuration;
 
   return joinLines([
     md.bold(title),
-    `Mean: ${formatDuration(entry.meanDuration)}`,
-    `Stdev: ${formatDuration(entry.stdevDuration)} (${formatPercent(relativeStdev)})`,
+    mode === 'instruction-count' ? `Median: ${formatDuration(getEntryDuration(entry, mode), mode)}` : '',
+    `Mean: ${formatDuration(entry.meanDuration, mode)}`,
+    `Stdev: ${formatDuration(entry.stdevDuration, mode)} (${formatPercent(relativeStdev)})`,
     entry.durations ? `Runs: ${formatRunDurations(entry.durations)}` : '',
     entry.warmupDurations ? `Warmup runs: ${formatRunDurations(entry.warmupDurations)}` : '',
     entry.outlierDurations ? `Removed outliers: ${formatRunDurations(entry.outlierDurations)}` : '',

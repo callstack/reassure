@@ -1,4 +1,12 @@
-import { formatCountChange, formatCountDiff } from '../format';
+import {
+  formatCountChange,
+  formatCountDiff,
+  formatDuration,
+  formatDurationDiff,
+  formatPercentChange,
+  getEntryDuration,
+} from '../format';
+import type { MeasureEntry } from '../../types';
 
 test(`formatCountChange`, () => {
   expect(formatCountChange(1, 2)).toMatchInlineSnapshot(`"2 → 1 (-1, -50.0%) 🟢"`);
@@ -16,4 +24,35 @@ test('formatCountDiff', () => {
   expect(formatCountDiff(1.01, 2.23)).toMatchInlineSnapshot(`"-1.22"`);
   expect(formatCountDiff(0.01, 5.54)).toMatchInlineSnapshot(`"-5.53"`);
   expect(formatCountDiff(1.01, 1.01)).toMatchInlineSnapshot('"±0"');
+});
+
+describe('instruction-count durations', () => {
+  const entry = (durations: number[]): MeasureEntry => ({
+    name: 'scenario',
+    type: 'function',
+    runs: durations.length,
+    meanDuration: durations.reduce((sum, value) => sum + value, 0) / durations.length,
+    stdevDuration: 0,
+    durations,
+    meanCount: 1,
+    stdevCount: 0,
+    counts: durations.map(() => 1),
+  });
+
+  test('formats millions of instructions', () => {
+    expect(formatDuration(12.345, 'instruction-count')).toBe('12.35 M instr');
+    expect(formatDurationDiff(0, 'instruction-count')).toBe('0 M instr');
+    expect(formatDuration(12.345)).toBe('12.3 ms');
+  });
+
+  test('uses the median in instruction-count mode and the mean otherwise', () => {
+    expect(getEntryDuration(entry([1, 1, 7]), 'instruction-count')).toBe(1);
+    expect(getEntryDuration(entry([1, 1, 7]))).toBe(3);
+  });
+});
+
+test('formatPercentChange shows two decimals in instruction-count mode', () => {
+  expect(formatPercentChange(-0.0048, 'instruction-count')).toBe('-0.48%');
+  expect(formatPercentChange(-0.0048)).toBe('±0.0%');
+  expect(formatPercentChange(0.00004, 'instruction-count')).toBe('±0.00%');
 });
