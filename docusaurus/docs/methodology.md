@@ -91,6 +91,12 @@ Before running the tests, the CLI checks that the counter works by counting a sm
 - **Minor garbage collection before each run**: `measureFunction` and `measureAsyncFunction` run a minor garbage collection (`gc({ type: 'minor' })`) after `beforeEach` and before the run starts, so every run starts with an empty young generation. A full collection is not used, because it also throws away compiled bytecode and makes the next run much slower.
 - **Outliers are kept**: `removeOutliers` defaults to `false`, because instruction counts have no large random outliers. A changed count is a real change. You can still set it per test or with `configure()`.
 
+### Test data must be the same on every run
+
+Instruction counts are steady only when every run does the same work. A test that builds its data from random values (for example with `@ngneat/falso` or `@faker-js/faker` without a seed) or from the current date gets different data in the baseline and the current run. Its runs are steady inside one measurement, but the two measurements differ, and the change is reported as significant even though the code did not change.
+
+Seed your random data generator in the test file or in a Jest setup file (for example `seed('reassure')` from `@ngneat/falso`, or `faker.seed(1)`), and use fixed dates instead of `new Date()`.
+
 ### Reports in instruction count mode
 
 - **Medians**: changes are calculated from the median of the runs instead of the mean.
