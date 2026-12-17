@@ -45,9 +45,9 @@ describe('instruction-count durations', () => {
     expect(formatDuration(12.345)).toBe('12.3 ms');
   });
 
-  test('uses the median in instruction-count mode and the mean otherwise', () => {
-    expect(getEntryDuration(entry([1, 1, 7]), 'instruction-count')).toBe(1);
-    expect(getEntryDuration(entry([1, 1, 7]))).toBe(3);
+  test('uses the lowest run in instruction-count mode and the mean otherwise', () => {
+    expect(getEntryDuration(entry([2, 1, 6]), 'instruction-count')).toBe(1);
+    expect(getEntryDuration(entry([2, 1, 6]))).toBe(3);
   });
 });
 

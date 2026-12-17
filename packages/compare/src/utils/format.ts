@@ -1,6 +1,5 @@
 import { buildRegExp, digit, repeat } from 'ts-regex-builder';
 import type { CompareEntry, MeasureEntry, MeasureMetadata, MeasureMode } from '../types';
-import { median } from './stats';
 
 const MIN_VISIBLE_RELATIVE_CHANGE = 0.005;
 const MIN_VISIBLE_RELATIVE_INSTRUCTION_CHANGE = 0.00005;
@@ -42,12 +41,12 @@ export function formatDurationDiff(value: number, mode?: MeasureMode): string {
 }
 
 /**
- * The value an entry is compared and reported by. Instruction counts keep every run (outliers are real work), so
- * the median stops one GC-heavy run from moving the result; time keeps the mean.
+ * The value an entry is compared and reported by. Extra work in a run (GC, timers) only adds instructions, so the
+ * lowest run is the cleanest instruction count; time keeps the mean.
  */
 export function getEntryDuration(entry: MeasureEntry, mode?: MeasureMode): number {
   if (mode === 'instruction-count' && entry.durations.length > 0) {
-    return median(entry.durations);
+    return Math.min(...entry.durations);
   }
   return entry.meanDuration;
 }
