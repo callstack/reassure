@@ -11,6 +11,7 @@ import type {
   MeasureEntry,
   MeasureHeader,
   MeasureMode,
+  MeasureType,
 } from './types';
 import { printToConsole } from './output/console';
 import { writeToJson } from './output/json';
@@ -18,6 +19,7 @@ import { writeToMarkdown } from './output/markdown';
 import { errors, warnings, logError, logWarning } from './utils/logs';
 import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
+import { getEntryDuration } from './utils/format';
 
 /**
  * Probability threshold for considering given difference significant.
@@ -150,8 +152,11 @@ function normalizeTestPath(testPath: string | undefined): string | undefined {
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   const currentMode = getMeasureModeDefaultingForOldFiles(current);
   const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
+  // Durations in different modes are in different units (or absent), so a mismatch compares render counts only.
   const mode: MeasureMode =
-    currentMode === 'render-count' || baselineMode === 'render-count' ? 'render-count' : 'default';
+    currentMode === 'render-count' || baselineMode === 'render-count' || (baselineMode && baselineMode !== currentMode)
+      ? 'render-count'
+      : currentMode;
   const isCountOnly = mode === 'render-count';
 
   const modeMismatchWarning =
@@ -176,7 +181,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     const baselineEntry = baseline?.entries[name];
 
     if (currentEntry && baselineEntry) {
-      compared.push(buildCompareEntry(name, currentEntry, baselineEntry));
+      compared.push(buildCompareEntry(name, currentEntry, baselineEntry, mode));
     } else if (currentEntry) {
       added.push({
         name,
@@ -270,7 +275,16 @@ function excludeFunctionEntriesSkippedInRenderCountMode(entries: Array<AddedEntr
 /**
  * Establish statistical significance of render/execution duration difference build compare entry.
  */
-function buildCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
+function buildCompareEntry(
+  name: string,
+  current: MeasureEntry,
+  baseline: MeasureEntry,
+  mode: MeasureMode
+): CompareEntry {
+  if (mode === 'instruction-count') {
+    return buildInstructionCountCompareEntry(name, current, baseline);
+  }
+
   const durationDiff = current.meanDuration - baseline.meanDuration;
   const relativeDurationDiff = durationDiff / baseline.meanDuration;
   const countDiff = current.meanCount - baseline.meanCount;
@@ -282,6 +296,46 @@ function buildCompareEntry(name: string, current: MeasureEntry, baseline: Measur
   const isDurationDiffSignificant =
     prob < PROBABILITY_CONSIDERED_SIGNIFICANT &&
     Math.abs(relativeDurationDiff) >= MIN_SIGNIFICANT_PERCENT_DURATION_THRESHOLD;
+
+  return {
+    name,
+    type: current.type,
+    baseline,
+    current,
+    stability: calculateEntryStability(current, baseline),
+    durationDiff,
+    relativeDurationDiff,
+    isDurationDiffSignificant,
+    countDiff,
+    relativeCountDiff,
+  };
+}
+
+/**
+ * Instruction counts repeat closely run to run, so a plain threshold on the lowest run replaces the z-test: the z-test
+ * treats the baseline mean as exact and flags tiny differences between nearly identical runs.
+ * Thresholds come from same-code runs on CI: render scenarios stay within ~1.3%, function scenarios within a few %.
+ */
+const INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD: Record<MeasureType, number> = {
+  render: 0.02,
+  function: 0.05,
+  'async function': 0.05,
+};
+
+/** Smallest difference (in millions of instructions) treated as significant, so tiny scenarios do not flip. */
+const INSTRUCTION_COUNT_MIN_SIGNIFICANT_DIFF = 0.1;
+
+function buildInstructionCountCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
+  const currentDuration = getEntryDuration(current, 'instruction-count');
+  const baselineDuration = getEntryDuration(baseline, 'instruction-count');
+  const durationDiff = currentDuration - baselineDuration;
+  const relativeDurationDiff = durationDiff / baselineDuration;
+  const countDiff = current.meanCount - baseline.meanCount;
+  const relativeCountDiff = countDiff / baseline.meanCount;
+
+  const isDurationDiffSignificant =
+    Math.abs(relativeDurationDiff) >= INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD[current.type] &&
+    Math.abs(durationDiff) >= INSTRUCTION_COUNT_MIN_SIGNIFICANT_DIFF;
 
   return {
     name,

@@ -1,6 +1,12 @@
 import * as React from 'react';
 import * as logger from '@callstack/reassure-logger';
-import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
+import {
+  getDefaultRemoveOutliers,
+  getDefaultRuns,
+  getDefaultWarmupRuns,
+  isRenderCountMode,
+  readEnvFlag,
+} from './config';
 import { RunResult, processRunResults } from './measure-helpers';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
@@ -59,7 +65,7 @@ async function measureRendersInternal(
   const runs = options?.runs ?? getDefaultRuns();
   const scenario = options?.scenario;
   const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
-  const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
+  const removeOutliers = options?.removeOutliers ?? getDefaultRemoveOutliers();
   const shouldCollectGarbageBetweenRuns = !isRenderCountMode();
 
   const { render, cleanup } = resolveTestingLibrary();

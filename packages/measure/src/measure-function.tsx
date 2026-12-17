@@ -1,8 +1,9 @@
-import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode } from './config';
+import { getDefaultRemoveOutliers, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode } from './config';
 import type { MeasureResults } from './types';
 import {
   type RunResult,
   getCurrentTime,
+  prepareFunctionRun,
   getSkippedMeasureResults,
   processRunResults,
   warnFunctionMeasurementSkipped,
@@ -36,13 +37,14 @@ export async function measureFunction(fn: () => void, options?: MeasureFunctionO
 async function measureFunctionInternal(fn: () => void, options?: MeasureFunctionOptions): Promise<MeasureResults> {
   const runs = options?.runs ?? getDefaultRuns();
   const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
-  const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
+  const removeOutliers = options?.removeOutliers ?? getDefaultRemoveOutliers();
 
   showFlagsOutputIfNeeded();
 
   const runResults: RunResult[] = [];
   for (let i = 0; i < runs + warmupRuns; i += 1) {
     await options?.beforeEach?.();
+    prepareFunctionRun();
 
     const timeStart = getCurrentTime();
     fn();

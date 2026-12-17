@@ -3,11 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { compare } from '@callstack/reassure-compare';
+import { checkInstructionCounter } from '@callstack/reassure-instruction-counter';
 import * as logger from '@callstack/reassure-logger';
 import * as nodeUtils from '../../utils/node';
 import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
+jest.mock('@callstack/reassure-instruction-counter', () => ({
+  checkInstructionCounter: jest.fn(() => ({ backend: 'test:fake', loopInstructions: [5_000_000, 5_000_000] })),
+}));
 jest.mock('@callstack/reassure-compare', () => ({
   ...jest.requireActual('@callstack/reassure-compare'),
   compare: jest.fn(),
@@ -109,6 +113,33 @@ describe('measure command', () => {
       expect(args).not.toContain('--max-opt=1');
       expect(args).not.toContain('--no-concurrent-sweeping');
       expect(env.REASSURE_MODE).toBe('render-count');
+    });
+
+    it('instruction-count mode checks the counter, passes its Node flags and sets REASSURE_MODE', async () => {
+      mockTestRunner([RESULTS_FILE]);
+
+      await run({ ...options, mode: 'instruction-count' });
+
+      const { args, env } = getSpawnCall();
+      expect(jest.mocked(checkInstructionCounter)).toHaveBeenCalled();
+      expect(args).toContain('--no-sparkplug');
+      expect(args).toContain('--min-semi-space-size=128');
+      expect(args).not.toContain('--max-opt=1');
+      expect(env.REASSURE_MODE).toBe('instruction-count');
+      expect(readHeader(RESULTS_FILE).metadata.mode).toBe('instruction-count');
+    });
+
+    it('instruction-count mode stops before running tests when the counter does not work', async () => {
+      jest.mocked(checkInstructionCounter).mockImplementationOnce(() => {
+        throw new Error('The instruction counter (linux:perf_event_open) does not count');
+      });
+      jest.mocked(logger.error).mockClear();
+
+      await run({ ...options, mode: 'instruction-count' });
+
+      expect(spawnSyncMock).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+      expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('does not count');
     });
 
     it('default mode keeps the Node flags', async () => {
