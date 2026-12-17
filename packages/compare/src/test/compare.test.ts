@@ -313,7 +313,7 @@ describe('compareResults instruction-count mode', () => {
     entries: Object.fromEntries(list.map((item) => [item.name, item])),
   });
 
-  it('should flag a render change of 2% or more on the median', () => {
+  it('should flag a render change of 2% or more on the lowest run', () => {
     const baseline = results([
       instructionEntry('render +2.5%', [100, 100, 100]),
       instructionEntry('render +1%', [50, 50, 50]),
@@ -345,9 +345,10 @@ describe('compareResults instruction-count mode', () => {
     expect(result.significant.map((item) => item.name)).toEqual(['fn +6%']);
   });
 
-  it('should compare medians, so one run with extra work does not move the result', () => {
-    const baseline = results([instructionEntry('gc in one run', [10, 10, 10, 10, 10])]);
-    const current = results([instructionEntry('gc in one run', [10, 10, 10, 10, 30])]);
+  it('should compare the lowest run, so runs with extra work do not move the result', () => {
+    // Some runs do ~3% extra work; the median would land on a different level on each side.
+    const baseline = results([instructionEntry('two levels', [100, 100, 103, 103, 103])]);
+    const current = results([instructionEntry('two levels', [100, 100, 100, 103, 103])]);
 
     const result = compareResults(current, baseline);
 

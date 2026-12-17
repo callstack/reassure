@@ -237,7 +237,7 @@ function buildDurationDetails(title: string, entry: MeasureEntry, stability?: nu
 
   return joinLines([
     md.bold(title),
-    mode === 'instruction-count' ? `Median: ${formatDuration(getEntryDuration(entry, mode), mode)}` : '',
+    mode === 'instruction-count' ? `Lowest run: ${formatDuration(getEntryDuration(entry, mode), mode)}` : '',
     `Mean: ${formatDuration(entry.meanDuration, mode)}`,
     `Stdev: ${formatDuration(entry.stdevDuration, mode)} (${formatPercent(relativeStdev)})`,
     entry.durations ? `Runs: ${formatRunDurations(entry.durations)}` : '',

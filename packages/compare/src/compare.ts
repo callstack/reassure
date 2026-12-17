@@ -312,7 +312,7 @@ function buildCompareEntry(
 }
 
 /**
- * Instruction counts repeat closely run to run, so a plain threshold on the median replaces the z-test: the z-test
+ * Instruction counts repeat closely run to run, so a plain threshold on the lowest run replaces the z-test: the z-test
  * treats the baseline mean as exact and flags tiny differences between nearly identical runs.
  * Thresholds come from same-code runs on CI: render scenarios stay within ~1.3%, function scenarios within a few %.
  */

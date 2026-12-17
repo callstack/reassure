@@ -99,8 +99,8 @@ Seed your random data generator in the test file or in a Jest setup file (for ex
 
 ### Reports in instruction count mode
 
-- **Medians**: changes are calculated from the median of the runs instead of the mean.
-- **Fixed thresholds**: a change is significant when the median changes by at least **2%** for renders, or **5%** for functions, and by at least **0.1M instructions**. The statistical test used for durations is not used, because the spread of the runs is too small for it to be meaningful.
+- **Lowest run**: changes are calculated from the lowest run instead of the mean. Extra work in a run, such as garbage collection or a timer, only adds instructions, so the lowest run is the cleanest measurement. A real slowdown raises every run, including the lowest.
+- **Fixed thresholds**: a change is significant when the lowest run changes by at least **2%** for renders, or **5%** for functions, and by at least **0.1M instructions**. The statistical test used for durations is not used, because the spread of the runs is too small for it to be meaningful.
 - **Two decimals**: percent changes are shown with two decimals (e.g. `-0.48%`), because changes below 1% are real in this mode.
 
 When the baseline and current files were measured in different modes, only render counts are compared, as described in [Mixed modes](#mixed-modes).
