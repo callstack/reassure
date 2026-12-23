@@ -65,7 +65,7 @@
     "@babel/runtime": "^7.29.10",
     "@relmify/jest-serializer-strip-ansi": "^1.0.2",
     "@types/jest": "^30.0.0",
-    "@types/react": "~19.2.17",
+    "@types/react": "~19.3.4",
     "babel-jest": "^30.5.2",
     "del-cli": "^8.0.1",
     "jest": "^30.5.2",

@@ -62,7 +62,7 @@
     "@eslint/compat": "^2.1.1",
     "jest-environment-node": "30.5.2",
     "jest-mock": "30.5.2",
-    "react-is": "19.1.1"
+    "react-is": "19.3.0"
   },
   "packageManager": "yarn@4.11.0"
 }
