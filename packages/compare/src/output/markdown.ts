@@ -1,19 +1,7 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import * as md from 'ts-markdown-builder';
 import * as logger from '@callstack/reassure-logger';
-import {
-  formatCount,
-  formatDuration,
-  formatMetadata,
-  formatPercent,
-  formatCountChange,
-  formatDurationChange,
-  formatScenarioCount,
-  RENDER_COUNT_MODE_NOTE,
-} from '../utils/format';
-import { countBy } from '../utils/array';
-import { joinLines } from '../utils/markdown';
+import * as md from 'ts-markdown-builder';
 import type {
   AddedEntry,
   CompareEntry,
@@ -24,6 +12,18 @@ import type {
   MeasureEntry,
   RenderIssues,
 } from '../types';
+import { countBy } from '../utils/array';
+import {
+  formatCount,
+  formatDuration,
+  formatMetadata,
+  formatPercent,
+  formatCountChange,
+  formatDurationChange,
+  formatScenarioCount,
+  RENDER_COUNT_MODE_NOTE,
+} from '../utils/format';
+import { joinLines } from '../utils/markdown';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
 const countOnlyTableHeader = ['Name', 'Type', 'Count'];

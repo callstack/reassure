@@ -1,8 +1,8 @@
 import { performance } from 'perf_hooks';
-import * as math from 'mathjs';
 import * as logger from '@callstack/reassure-logger';
-import type { MeasureResults } from './types';
+import * as math from 'mathjs';
 import { findOutliers } from './outlier-helpers';
+import type { MeasureResults } from './types';
 
 export interface RunResult {
   duration: number;

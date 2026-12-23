@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from 'node:util';
+import { fireEvent, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { fireEvent, screen } from '@testing-library/react-native';
 import { configure } from '../config';
 import { buildUiToRender, measureRenders } from '../measure-renders';
 import { setHasShownFlagsOutput } from '../output';
