@@ -48,7 +48,6 @@
     "@changesets/cli": "^3.2.0",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
-    "babel-jest": "^30.5.2",
     "check-dependency-version-consistency": "^6.0.1",
     "danger": "^14.2.0",
     "eslint": "^10.17.0",

@@ -1,5 +1,5 @@
 /* eslint-disable promise/prefer-await-to-then */
-import stripAnsi from 'strip-ansi';
+import { stripVTControlCharacters } from 'node:util';
 import { measureAsyncFunction } from '../measure-async-function';
 import { setHasShownFlagsOutput } from '../output';
 
@@ -82,7 +82,7 @@ test('measureAsyncFunction should log error when running under incorrect node fl
 
   expect(results.runs).toBe(1);
   const consoleErrorCalls = jest.mocked(realConsole.error).mock.calls;
-  expect(stripAnsi(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`
+  expect(stripVTControlCharacters(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`
     "❌ Measure code is running under incorrect Node.js configuration.
     Performance test code should be run in Jest with certain Node.js flags to increase measurements stability.
     Make sure you use the Reassure CLI and run it using "reassure" command."

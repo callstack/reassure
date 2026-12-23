@@ -25,7 +25,6 @@ Smoke test the built CLI on the lowest Node.js version in `engines`. CI does not
 | `typescript`                 | `^6`  | `typescript-eslint` 8 needs TypeScript below 6.1                   | A stable `typescript-eslint` supports TypeScript 7    |
 | `chalk`                      | `4`   | Version 5 and later are ESM-only, and it loads in users' Jest runs | The packages ship ESM only                            |
 | `yargs`                      | `^17` | Version 18 is ESM-only, and the CLI ships CommonJS                 | The CLI ships ESM, or `require(esm)` is tested for it |
-| `strip-ansi`                 | `^6`  | Version 7 and later are ESM-only, and only Jest tests use it       | Jest tests run as ESM                                 |
 
 ## Areas
 
