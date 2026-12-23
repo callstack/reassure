@@ -7,4 +7,4 @@
 "reassure": patch
 ---
 
-chore: update `ts-markdown-builder` to 0.7.0 and add file extensions to the imports in the published ES module type definitions
+fix: resolve the published types in ES module projects that use `node16` or `nodenext` module resolution
