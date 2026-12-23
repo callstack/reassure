@@ -1,7 +1,7 @@
+import { stripVTControlCharacters } from 'node:util';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import stripAnsi from 'strip-ansi';
 import { measureFunction } from '../measure-function';
 import { measureAsyncFunction } from '../measure-async-function';
 import { setHasShownFlagsOutput } from '../output';
@@ -97,7 +97,7 @@ test('measureFunction should log error when running under incorrect node flags',
 
   expect(results.runs).toBe(1);
   const consoleErrorCalls = jest.mocked(realConsole.error).mock.calls;
-  expect(stripAnsi(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`
+  expect(stripVTControlCharacters(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`
     "❌ Measure code is running under incorrect Node.js configuration.
     Performance test code should be run in Jest with certain Node.js flags to increase measurements stability.
     Make sure you use the Reassure CLI and run it using "reassure" command."
@@ -134,6 +134,6 @@ describe('render count mode', () => {
     expect(results).toMatchObject({ runs: 0, durations: [], counts: [], meanDuration: 0, meanCount: 0 });
     expect(asyncResults).toEqual(results);
     expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(stripAnsi(warnSpy.mock.calls[0][0])).toContain('skipped in render count mode');
+    expect(stripVTControlCharacters(warnSpy.mock.calls[0][0])).toContain('skipped in render count mode');
   });
 });
