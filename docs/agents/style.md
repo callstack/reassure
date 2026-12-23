@@ -11,4 +11,8 @@ Prefer small modules. Each package exports through its `src/index.ts` — add ne
 
 ## Formatter config
 
-Oxfmt is the formatter. Keep shared whitespace, quote, and line-length settings in `.editorconfig` when possible; use `.oxfmtrc.json` only for options EditorConfig cannot express. Run `yarn lint` to enforce code formatting.
+Oxfmt is the formatter. Keep shared whitespace, quote, and line-length settings in `.editorconfig` when possible; use `.oxfmtrc.json` only for options EditorConfig cannot express. Run `yarn lint` to check formatting and `yarn format` to fix it. Oxfmt also sorts imports.
+
+## Linter config
+
+Oxlint is the linter. The root `.oxlintrc.json` covers the packages, and `test-apps/native/.oxlintrc.json` covers the test app. Type-aware rules read the built types, so run `yarn build` first. `eslint-plugin-n` and `@react-native/eslint-plugin` run through Oxlint JS plugins, which are in alpha.

@@ -22,7 +22,7 @@ Smoke test the built CLI on the lowest Node.js version in `engines`. CI does not
 | Package                      | Cap   | Reason                                                             | End condition                                         |
 | ---------------------------- | ----- | ------------------------------------------------------------------ | ----------------------------------------------------- |
 | `@babel/*` (direct dev deps) | `^7`  | `@react-native/jest-preset` has a peer on `@babel/core` 7          | The React Native Jest preset accepts Babel 8          |
-| `typescript`                 | `^6`  | `typescript-eslint` 8 needs TypeScript below 6.1                   | A stable `typescript-eslint` supports TypeScript 7    |
+| `typescript`                 | `^6`  | Yarn 4.11 fails to install TypeScript 7                            | The repo uses Yarn 4.19 or later                      |
 | `chalk`                      | `4`   | Version 5 and later are ESM-only, and it loads in users' Jest runs | The packages ship ESM only                            |
 | `yargs`                      | `^17` | Version 18 is ESM-only, and the CLI ships CommonJS                 | The CLI ships ESM, or `require(esm)` is tested for it |
 

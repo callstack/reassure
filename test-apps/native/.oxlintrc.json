@@ -1,0 +1,34 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jest"],
+  "jsPlugins": ["@react-native/eslint-plugin"],
+  "env": {
+    "builtin": true,
+    "es2024": true
+  },
+  "ignorePatterns": ["android/**", "ios/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+    "eqeqeq": [
+      "warn",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-shadow": "warn",
+    "@react-native/no-deep-imports": "warn"
+  },
+  "categories": {
+    "correctness": "off"
+  }
+}
