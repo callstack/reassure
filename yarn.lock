@@ -10831,6 +10831,7 @@ __metadata:
     "@react-native-community/cli-platform-android": "npm:21.1.2"
     "@react-native-community/cli-platform-ios": "npm:21.1.2"
     "@react-native/babel-preset": "npm:0.89.1"
+    "@react-native/community-cli-plugin": "npm:0.89.1"
     "@react-native/eslint-config": "npm:0.89.1"
     "@react-native/jest-preset": "npm:^0.89.1"
     "@react-native/metro-config": "npm:0.89.1"
