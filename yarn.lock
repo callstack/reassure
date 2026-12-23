@@ -1830,7 +1830,7 @@ __metadata:
     react-native-builder-bob: "npm:^0.44.1"
     react-test-config: "npm:^1.0.0"
     strip-ansi: "npm:^6.0.1"
-    test-renderer: "npm:1.3.3"
+    test-renderer: "npm:1.3.4"
     typescript: "npm:^6.0.3"
   peerDependencies:
     react: ">=18.0.0"
@@ -10846,7 +10846,7 @@ __metadata:
     react: "npm:19.3.0"
     react-native: "npm:0.89.1"
     reassure: "workspace:^"
-    test-renderer: "npm:1.3.3"
+    test-renderer: "npm:1.3.4"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -11918,15 +11918,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"test-renderer@npm:1.3.3":
-  version: 1.3.3
-  resolution: "test-renderer@npm:1.3.3"
+"test-renderer@npm:1.3.4":
+  version: 1.3.4
+  resolution: "test-renderer@npm:1.3.4"
   dependencies:
     "@types/react-reconciler": "npm:~0.34.1"
     react-reconciler: "npm:~0.34.0"
   peerDependencies:
     react: ^19.0.0
-  checksum: 10c0/c8dd783771efcf93fb001c1b36e7154087517463057c991e2ebff5565948980000d6bb446dfd8a9e8c990f71c562bee5fa6df897f972cd2f2bebf977c69c6fb6
+  checksum: 10c0/24e0fd08b47371cf04cc8cef9eb4d3cc4ec37768c4b1625d06f0db3a97dcdb44259cf0d132c411c0f715f9646285199f4e9bfb0c2222c9817108fe99b14e43b3
   languageName: node
   linkType: hard
 
