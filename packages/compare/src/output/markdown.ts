@@ -2,6 +2,8 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import * as md from 'ts-markdown-builder';
 import * as logger from '@callstack/reassure-logger';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import packageJson from '@callstack/reassure-compare/package.json' with { type: 'json' };
 import {
   formatCount,
   formatDuration,
@@ -24,6 +26,8 @@ import type {
   MeasureEntry,
   RenderIssues,
 } from '../types';
+
+const REASSURE_URL = 'https://github.com/callstack/reassure';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
 const countOnlyTableHeader = ['Name', 'Type', 'Count'];
@@ -61,6 +65,7 @@ function buildMarkdown(data: CompareResult) {
     md.list([
       `${md.bold('Current')}: ${formatMetadata(data.metadata.current)}`,
       `${md.bold('Baseline')}: ${formatMetadata(data.metadata.baseline)}`,
+      `${md.bold('Reassure')}: ${md.link(REASSURE_URL, packageJson.version)}`,
     ]),
   ];
 

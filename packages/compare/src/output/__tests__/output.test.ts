@@ -90,6 +90,13 @@ describe('markdown output', () => {
     return fs.readFileSync(file, 'utf8');
   }
 
+  it('shows the Reassure version in the header', async () => {
+    const { version } = jest.requireActual('../../../package.json');
+    const markdown = await buildMarkdown(buildResult());
+
+    expect(markdown).toContain(`- **Reassure**: [${version}](https://github.com/callstack/reassure)`);
+  });
+
   it('shows duration and stability sections in default mode', async () => {
     const markdown = await buildMarkdown(buildResult());
 
