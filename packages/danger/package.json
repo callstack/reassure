@@ -1,6 +1,6 @@
 {
   "name": "@callstack/reassure-danger",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Performance testing companion for React and React Native",
   "keywords": [
     "android",
@@ -51,9 +51,12 @@
     "clean": "del lib"
   },
   "devDependencies": {
-    "del-cli": "^7.0.0",
-    "react-native-builder-bob": "^0.41.0",
+    "del-cli": "^8.0.1",
+    "react-native-builder-bob": "^0.44.1",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "react-native-builder-bob": {
     "source": "src",

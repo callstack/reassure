@@ -25,6 +25,20 @@ exports[`loadFile should fail for file with invalid entry 1`] = `
 ]"
 `;
 
+exports[`loadFile should fail with the duplicated names and their test files 1`] = `
+"Your performance results contain more than one record with the same test name:
+ - "renders list" recorded 2 times in src/A.perf.tsx, src/B.perf.tsx
+ - "sorts items" recorded 2 times in src/C.perf.tsx
+ - "legacy scenario" recorded 2 times
+
+Reassure matches baseline and current results by test name, so each test name must be recorded once per run.
+Common causes:
+ - a test calls measureRenders, measureFunction or measureAsyncFunction more than once
+ - tests with the same name in different test files or describe blocks
+ - test.each with a title that does not include its parameters (e.g. add %s or $variable)
+ - jest.retryTimes retried a test that had already recorded a measurement"
+`;
+
 exports[`loadFile should load results file with header 1`] = `
 {
   "entries": {

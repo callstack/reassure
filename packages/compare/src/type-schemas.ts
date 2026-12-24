@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
+export const MeasureModeScheme = z.enum(['default', 'render-count']);
+
 /** Metadata information for performance results. */
 export const MeasureMetadataScheme = z.object({
   branch: z.string().optional(),
   commitHash: z.string().optional(),
   creationDate: z.iso.datetime().optional(),
+  mode: MeasureModeScheme.optional(),
 });
 
 /** Header of performance results file. */
@@ -21,6 +24,9 @@ export const RenderIssuesScheme = z.object({
 export const MeasureEntryScheme = z.object({
   /** Name of the test scenario. */
   name: z.string(),
+
+  /** Test file the scenario is in, relative to the working directory. */
+  testPath: z.string().optional(),
 
   /** Type of the measured characteristic (render, function execution, async function execution). */
   type: z.enum(['render', 'function', 'async function']).default('render'),

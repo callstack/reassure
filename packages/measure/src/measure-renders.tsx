@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as logger from '@callstack/reassure-logger';
-import { config } from './config';
+import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
 import { RunResult, processRunResults } from './measure-helpers';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
@@ -10,8 +10,8 @@ import { resolveTestingLibrary, getTestingLibrary } from './testing-library';
 import type { MeasureRendersResults } from './types';
 
 logger.configure({
-  verbose: process.env.REASSURE_VERBOSE === 'true' || process.env.REASSURE_VERBOSE === '1',
-  silent: process.env.REASSURE_SILENT === 'true' || process.env.REASSURE_SILENT === '1',
+  verbose: readEnvFlag('REASSURE_VERBOSE'),
+  silent: readEnvFlag('REASSURE_SILENT'),
 });
 
 export interface MeasureRendersOptions {
@@ -56,10 +56,11 @@ async function measureRendersInternal(
   ui: React.ReactElement,
   options?: MeasureRendersOptions
 ): Promise<MeasureRendersResults> {
-  const runs = options?.runs ?? config.runs;
+  const runs = options?.runs ?? getDefaultRuns();
   const scenario = options?.scenario;
-  const warmupRuns = options?.warmupRuns ?? config.warmupRuns;
+  const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
   const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
+  const shouldCollectGarbageBetweenRuns = !isRenderCountMode();
 
   const { render, cleanup } = resolveTestingLibrary();
   const testingLibrary = getTestingLibrary();
@@ -112,7 +113,9 @@ async function measureRendersInternal(
     }
 
     await cleanup();
-    global.gc?.();
+    if (shouldCollectGarbageBetweenRuns) {
+      global.gc?.();
+    }
 
     await options?.afterEach?.();
 

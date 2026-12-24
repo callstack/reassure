@@ -1,15 +1,22 @@
 import * as fs from 'fs/promises';
+import * as path from 'path';
 import * as logger from '@callstack/reassure-logger';
-import { config } from './config';
+import { getOutputFile, isRenderCountMode } from './config';
 import type { MeasureResults, MeasureType } from './types';
 
 export async function writeTestStats(
   stats: MeasureResults,
   type: MeasureType,
-  outputFilePath: string = config.outputFile
+  outputFilePath: string = getOutputFile()
 ): Promise<void> {
-  const name = expect.getState().currentTestName;
-  const line = JSON.stringify({ name, type, ...stats }) + '\n';
+  const { currentTestName: name, testPath } = expect.getState();
+  const line =
+    JSON.stringify({
+      name,
+      type,
+      testPath: testPath ? path.relative(process.cwd(), testPath) : undefined,
+      ...stats,
+    }) + '\n';
 
   try {
     await fs.appendFile(outputFilePath, line);
@@ -19,7 +26,7 @@ export async function writeTestStats(
   }
 }
 
-export async function clearTestStats(outputFilePath: string = config.outputFile): Promise<void> {
+export async function clearTestStats(outputFilePath: string = getOutputFile()): Promise<void> {
   try {
     await fs.unlink(outputFilePath);
   } catch {
@@ -31,6 +38,10 @@ let hasShownFlagsOutput = false;
 
 export function showFlagsOutputIfNeeded() {
   if (hasShownFlagsOutput) {
+    return;
+  }
+
+  if (isRenderCountMode()) {
     return;
   }
 

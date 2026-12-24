@@ -1,20 +1,23 @@
 import * as fsSync from 'fs';
 import { join } from 'node:path';
+import * as logger from '@callstack/reassure-logger';
 
 import type {
   AddedEntry,
   RemovedEntry,
+  SkippedEntry,
   CompareEntry,
   CompareResult,
   MeasureResults,
   MeasureEntry,
   MeasureHeader,
+  MeasureMode,
 } from './types';
 import { printToConsole } from './output/console';
 import { writeToJson } from './output/json';
 import { writeToMarkdown } from './output/markdown';
 import { errors, warnings, logError, logWarning } from './utils/logs';
-import { parseHeader, parseMeasureEntries } from './utils/validate';
+import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
 
 /**
@@ -63,7 +66,7 @@ export async function compare(options: CompareOptions = {}) {
   try {
     currentResults = loadFile(currentFile);
   } catch (error) {
-    logError(`Error while parsing file: ${currentFile}`, error);
+    logParseError(currentFile, error);
     process.exit(1);
   }
 
@@ -79,7 +82,7 @@ export async function compare(options: CompareOptions = {}) {
     try {
       baselineResults = loadFile(baselineFile);
     } catch (error) {
-      logError(`Error while parsing file: ${baselineFile}`, error);
+      logParseError(baselineFile, error);
       process.exit(1);
     }
   }
@@ -95,6 +98,18 @@ export async function compare(options: CompareOptions = {}) {
   if (outputFormat === 'markdown' || outputFormat === 'all') {
     await writeToMarkdown(join(resultsDirectory, 'output.md'), output);
   }
+}
+
+function logParseError(path: string, error: unknown) {
+  if (error instanceof DuplicatedNamesError) {
+    logError(`Error while parsing file: ${path}\n${error.message}`);
+  } else {
+    logError(`Error while parsing file: ${path}`, error);
+  }
+}
+
+export function validateResultsFile(path: string): void {
+  loadFile(path);
 }
 
 /**
@@ -127,15 +142,37 @@ export function loadFile(path: string): MeasureResults {
   };
 }
 
+/** Test paths are written with the OS separator, so runs from different OSes need normalizing before comparison. */
+function normalizeTestPath(testPath: string | undefined): string | undefined {
+  return testPath?.replace(/\\/g, '/');
+}
+
 /**
  * Compare results between baseline and current entries and categorize.
  */
-function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
+export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
+  const currentMode = getMeasureModeDefaultingForOldFiles(current);
+  const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
+  const mode: MeasureMode =
+    currentMode === 'render-count' || baselineMode === 'render-count' ? 'render-count' : 'default';
+  const isCountOnly = mode === 'render-count';
+
+  const modeMismatchWarning =
+    baselineMode && baselineMode !== currentMode
+      ? `Baseline was measured in "${baselineMode}" mode, but current in "${currentMode}" mode. Only render counts are compared, durations and function measurements are not reported.`
+      : undefined;
+  if (modeMismatchWarning) {
+    logger.warn(`🟡 ${modeMismatchWarning}`);
+  }
+
   // Unique test scenario names
   const names = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries || {})])];
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
+  const skipped: SkippedEntry[] = [];
+  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => normalizeTestPath(entry.testPath)));
+  const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
   names.forEach((name) => {
     const currentEntry = current.entries[name];
@@ -151,23 +188,37 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
         stability: calculateEntryStability(currentEntry),
       });
     } else if (baselineEntry) {
-      removed.push({
+      const entry: RemovedEntry | SkippedEntry = {
         name,
         type: baselineEntry.type,
         baseline: baselineEntry,
         stability: calculateEntryStability(undefined, baselineEntry),
-      });
+      };
+
+      const baselineTestPath = normalizeTestPath(baselineEntry.testPath);
+      const isSkipped =
+        hasCurrentTestPaths &&
+        !!baselineTestPath &&
+        !currentTestPaths.has(baselineTestPath) &&
+        fsSync.existsSync(baselineTestPath);
+
+      (isSkipped ? skipped : removed).push(entry);
     }
   });
 
+  if (isCountOnly) {
+    excludeFunctionEntriesSkippedInRenderCountMode(added);
+    excludeFunctionEntriesSkippedInRenderCountMode(removed);
+  }
+
   const withCurrent = [...compared, ...added];
 
-  const significant = compared
-    .filter((item) => item.isDurationDiffSignificant)
-    .sort((a, b) => b.durationDiff - a.durationDiff);
-  const meaningless = compared
-    .filter((item) => !item.isDurationDiffSignificant)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const significant = isCountOnly
+    ? []
+    : compared.filter((item) => item.isDurationDiffSignificant).sort((a, b) => b.durationDiff - a.durationDiff);
+  const meaningless = isCountOnly
+    ? []
+    : compared.filter((item) => !item.isDurationDiffSignificant).sort((a, b) => a.name.localeCompare(b.name));
   const countChanged = compared
     .filter((item) => Math.abs(item.countDiff) > COUNT_DIFF_THRESHOLD)
     .sort((a, b) => b.countDiff - a.countDiff);
@@ -176,25 +227,47 @@ function compareResults(current: MeasureResults, baseline: MeasureResults | null
   );
   added.sort((a, b) => a.name.localeCompare(b.name));
   removed.sort((a, b) => a.name.localeCompare(b.name));
+  skipped.sort((a, b) => a.name.localeCompare(b.name));
 
-  const currentStability = calculateRunStability(current);
-  const baselineStability = baseline ? calculateRunStability(baseline) : undefined;
+  const skippedNames = new Set(skipped.map((entry) => entry.name));
+  const stability = isCountOnly
+    ? undefined
+    : {
+        current: calculateRunStability(current),
+        baseline: baseline
+          ? calculateRunStability({
+              ...baseline,
+              entries: Object.fromEntries(Object.entries(baseline.entries).filter(([name]) => !skippedNames.has(name))),
+            })
+          : undefined,
+      };
 
   return {
+    mode,
     metadata: { current: current.metadata, baseline: baseline?.metadata },
     errors,
-    warnings,
+    warnings: modeMismatchWarning ? [...warnings, modeMismatchWarning] : warnings,
     significant,
     meaningless,
     countChanged,
     renderIssues,
     added,
     removed,
-    stability: {
-      current: currentStability,
-      baseline: baselineStability,
-    },
+    skipped,
+    ...(stability ? { stability } : {}),
   };
+}
+
+function getMeasureModeDefaultingForOldFiles(results: MeasureResults): MeasureMode {
+  return results.metadata?.mode ?? 'default';
+}
+
+function excludeFunctionEntriesSkippedInRenderCountMode(entries: Array<AddedEntry | RemovedEntry>) {
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    if (entries[index].type !== 'render') {
+      entries.splice(index, 1);
+    }
+  }
 }
 
 /**

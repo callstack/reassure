@@ -30,7 +30,7 @@ A summary of measurement stability across all measurement entries in one measure
 
 Run stability is the mean-duration-weighted average coefficient of variation across entries. It excludes warmup runs and includes removed outliers.
 
-Comparison reports may show run stability for current and baseline measurement files separately. Do not calculate a run-level stability change unless the feature explicitly asks for it.
+Comparison reports may show run stability for current and baseline measurement files separately. Baseline run stability leaves out skipped scenarios. Do not calculate a run-level stability change unless the feature explicitly asks for it.
 
 ## Reporting Rules
 

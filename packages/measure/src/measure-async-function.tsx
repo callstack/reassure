@@ -1,6 +1,12 @@
-import { config } from './config';
+import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode } from './config';
 import type { MeasureResults } from './types';
-import { type RunResult, getCurrentTime, processRunResults } from './measure-helpers';
+import {
+  type RunResult,
+  getCurrentTime,
+  getSkippedMeasureResults,
+  processRunResults,
+  warnFunctionMeasurementSkipped,
+} from './measure-helpers';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
 import { MeasureFunctionOptions } from './measure-function';
 
@@ -10,6 +16,11 @@ export async function measureAsyncFunction(
   fn: () => Promise<unknown>,
   options?: MeasureAsyncFunctionOptions
 ): Promise<MeasureResults> {
+  if (isRenderCountMode()) {
+    warnFunctionMeasurementSkipped();
+    return getSkippedMeasureResults();
+  }
+
   const stats = await measureAsyncFunctionInternal(fn, options);
 
   if (options?.writeFile !== false) {
@@ -23,8 +34,8 @@ async function measureAsyncFunctionInternal(
   fn: () => Promise<unknown>,
   options?: MeasureAsyncFunctionOptions
 ): Promise<MeasureResults> {
-  const runs = options?.runs ?? config.runs;
-  const warmupRuns = options?.warmupRuns ?? config.warmupRuns;
+  const runs = options?.runs ?? getDefaultRuns();
+  const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
   const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
 
   showFlagsOutputIfNeeded();

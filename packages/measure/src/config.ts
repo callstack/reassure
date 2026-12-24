@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import * as logger from '@callstack/reassure-logger';
 
 export type TestingLibrary = 'react' | 'react-native' | { render: Render; cleanup: Cleanup };
 
@@ -9,7 +10,7 @@ type Config = {
   runs: number;
   warmupRuns: number;
   removeOutliers: boolean;
-  outputFile: string;
+  outputFile?: string;
   testingLibrary?: TestingLibrary;
 };
 
@@ -17,13 +18,76 @@ const defaultConfig: Config = {
   runs: 10,
   warmupRuns: 1,
   removeOutliers: true,
-  outputFile: process.env.REASSURE_OUTPUT_FILE ?? join(process.env.REASSURE_OUTPUT_DIR ?? '.reassure', 'current.perf'),
+  outputFile: undefined,
   testingLibrary: undefined,
 };
 
+const DEFAULT_OUTPUT_DIRECTORY = '.reassure';
+const OUTPUT_FILE_NAME = 'current.perf';
+
+const RENDER_COUNT_MODE_DEFAULTS = {
+  runs: 3,
+  warmupRuns: 0,
+} as const;
+
+export type Mode = 'default' | 'render-count';
+
+const MODES: Mode[] = ['default', 'render-count'];
+
 export let config = defaultConfig;
 
+let explicitlyConfiguredValues: Partial<Config> = {};
+
+export function getMode(): Mode {
+  const value = readEnvAtRuntime('REASSURE_MODE');
+  if (value === undefined) {
+    return 'default';
+  }
+
+  if (MODES.includes(value as Mode)) {
+    return value as Mode;
+  }
+
+  logger.warnOnce(`Unknown REASSURE_MODE value "${value}". Falling back to "default" mode.`);
+  return 'default';
+}
+
+export function isRenderCountMode(): boolean {
+  return getMode() === 'render-count';
+}
+
+export function getDefaultRuns(): number {
+  return (
+    explicitlyConfiguredValues.runs ?? (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.runs : defaultConfig.runs)
+  );
+}
+
+export function getDefaultWarmupRuns(): number {
+  return (
+    explicitlyConfiguredValues.warmupRuns ??
+    (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.warmupRuns : defaultConfig.warmupRuns)
+  );
+}
+
+export function getOutputFile(): string {
+  return (
+    config.outputFile ??
+    readEnvAtRuntime('REASSURE_OUTPUT_FILE') ??
+    join(readEnvAtRuntime('REASSURE_OUTPUT_DIR') ?? DEFAULT_OUTPUT_DIRECTORY, OUTPUT_FILE_NAME)
+  );
+}
+
+function readEnvAtRuntime(name: string): string | undefined {
+  return process.env[name] || undefined;
+}
+
+export function readEnvFlag(name: string): boolean {
+  const value = readEnvAtRuntime(name);
+  return value === 'true' || value === '1';
+}
+
 export function configure(customConfig: Partial<Config>) {
+  explicitlyConfiguredValues = { ...customConfig };
   config = {
     ...defaultConfig,
     ...customConfig,
@@ -31,5 +95,6 @@ export function configure(customConfig: Partial<Config>) {
 }
 
 export function resetToDefaults() {
+  explicitlyConfiguredValues = {};
   config = defaultConfig;
 }

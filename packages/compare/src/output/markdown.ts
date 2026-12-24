@@ -9,11 +9,24 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  formatScenarioCount,
+  RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
+import { countBy } from '../utils/array';
 import { joinLines } from '../utils/markdown';
-import type { AddedEntry, CompareEntry, CompareResult, RemovedEntry, MeasureEntry, RenderIssues } from '../types';
+import type {
+  AddedEntry,
+  CompareEntry,
+  CompareResult,
+  CompareStability,
+  RemovedEntry,
+  SkippedEntry,
+  MeasureEntry,
+  RenderIssues,
+} from '../types';
 
 const tableHeader = ['Name', 'Type', 'Duration', 'Count'];
+const countOnlyTableHeader = ['Name', 'Type', 'Count'];
 
 export async function writeToMarkdown(filePath: string, data: CompareResult) {
   try {
@@ -40,6 +53,9 @@ async function writeToFile(filePath: string, content: string) {
 }
 
 function buildMarkdown(data: CompareResult) {
+  const isCountOnly = data.mode === 'render-count';
+  const tableOptions = { countOnly: isCountOnly };
+
   let doc = [
     md.heading('Performance Comparison Report', { level: 1 }),
     md.list([
@@ -47,6 +63,10 @@ function buildMarkdown(data: CompareResult) {
       `${md.bold('Baseline')}: ${formatMetadata(data.metadata.baseline)}`,
     ]),
   ];
+
+  if (isCountOnly) {
+    doc = [...doc, md.italic(RENDER_COUNT_MODE_NOTE)];
+  }
 
   if (data.errors?.length) {
     doc = [
@@ -64,25 +84,27 @@ function buildMarkdown(data: CompareResult) {
     ];
   }
 
-  doc = [
-    ...doc,
-    md.heading('Significant Changes To Duration', { level: 3 }),
-    buildSummaryTable(data.significant),
-    buildDetailsTable(data.significant),
-    md.heading('Meaningless Changes To Duration', { level: 3 }),
-    buildSummaryTable(data.meaningless, { open: false }),
-    buildDetailsTable(data.meaningless),
-  ];
+  if (!isCountOnly) {
+    doc = [
+      ...doc,
+      md.heading('Significant Changes To Duration', { level: 3 }),
+      buildSummaryTable(data.significant),
+      buildDetailsTable(data.significant),
+      md.heading('Meaningless Changes To Duration', { level: 3 }),
+      buildSummaryTable(data.meaningless, { open: false }),
+      buildDetailsTable(data.meaningless),
+    ];
+  }
 
   // Skip renders counts if user only has function measurements
   const allEntries = [...data.significant, ...data.meaningless, ...data.added, ...data.removed];
-  const hasRenderEntries = allEntries.some((e) => e.type === 'render');
+  const hasRenderEntries = isCountOnly || allEntries.some((e) => e.type === 'render');
   if (hasRenderEntries) {
     doc = [
       ...doc,
       md.heading('Render Count Changes', { level: 3 }),
-      buildSummaryTable(data.countChanged),
-      buildDetailsTable(data.countChanged),
+      buildSummaryTable(data.countChanged, tableOptions),
+      buildDetailsTable(data.countChanged, tableOptions),
       md.heading('Render Issues', { level: 3 }),
       buildRenderIssuesTable(data.renderIssues),
     ];
@@ -91,61 +113,81 @@ function buildMarkdown(data: CompareResult) {
   doc = [
     ...doc,
     md.heading('Added Entries', { level: 3 }),
-    buildSummaryTable(data.added),
-    buildDetailsTable(data.added),
+    buildSummaryTable(data.added, tableOptions),
+    buildDetailsTable(data.added, tableOptions),
     md.heading('Removed Entries', { level: 3 }),
-    buildSummaryTable(data.removed),
-    buildDetailsTable(data.removed),
+    buildSummaryTable(data.removed, tableOptions),
+    buildDetailsTable(data.removed, tableOptions),
   ];
 
-  doc = [
-    ...doc, //
-    md.heading('Stability', { level: 3 }),
-    buildStabilitySection(data),
-  ];
+  if (data.skipped.length) {
+    doc = [
+      ...doc,
+      md.heading(`Skipped Entries (${data.skipped.length})`, { level: 3 }),
+      'Not measured in this run: the test file still exists, but the current run recorded no entries from it.',
+      buildSkippedTable(data.skipped),
+    ];
+  }
+
+  if (data.stability) {
+    doc = [
+      ...doc, //
+      md.heading('Stability', { level: 3 }),
+      buildStabilitySection(data.stability),
+    ];
+  }
 
   return md.joinBlocks(doc);
 }
 
-function buildStabilitySection(data: CompareResult) {
+function buildStabilitySection(stability: CompareStability) {
   return md.table(
     ['Name', 'Baseline', 'Current'],
     [
       [
         'Weighted Average',
-        data.stability.baseline ? formatPercent(data.stability.baseline.weightedAverage) : '-',
-        formatPercent(data.stability.current.weightedAverage),
+        stability.baseline ? formatPercent(stability.baseline.weightedAverage) : '-',
+        formatPercent(stability.current.weightedAverage),
       ],
     ]
   );
 }
 
-function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: { open?: boolean }) {
+function buildSkippedTable(entries: SkippedEntry[]) {
+  const rows = countBy(entries, (entry) => entry.baseline.testPath ?? '').map(([testPath, count]) => [
+    md.code(testPath),
+    formatScenarioCount(count),
+  ]);
+
+  return md.disclosure('Show test files', md.table(['Test file', 'Scenarios'], rows), { open: false });
+}
+
+type TableOptions = { open?: boolean; countOnly?: boolean };
+
+function buildSummaryTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: TableOptions) {
   if (!entries.length) return md.italic('There are no entries');
 
   const open = options?.open ?? true;
 
-  const rows = entries.map((entry) => [
-    md.escape(entry.name),
-    md.escape(entry.type),
-    formatEntryDuration(entry),
-    formatEntryCount(entry),
-  ]);
-  const tableContent = md.table(tableHeader, rows);
+  const rows = entries.map((entry) =>
+    options?.countOnly
+      ? [md.escape(entry.name), md.escape(entry.type), formatEntryCount(entry)]
+      : [md.escape(entry.name), md.escape(entry.type), formatEntryDuration(entry), formatEntryCount(entry)]
+  );
+  const tableContent = md.table(options?.countOnly ? countOnlyTableHeader : tableHeader, rows);
   return md.disclosure('Show entries', tableContent, { open });
 }
 
-function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>) {
+function buildDetailsTable(entries: Array<CompareEntry | AddedEntry | RemovedEntry>, options?: TableOptions) {
   if (!entries.length) return '';
 
-  const rows = entries.map((entry) => [
-    md.escape(entry.name),
-    md.escape(entry.type),
-    buildDurationDetailsEntry(entry),
-    buildCountDetailsEntry(entry),
-  ]);
+  const rows = entries.map((entry) =>
+    options?.countOnly
+      ? [md.escape(entry.name), md.escape(entry.type), buildCountDetailsEntry(entry)]
+      : [md.escape(entry.name), md.escape(entry.type), buildDurationDetailsEntry(entry), buildCountDetailsEntry(entry)]
+  );
 
-  return md.disclosure('Show details', md.table(tableHeader, rows));
+  return md.disclosure('Show details', md.table(options?.countOnly ? countOnlyTableHeader : tableHeader, rows));
 }
 
 function formatEntryDuration(entry: CompareEntry | AddedEntry | RemovedEntry) {

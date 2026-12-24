@@ -1,10 +1,14 @@
 import type { CommandModule } from 'yargs';
 import { applyCommonOptions, CommonOptions } from '../options';
 import { configureLoggerOptions } from '../utils/logger';
-import { run as measure } from './measure';
+import { failOnUnsupportedNodeVersion, run as measure } from './measure';
 
 export async function run(options: CommonOptions) {
   configureLoggerOptions(options);
+
+  if (failOnUnsupportedNodeVersion()) {
+    return;
+  }
 
   await measure({ ...options, baseline: true });
   await measure({ ...options, baseline: false, compare: true });

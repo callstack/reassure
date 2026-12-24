@@ -1,6 +1,6 @@
 {
   "name": "@callstack/reassure-cli",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Performance testing companion for React and React Native",
   "keywords": [
     "android",
@@ -51,30 +51,28 @@
   },
   "scripts": {
     "build": "bob build",
-    "clean": "del lib"
+    "clean": "del lib",
+    "test": "jest"
   },
   "dependencies": {
-    "@callstack/reassure-compare": "1.6.0",
-    "@callstack/reassure-logger": "1.6.0",
-    "chalk": "4.1.2",
-    "simple-git": "^3.36.0",
-    "yargs": "^17.7.2"
+    "@callstack/reassure-compare": "1.7.0",
+    "@callstack/reassure-logger": "1.7.0",
+    "simple-git": "^4.0.2",
+    "yargs": "^17.7.3"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
-    "@babel/plugin-transform-flow-strip-types": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
-    "@babel/runtime": "^7.29.7",
-    "@relmify/jest-serializer-strip-ansi": "^1.0.2",
     "@types/jest": "^30.0.0",
-    "@types/react": "~19.2.17",
     "@types/yargs": "^17.0.35",
-    "babel-jest": "^30.4.1",
-    "del-cli": "^7.0.0",
-    "jest": "^30.4.2",
-    "react-native-builder-bob": "^0.41.0",
+    "del-cli": "^8.0.1",
+    "jest": "^30.5.2",
+    "react-native-builder-bob": "^0.44.1",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "react-native-builder-bob": {
     "source": "src",

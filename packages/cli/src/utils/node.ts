@@ -1,4 +1,5 @@
 import { dirname, resolve } from 'node:path';
+import type { MeasureMode } from '@callstack/reassure-compare';
 
 export function getJestBinPath() {
   try {
@@ -11,31 +12,59 @@ export function getJestBinPath() {
   }
 }
 
-export function getNodeMajorVersion(): number {
-  const version = process.versions.node;
-  return parseInt(version.split('.')[0], 10);
+export const MIN_NODE_VERSION = '22.12.0';
+
+export class UnsupportedNodeVersionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnsupportedNodeVersionError';
+  }
 }
+
+function parseVersion(version: string): number[] {
+  return version.split('.').map((part) => parseInt(part, 10) || 0);
+}
+
+function isVersionAtLeast(version: string, minimumVersion: string): boolean {
+  const actualParts = parseVersion(version);
+  const minimumParts = parseVersion(minimumVersion);
+
+  for (let index = 0; index < minimumParts.length; index += 1) {
+    const actual = actualParts[index] ?? 0;
+    if (actual !== minimumParts[index]) {
+      return actual > minimumParts[index];
+    }
+  }
+
+  return true;
+}
+
+export function assertSupportedNodeVersion(version: string = process.versions.node): void {
+  if (!isVersionAtLeast(version, MIN_NODE_VERSION)) {
+    throw new UnsupportedNodeVersionError(
+      `Node.js version ${MIN_NODE_VERSION} or higher is required to run performance tests (current: ${version})`
+    );
+  }
+}
+
+const MEMORY_FLAGS = [
+  // Increase max memory size to reduce garbage collection frequency
+  '--max-old-space-size=4096',
+];
+
+const RENDER_COUNT_NODE_FLAGS = [...MEMORY_FLAGS];
 
 const COMMON_NODE_FLAGS = [
   // Expose garbage collector to be able to run it manually
   '--expose-gc',
   // Disable concurrent sweeping to make measurements more stable
   '--no-concurrent-sweeping',
-  // Increase max memory size to reduce garbage collection frequency
-  '--max-old-space-size=4096',
+  ...MEMORY_FLAGS,
 ];
 
-export function getNodeFlags(nodeMajorVersion: number): string[] {
-  if (nodeMajorVersion < 18) {
-    throw new Error('Node.js version 18 or higher is required to run performance tests');
-  }
-
-  if (nodeMajorVersion == 18) {
-    return [
-      ...COMMON_NODE_FLAGS,
-      // Disable optimizing compilers, keep the baseline compilers: sparkplug (JS), liftoff (WASM)
-      '--no-opt',
-    ];
+export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
+  if (mode === 'render-count') {
+    return RENDER_COUNT_NODE_FLAGS;
   }
 
   return [

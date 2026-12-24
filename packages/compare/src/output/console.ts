@@ -1,5 +1,14 @@
 import * as logger from '@callstack/reassure-logger';
-import type { AddedEntry, CompareResult, CompareEntry, RemovedEntry, EntryStability } from '../types';
+import type {
+  AddedEntry,
+  CompareResult,
+  CompareStability,
+  CompareEntry,
+  RemovedEntry,
+  SkippedEntry,
+  EntryStability,
+} from '../types';
+import { countBy } from '../utils/array';
 import {
   formatCount,
   formatDuration,
@@ -7,6 +16,8 @@ import {
   formatPercent,
   formatCountChange,
   formatDurationChange,
+  formatScenarioCount,
+  RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
 import type { MeasureMetadata } from '../types';
 
@@ -17,20 +28,25 @@ export function printToConsole(data: CompareResult) {
   printMetadata('Current', data.metadata.current);
   printMetadata('Baseline', data.metadata.baseline);
 
-  logger.log('\n➡️  Significant changes to duration');
-  data.significant.forEach(printRegularLine);
-  if (data.significant.length === 0) {
-    logger.log(' - (none)');
-  }
+  const isCountOnly = data.mode === 'render-count';
+  if (isCountOnly) {
+    logger.log(`\n${RENDER_COUNT_MODE_NOTE}`);
+  } else {
+    logger.log('\n➡️  Significant changes to duration');
+    data.significant.forEach(printRegularLine);
+    if (data.significant.length === 0) {
+      logger.log(' - (none)');
+    }
 
-  logger.log('\n➡️  Meaningless changes to duration');
-  data.meaningless.forEach(printRegularLine);
-  if (data.meaningless.length === 0) {
-    logger.log(' - (none)');
+    logger.log('\n➡️  Meaningless changes to duration');
+    data.meaningless.forEach(printRegularLine);
+    if (data.meaningless.length === 0) {
+      logger.log(' - (none)');
+    }
   }
 
   logger.log('\n➡️  Render count changes');
-  data.countChanged.forEach(printRegularLine);
+  data.countChanged.forEach(isCountOnly ? printCountLine : printRegularLine);
   if (data.countChanged.length === 0) {
     logger.log(' - (none)');
   }
@@ -42,19 +58,26 @@ export function printToConsole(data: CompareResult) {
   }
 
   logger.log('\n➡️  Added scenarios');
-  data.added.forEach(printAddedLine);
+  data.added.forEach(isCountOnly ? printAddedCountLine : printAddedLine);
   if (data.added.length === 0) {
     logger.log(' - (none)');
   }
 
   logger.log('\n➡️  Removed scenarios');
-  data.removed.forEach(printRemovedLine);
+  data.removed.forEach(isCountOnly ? printRemovedCountLine : printRemovedLine);
   if (data.removed.length === 0) {
     logger.log(' - (none)');
   }
 
-  logger.log('\n➡️  Stability');
-  printStability(data);
+  if (data.skipped.length > 0) {
+    logger.log(`\n➡️  Skipped scenarios (not measured in this run): ${data.skipped.length}`);
+    printSkippedLines(data.skipped);
+  }
+
+  if (data.stability) {
+    logger.log('\n➡️  Stability');
+    printStability(data.stability);
+  }
 
   logger.newLine();
 }
@@ -63,9 +86,9 @@ function printMetadata(name: string, metadata?: MeasureMetadata) {
   logger.log(` - ${name}: ${formatMetadata(metadata)}`);
 }
 
-function printStability(data: CompareResult) {
-  const current = formatPercent(data.stability.current.weightedAverage);
-  const baseline = data.stability.baseline ? `${formatPercent(data.stability.baseline.weightedAverage)} => ` : '';
+function printStability(stability: CompareStability) {
+  const current = formatPercent(stability.current.weightedAverage);
+  const baseline = stability.baseline ? `${formatPercent(stability.baseline.weightedAverage)} => ` : '';
 
   logger.log(` - Weighted Average: ${baseline}${current}`);
 }
@@ -77,6 +100,20 @@ function printRegularLine(entry: CompareEntry) {
       entry.baseline.meanCount
     )} | stability ${formatEntryStability(entry.stability)}`
   );
+}
+
+function printCountLine(entry: CompareEntry) {
+  logger.log(
+    ` - ${entry.name} [${entry.type}]: ${formatCountChange(entry.current.meanCount, entry.baseline.meanCount)}`
+  );
+}
+
+function printAddedCountLine(entry: AddedEntry) {
+  logger.log(` - ${entry.name} [${entry.type}]: ${formatCount(entry.current.meanCount)}`);
+}
+
+function printRemovedCountLine(entry: RemovedEntry) {
+  logger.log(` - ${entry.name} [${entry.type}]: ${formatCount(entry.baseline.meanCount)}`);
 }
 
 function printRenderIssuesLine(entry: CompareEntry | AddedEntry) {
@@ -111,6 +148,12 @@ function printRemovedLine(entry: RemovedEntry) {
       baseline.meanCount
     )} | stability ${formatEntryStability(entry.stability)}`
   );
+}
+
+function printSkippedLines(entries: SkippedEntry[]) {
+  countBy(entries, (entry) => entry.baseline.testPath ?? '').forEach(([testPath, count]) => {
+    logger.log(` - ${testPath}: ${formatScenarioCount(count)}`);
+  });
 }
 
 function formatEntryStability(stability: EntryStability) {

@@ -4,11 +4,13 @@ import type {
   MeasureEntryScheme,
   MeasureHeaderScheme,
   MeasureMetadataScheme,
+  MeasureModeScheme,
   RenderIssuesScheme,
 } from './type-schemas';
 
 export type MeasureHeader = z.infer<typeof MeasureHeaderScheme>;
 export type MeasureMetadata = z.infer<typeof MeasureMetadataScheme>;
+export type MeasureMode = z.infer<typeof MeasureModeScheme>;
 export type MeasureEntry = z.infer<typeof MeasureEntryScheme>;
 export type RenderIssues = z.infer<typeof RenderIssuesScheme>;
 export type MeasureType = MeasureEntry['type'];
@@ -56,6 +58,17 @@ export interface RemovedEntry {
   current?: undefined;
 }
 
+/**
+ * Compare entry for tests that have only baseline entry because the current run didn't measure their test file
+ */
+export interface SkippedEntry {
+  name: string;
+  type: MeasureType;
+  baseline: MeasureEntry;
+  stability: EntryStability;
+  current?: undefined;
+}
+
 export interface CompareMetadata {
   current?: MeasureMetadata;
   baseline?: MeasureMetadata;
@@ -77,6 +90,7 @@ export interface CompareStability {
 
 /** Output of compare function. */
 export interface CompareResult {
+  mode: MeasureMode;
   metadata: CompareMetadata;
   significant: CompareEntry[];
   meaningless: CompareEntry[];
@@ -84,7 +98,8 @@ export interface CompareResult {
   renderIssues: Array<CompareEntry | AddedEntry>;
   added: AddedEntry[];
   removed: RemovedEntry[];
+  skipped: SkippedEntry[];
   errors: string[];
   warnings: string[];
-  stability: CompareStability;
+  stability?: CompareStability;
 }

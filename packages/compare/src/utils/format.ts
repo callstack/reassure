@@ -136,3 +136,10 @@ export function formatMetadata(metadata?: MeasureMetadata) {
 
   return result;
 }
+
+export function formatScenarioCount(count: number) {
+  return count === 1 ? '1 scenario' : `${count} scenarios`;
+}
+
+export const RENDER_COUNT_MODE_NOTE =
+  'Render count mode: only render counts are compared. Durations, run stability and function measurements are not reported.';

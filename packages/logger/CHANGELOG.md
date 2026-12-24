@@ -1,5 +1,15 @@
 # @callstack/reassure-logger
 
+## 1.7.0
+
+### Minor Changes
+
+- f01bff7: feat: require Node.js 22.12.0 or higher. Node.js 18 and 20 are end-of-life. Projects on older Node.js versions should stay on Reassure 1.6.0. From now on, a minor release may drop support for Node.js versions that reached end-of-life.
+
+## 1.7.0-rc.0
+
+## 1.6.1
+
 ## 1.6.0
 
 ## 1.5.1
