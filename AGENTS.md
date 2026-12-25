@@ -17,6 +17,7 @@ Reassure is a performance testing toolkit for React and React Native, structured
 
 - Edit only `src/`, tests, and `website/`. Never modify generated `lib/` unless doing a release task.
 - When behavior changes, update source, tests, and docs together.
+- When a PR changes files in a package, write a real changeset without being asked. Never use an empty one (`yarn changeset --empty`). See [Changesets](docs/agents/git-workflow.md#changesets).
 - Preserve existing package patterns; keep edits scoped to the relevant package.
 
 ## Further reading
