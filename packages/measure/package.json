@@ -52,7 +52,6 @@
   },
   "dependencies": {
     "@callstack/reassure-logger": "1.7.0",
-    "mathjs": "^15.2.0",
     "pretty-format": "^30.5.1",
     "react-test-config": "^1.0.0"
   },

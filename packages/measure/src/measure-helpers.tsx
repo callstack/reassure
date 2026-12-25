@@ -1,7 +1,7 @@
 import { performance } from 'perf_hooks';
 import * as logger from '@callstack/reassure-logger';
-import * as math from 'mathjs';
 import { findOutliers } from './outlier-helpers';
+import { mean, std } from './stats';
 import type { MeasureResults } from './types';
 
 export interface RunResult {
@@ -21,14 +21,14 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
   const { results, outliers } = options.removeOutliers ? findOutliers(runResults) : { results: runResults };
 
   const durations = results.map((result) => result.duration);
-  const meanDuration = math.mean(...durations) as number;
-  const stdevDuration = math.std(...durations);
+  const meanDuration = mean(durations);
+  const stdevDuration = std(durations);
   const warmupDurations = warmupResults.map((result) => result.duration);
   const outlierDurations = outliers?.map((result) => result.duration);
 
   const counts = runResults.map((result) => result.count);
-  const meanCount = math.mean(...counts) as number;
-  const stdevCount = math.std(...counts);
+  const meanCount = mean(counts);
+  const stdevCount = std(counts);
 
   return {
     runs: runResults.length,
