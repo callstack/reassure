@@ -15,6 +15,10 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "@callstack/reassure-cli#test": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "deploy": {
       "dependsOn": ["build", "test", "typescript", "lint"]
     }

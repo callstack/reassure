@@ -64,6 +64,7 @@
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
+    "@callstack/reassure-measure": "1.7.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.5",
     "@types/yargs": "^17.0.35",

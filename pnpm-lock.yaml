@@ -251,6 +251,9 @@ importers:
       '@babel/preset-typescript':
         specifier: ^7.29.7
         version: 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
+      '@callstack/reassure-measure':
+        specifier: 1.7.0
+        version: link:../measure
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
