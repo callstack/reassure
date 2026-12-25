@@ -13,6 +13,13 @@
     "es2024": true
   },
   "ignorePatterns": ["docusaurus/**", "packages/**/lib/**", "dangerfile.ts"],
+  "settings": {
+    "n": {
+      "convertPath": {
+        "src/**": ["^src", "lib"]
+      }
+    }
+  },
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",
@@ -148,7 +155,9 @@
     ],
     "promise/prefer-await-to-then": "warn",
     "require-await": "error",
-    "n/no-extraneous-import": "error"
+    "n/no-extraneous-import": "error",
+    "n/no-unpublished-import": ["error", { "ignoreTypeImport": true }],
+    "n/no-unpublished-require": "error"
   },
   "overrides": [
     {
@@ -167,6 +176,21 @@
         "typescript/no-floating-promises": "error"
       },
       "plugins": ["typescript"]
+    },
+    {
+      "files": ["packages/measure/src/testing-library.ts"],
+      "rules": {
+        "n/no-unpublished-require": [
+          "error",
+          { "allowModules": ["@testing-library/react", "@testing-library/react-native"] }
+        ]
+      }
+    },
+    {
+      "files": ["packages/cli/src/utils/node.ts"],
+      "rules": {
+        "n/no-unpublished-require": ["error", { "allowModules": ["jest"] }]
+      }
     },
     {
       "files": ["**/__tests__/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
@@ -189,7 +213,9 @@
         "jest/valid-describe-callback": "error",
         "jest/valid-expect": "error",
         "jest/valid-expect-in-promise": "error",
-        "jest/valid-title": "error"
+        "jest/valid-title": "error",
+        "n/no-unpublished-import": "off",
+        "n/no-unpublished-require": "off"
       },
       "plugins": ["jest"],
       "env": {
