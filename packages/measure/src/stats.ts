@@ -16,17 +16,26 @@ export function std(values: number[]): number {
 }
 
 export function median(values: number[]): number {
+  return sortAndGetMedian(new Float64Array(values));
+}
+
+/** Median absolute deviation. Pass `center` if you already have the median. */
+export function mad(values: number[], center: number = median(values)): number {
+  const deviations = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i += 1) {
+    deviations[i] = Math.abs(values[i] - center);
+  }
+
+  return sortAndGetMedian(deviations);
+}
+
+/** Sorts in place. Typed arrays sort by number without a comparator, which is much faster. */
+function sortAndGetMedian(values: Float64Array): number {
   if (values.length === 0) {
     throw new Error('Cannot calculate the median of an empty array');
   }
 
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-/** Median absolute deviation. */
-export function mad(values: number[]): number {
-  const center = median(values);
-  return median(values.map((value) => Math.abs(value - center)));
+  values.sort();
+  const middle = Math.floor(values.length / 2);
+  return values.length % 2 === 1 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
 }

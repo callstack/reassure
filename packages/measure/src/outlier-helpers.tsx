@@ -24,7 +24,7 @@ export function findOutliers<T extends { duration: number }>(items: T[]): Outlie
 
   // Compute the sample median and median absolute deviation (MAD)
   const medianDuration = median(durations);
-  const madDuration = mad(durations);
+  const madDuration = mad(durations, medianDuration);
 
   return items.reduce<OutlierResult<T>>(
     (acc, result) => {
