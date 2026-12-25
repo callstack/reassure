@@ -6,7 +6,7 @@ Reassure is a performance testing toolkit for React and React Native, structured
 
 ## Key commands
 
-- `yarn validate` — lint + typecheck + tests (run before handing off any change)
+- `yarn validate` — lint + format check + typecheck + tests (run before handing off any change)
 - `yarn build` — build all packages
 - `yarn test` — run package Jest suites
 - `yarn test:test-app` — run the native test app Jest suite

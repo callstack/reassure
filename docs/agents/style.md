@@ -11,7 +11,7 @@ Prefer small modules. Each package exports through its `src/index.ts` — add ne
 
 ## Formatter config
 
-Oxfmt is the formatter. Keep shared whitespace, quote, and line-length settings in `.editorconfig` when possible; use `.oxfmtrc.json` only for options EditorConfig cannot express. Run `yarn lint` to check formatting and `yarn format` to fix it. Oxfmt also sorts imports.
+Oxfmt is the formatter. Keep shared whitespace, quote, and line-length settings in `.editorconfig` when possible; use `.oxfmtrc.json` only for options EditorConfig cannot express. Run `yarn format:check` to check formatting and `yarn format` to fix it. Oxfmt also sorts imports.
 
 ## Linter config
 

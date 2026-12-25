@@ -32,7 +32,7 @@ jobs:
         run: yarn typecheck && yarn typecheck:test-app
 
       - name: Validate lint
-        run: yarn lint && yarn lint:deps
+        run: yarn lint && yarn format:check && yarn lint:deps
 
       - name: Run tests
         run: yarn test && yarn test:test-app

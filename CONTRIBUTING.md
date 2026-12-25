@@ -29,11 +29,12 @@ yarn reassure
 
 > **Note**: example apps are using `nohoist` workspace options, so you need to run `yarn install` by hand in their folders.
 
-Make sure your code passes TypeScript and Oxlint. Run the following to verify:
+Make sure your code passes TypeScript, Oxlint and Oxfmt. Run the following to verify:
 
 ```sh
 yarn typecheck
 yarn lint
+yarn format:check
 ```
 
 To fix formatting errors, run the following:
@@ -71,7 +72,8 @@ yarn publish
 The `package.json` file contains various scripts for common tasks:
 
 - `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with Oxlint and check formatting with Oxfmt.
+- `yarn lint`: lint files with Oxlint.
+- `yarn format:check`: check formatting with Oxfmt.
 - `yarn test`: run unit tests with Jest.
 - `yarn build`: build the files.
 

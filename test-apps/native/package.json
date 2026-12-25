@@ -3,7 +3,7 @@
   "version": "1.7.0",
   "private": true,
   "scripts": {
-    "lint": "oxlint && oxfmt --check",
+    "lint": "oxlint",
     "start": "react-native start",
     "test": "jest",
     "perf-test": "reassure",
