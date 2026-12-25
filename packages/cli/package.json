@@ -57,7 +57,6 @@
   "dependencies": {
     "@callstack/reassure-compare": "1.7.0",
     "@callstack/reassure-logger": "1.7.0",
-    "simple-git": "^4.0.2",
     "yargs": "^17.7.3"
   },
   "devDependencies": {

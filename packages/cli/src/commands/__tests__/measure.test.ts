@@ -19,8 +19,8 @@ jest.mock('@callstack/reassure-logger', () => ({
   log: jest.fn(),
 }));
 jest.mock('../../utils/git', () => ({
-  getGitBranch: jest.fn(() => Promise.resolve('branch')),
-  getGitCommitHash: jest.fn(() => Promise.resolve('hash')),
+  getGitBranch: jest.fn(() => 'branch'),
+  getGitCommitHash: jest.fn(() => 'hash'),
 }));
 
 const spawnSyncMock = jest.mocked(spawnSync);
