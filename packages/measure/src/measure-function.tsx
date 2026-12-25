@@ -1,5 +1,4 @@
 import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode } from './config';
-import type { MeasureResults } from './types';
 import {
   type RunResult,
   getCurrentTime,
@@ -8,6 +7,7 @@ import {
   warnFunctionMeasurementSkipped,
 } from './measure-helpers';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
+import type { MeasureResults } from './types';
 
 export interface MeasureFunctionOptions {
   runs?: number;

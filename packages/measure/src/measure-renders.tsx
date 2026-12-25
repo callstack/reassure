@@ -1,9 +1,9 @@
-import * as React from 'react';
 import * as logger from '@callstack/reassure-logger';
+import * as React from 'react';
 import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
 import { RunResult, processRunResults } from './measure-helpers';
-import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
+import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { applyRenderPolyfills, revertRenderPolyfills } from './polyfills';
 import { ElementJsonTree, detectRedundantUpdates } from './redundant-renders';
 import { resolveTestingLibrary, getTestingLibrary } from './testing-library';

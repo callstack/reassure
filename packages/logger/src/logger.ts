@@ -1,5 +1,5 @@
-import readline from 'readline';
 import rawConsole from 'console';
+import readline from 'readline';
 import chalk from 'chalk';
 import { colors } from './colors';
 

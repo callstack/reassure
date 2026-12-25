@@ -29,11 +29,13 @@ yarn reassure
 
 > **Note**: example apps are using `nohoist` workspace options, so you need to run `yarn install` by hand in their folders.
 
-Make sure your code passes TypeScript and ESLint. Run the following to verify:
+Make sure your code passes TypeScript, Oxlint and Oxfmt. Lint rules that use types read the built packages, so build first. Run the following to verify:
 
 ```sh
+yarn build
 yarn typecheck
 yarn lint
+yarn format:check
 ```
 
 To fix formatting errors, run the following:
@@ -62,9 +64,9 @@ Run `yarn validate` in the `website` folder to check types and build the website
 
 ### Linting and tests
 
-[ESLint](https://eslint.org/), [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [TypeScript](https://www.typescriptlang.org/)
+[Oxlint](https://oxc.rs/docs/guide/usage/linter.html), [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [TypeScript](https://www.typescriptlang.org/)
 
-We use [TypeScript](https://www.typescriptlang.org/) for type checking, [ESLint](https://eslint.org/) for linting, [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for formatting, and [Jest](https://jestjs.io/) for testing.
+We use [TypeScript](https://www.typescriptlang.org/) for type checking, [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) for linting, [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for formatting, and [Jest](https://jestjs.io/) for testing.
 
 Our pre-commit hooks verify that the linter and tests pass when committing.
 
@@ -83,7 +85,8 @@ yarn publish
 The `package.json` file contains various scripts for common tasks:
 
 - `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with ESLint.
+- `yarn lint`: lint files with Oxlint.
+- `yarn format:check`: check formatting with Oxfmt.
 - `yarn test`: run unit tests with Jest.
 - `yarn build`: build the files.
 

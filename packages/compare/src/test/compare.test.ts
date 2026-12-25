@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { compareResults, loadFile } from '../compare';
-import { DuplicatedNamesError } from '../utils/validate';
 import type { MeasureEntry } from '../types';
+import { DuplicatedNamesError } from '../utils/validate';
 
 describe('loadFile', () => {
   it('should load results file with header', () => {

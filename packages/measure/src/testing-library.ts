@@ -8,7 +8,6 @@ type TestingLibraryApi = {
 
 let RNTL: TestingLibraryApi | undefined;
 try {
-  // eslint-disable-next-line import/no-extraneous-dependencies
   RNTL = require('@testing-library/react-native');
 } catch {
   // Do nothing
@@ -16,7 +15,6 @@ try {
 
 let RTL: TestingLibraryApi | undefined;
 try {
-  // eslint-disable-next-line import/no-extraneous-dependencies
   RTL = require('@testing-library/react');
 } catch {
   // Do nothing

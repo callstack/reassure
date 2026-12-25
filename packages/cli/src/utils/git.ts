@@ -1,5 +1,5 @@
-import { simpleGit } from 'simple-git';
 import * as logger from '@callstack/reassure-logger';
+import { simpleGit } from 'simple-git';
 
 export async function getGitBranch() {
   try {

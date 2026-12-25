@@ -1,10 +1,10 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import type { CommandModule } from 'yargs';
 import { compare, formatMetadata, validateResultsFile } from '@callstack/reassure-compare';
 import type { MeasureMetadata, MeasureMode } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
+import type { CommandModule } from 'yargs';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';

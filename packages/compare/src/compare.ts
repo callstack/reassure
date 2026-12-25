@@ -1,6 +1,8 @@
 import * as fsSync from 'fs';
 import * as logger from '@callstack/reassure-logger';
-
+import { printToConsole } from './output/console';
+import { writeToJson } from './output/json';
+import { writeToMarkdown } from './output/markdown';
 import type {
   AddedEntry,
   RemovedEntry,
@@ -12,12 +14,9 @@ import type {
   MeasureHeader,
   MeasureMode,
 } from './types';
-import { printToConsole } from './output/console';
-import { writeToJson } from './output/json';
-import { writeToMarkdown } from './output/markdown';
 import { errors, warnings, logError, logWarning } from './utils/logs';
-import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
+import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 
 /**
  * Probability threshold for considering given difference significant.

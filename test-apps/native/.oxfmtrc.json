@@ -1,5 +1,9 @@
 {
   "arrowParens": "avoid",
   "bracketSameLine": true,
-  "trailingComma": "all"
+  "trailingComma": "all",
+  "sortImports": {
+    "newlinesBetween": false,
+    "groups": ["builtin", "external", "internal", "parent", "sibling", "index"]
+  }
 }

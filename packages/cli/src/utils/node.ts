@@ -3,7 +3,6 @@ import type { MeasureMode } from '@callstack/reassure-compare';
 
 export function getJestBinPath() {
   try {
-    // eslint-disable-next-line import/no-extraneous-dependencies
     const jestPackageJson = require('jest/package.json');
     const jestPackagePath = dirname(require.resolve('jest/package.json'));
     return resolve(jestPackagePath, jestPackageJson.bin.jest || jestPackageJson.bin);
