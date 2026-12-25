@@ -21,4 +21,4 @@ jobs:
 
       - name: Run stability checks
         working-directory: ./test-apps/native
-        run: yarn reassure check-stability
+        run: pnpm exec reassure check-stability

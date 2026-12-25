@@ -1,6 +1,6 @@
 # Project Structure
 
-Reassure is a Yarn 4/Turbo monorepo. Packages live in `packages/*`:
+Reassure is a pnpm/Turbo monorepo. Packages live in `packages/*`:
 
 - `packages/reassure` — public entry package and CLI shim
 - `packages/measure` — render/function measurement APIs

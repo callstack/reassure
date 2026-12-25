@@ -4,50 +4,48 @@ We want this community to be friendly and respectful to each other. Please follo
 
 ## Development workflow
 
-To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
+To get started with the project, run `pnpm install` in the root directory to install the required dependencies for each package:
 
 ```sh
-yarn
+pnpm install
 ```
 
-Then run `yarn build` to build commonjs modules for workspace packages:
+Then run `pnpm build` to build commonjs modules for workspace packages:
 
 ```sh
-yarn build
+pnpm build
 ```
 
-> While it's possible to use [`npm`](https://github.com/npm/cli), the tooling is built around [`yarn`](https://classic.yarnpkg.com/), so you'll have an easier time if you use `yarn` for development.
+> The repository uses [`pnpm`](https://pnpm.io/). Run `corepack enable` once, and you get the correct version.
 
-While developing, you can run the test app app, located in `test-apps/native` folder, to test your changes. Any changes you make in the library's JavaScript code will have to rebuilt using `yarn build` command run in the top-level folder.
+While developing, you can run the test app app, located in `test-apps/native` folder, to test your changes. Any changes you make in the library's JavaScript code will have to rebuilt using `pnpm build` command run in the top-level folder.
 
 To run the performance tests in the test app run the following command:
 
 ```sh
 cd test-apps/native
-yarn reassure
+pnpm reassure
 ```
-
-> **Note**: example apps are using `nohoist` workspace options, so you need to run `yarn install` by hand in their folders.
 
 Make sure your code passes TypeScript, Oxlint and Oxfmt. Lint rules that use types read the built packages, so build first. Run the following to verify:
 
 ```sh
-yarn build
-yarn typecheck
-yarn lint
-yarn format:check
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm format:check
 ```
 
 To fix formatting errors, run the following:
 
 ```sh
-yarn format
+pnpm format
 ```
 
 Remember to add tests for your change if possible. Run the unit tests by:
 
 ```sh
-yarn test
+pnpm test
 ```
 
 ### Documentation website
@@ -56,11 +54,11 @@ The documentation website is in the `website` folder. It uses [Rspress](https://
 
 ```sh
 cd website
-yarn
-yarn start
+pnpm install
+pnpm start
 ```
 
-Run `yarn validate` in the `website` folder to check types and build the website. The build fails on dead links. GitHub Actions deploys the website after a merge to `main`.
+Run `pnpm validate` in the `website` folder to check types and build the website. The build fails on dead links. GitHub Actions deploys the website after a merge to `main`.
 
 ### Linting and tests
 
@@ -77,18 +75,18 @@ We use Changesets to make it easier to publish new versions. It handles common t
 To publish new versions, run the following:
 
 ```sh
-yarn publish
+pnpm run publish
 ```
 
 ### Scripts
 
 The `package.json` file contains various scripts for common tasks:
 
-- `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with Oxlint.
-- `yarn format:check`: check formatting with Oxfmt.
-- `yarn test`: run unit tests with Jest.
-- `yarn build`: build the files.
+- `pnpm typecheck`: type-check files with TypeScript.
+- `pnpm lint`: lint files with Oxlint.
+- `pnpm format:check`: check formatting with Oxfmt.
+- `pnpm test`: run unit tests with Jest.
+- `pnpm build`: build the files.
 
 ### Sending a pull request
 

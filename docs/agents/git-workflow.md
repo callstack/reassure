@@ -6,10 +6,10 @@ Conventional-style subjects: `chore: update deps`, `feat: use async render`, `do
 
 ## Changesets
 
-Include a Changeset for any user-facing package change (`yarn changeset`).
+Include a Changeset for any user-facing package change (`pnpm changeset`).
 
 ## Pull requests
 
 - Reference the related issue
 - Note any docs impact
-- Confirm `yarn validate` passes
+- Confirm `pnpm validate` passes
