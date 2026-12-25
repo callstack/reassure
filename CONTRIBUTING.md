@@ -10,7 +10,7 @@ To get started with the project, run `pnpm install` in the root directory to ins
 pnpm install
 ```
 
-Then run `pnpm build` to build commonjs modules for workspace packages:
+Then run `pnpm build` to build the workspace packages. The build needs Node.js 22.18 or later:
 
 ```sh
 pnpm build

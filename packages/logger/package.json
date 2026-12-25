@@ -25,18 +25,18 @@
     "!**/__fixtures__",
     "!**/__mocks__"
   ],
-  "main": "lib/commonjs/index.js",
-  "module": "lib/module/index.js",
-  "types": "lib/typescript/commonjs/index.d.ts",
+  "main": "lib/index.js",
+  "module": "lib/index.mjs",
+  "types": "lib/index.d.ts",
   "exports": {
     ".": {
       "import": {
-        "types": "./lib/typescript/module/index.d.ts",
-        "default": "./lib/module/index.js"
+        "types": "./lib/index.d.mts",
+        "default": "./lib/index.mjs"
       },
       "require": {
-        "types": "./lib/typescript/commonjs/index.d.ts",
-        "default": "./lib/commonjs/index.js"
+        "types": "./lib/index.d.ts",
+        "default": "./lib/index.js"
       }
     },
     "./package.json": "./package.json"
@@ -45,7 +45,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bob build",
+    "build": "tsdown",
     "clean": "del lib"
   },
   "dependencies": {
@@ -54,34 +54,10 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "del-cli": "^8.0.1",
-    "react-native-builder-bob": "^0.44.1",
+    "tsdown": "^0.23.11",
     "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=22.12.0"
-  },
-  "react-native-builder-bob": {
-    "source": "src",
-    "output": "lib",
-    "targets": [
-      [
-        "commonjs",
-        {
-          "esm": true
-        }
-      ],
-      [
-        "module",
-        {
-          "esm": true
-        }
-      ],
-      [
-        "typescript",
-        {
-          "project": "tsconfig.build.json"
-        }
-      ]
-    ]
   }
 }

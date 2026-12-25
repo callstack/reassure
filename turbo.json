@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
+  "globalDependencies": ["tsdown.base.mjs"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

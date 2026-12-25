@@ -10,10 +10,10 @@
 
 Default delivery is draft PRs.
 
-| Group        | Separate PR from | Additional checks                                               |
-| ------------ | ---------------- | --------------------------------------------------------------- |
-| React Native | minor            | Run the performance tests in `test-apps/native`                 |
-| TypeScript   | major            | Compare the built `lib/typescript` files with the previous ones |
+| Group        | Separate PR from | Additional checks                                              |
+| ------------ | ---------------- | -------------------------------------------------------------- |
+| React Native | minor            | Run the performance tests in `test-apps/native`                |
+| TypeScript   | major            | Compare the built `lib/**/*.d.ts` files with the previous ones |
 
 Smoke test the built CLI on the lowest Node.js version in `engines`. CI does not cover that version.
 
