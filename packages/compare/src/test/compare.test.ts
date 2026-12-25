@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { compareResults, loadFile } from '../compare';
+import { compare, compareResults, loadFile } from '../compare';
 import type { MeasureEntry } from '../types';
 import { DuplicatedNamesError } from '../utils/validate';
 
@@ -288,5 +288,29 @@ describe('compareResults modes', () => {
 
   it('should put mode first in JSON output keys', () => {
     expect(Object.keys(compareResults(defaultCurrent(), defaultBaseline()))[0]).toBe('mode');
+  });
+});
+
+describe('compare output directory', () => {
+  it('uses REASSURE_OUTPUT_DIR for default inputs and outputs', async () => {
+    const outputDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'reassure-output-'));
+    const previousOutputDirectory = process.env.REASSURE_OUTPUT_DIR;
+    fs.copyFileSync(`${__dirname}/valid-no-header.perf`, path.join(outputDirectory, 'baseline.perf'));
+    fs.copyFileSync(`${__dirname}/valid-no-header.perf`, path.join(outputDirectory, 'current.perf'));
+    process.env.REASSURE_OUTPUT_DIR = outputDirectory;
+    const exitSpy = jest.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`process.exit(${code})`);
+    });
+
+    try {
+      await compare({ outputFormat: 'all' });
+      expect(fs.existsSync(path.join(outputDirectory, 'output.json'))).toBe(true);
+      expect(fs.existsSync(path.join(outputDirectory, 'output.md'))).toBe(true);
+    } finally {
+      exitSpy.mockRestore();
+      if (previousOutputDirectory === undefined) delete process.env.REASSURE_OUTPUT_DIR;
+      else process.env.REASSURE_OUTPUT_DIR = previousOutputDirectory;
+      fs.rmSync(outputDirectory, { recursive: true, force: true });
+    }
   });
 });

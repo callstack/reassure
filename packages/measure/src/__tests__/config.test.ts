@@ -1,8 +1,19 @@
-import { configure, getDefaultRuns, getDefaultWarmupRuns, getMode, readEnvFlag, resetToDefaults } from '../config';
+import { join } from 'node:path';
+import {
+  configure,
+  getDefaultRuns,
+  getDefaultWarmupRuns,
+  getMode,
+  getOutputFile,
+  readEnvFlag,
+  resetToDefaults,
+} from '../config';
 
 afterEach(() => {
   delete process.env.REASSURE_TEST_FLAG;
   delete process.env.REASSURE_MODE;
+  delete process.env.REASSURE_OUTPUT_DIR;
+  delete process.env.REASSURE_OUTPUT_FILE;
   resetToDefaults();
 });
 
@@ -64,5 +75,29 @@ describe('mode', () => {
     process.env.REASSURE_MODE = 'render-count';
     configure({ runs: 4 });
     expect(getDefaultWarmupRuns()).toBe(0);
+  });
+});
+
+describe('output file', () => {
+  test('defaults to the .reassure directory', () => {
+    expect(getOutputFile()).toBe(join('.reassure', 'current.perf'));
+  });
+
+  test('uses REASSURE_OUTPUT_DIR when REASSURE_OUTPUT_FILE is not set', () => {
+    process.env.REASSURE_OUTPUT_DIR = 'custom-results';
+    expect(getOutputFile()).toBe(join('custom-results', 'current.perf'));
+  });
+
+  test('prefers REASSURE_OUTPUT_FILE over REASSURE_OUTPUT_DIR', () => {
+    process.env.REASSURE_OUTPUT_DIR = 'custom-results';
+    process.env.REASSURE_OUTPUT_FILE = 'explicit/current.perf';
+    expect(getOutputFile()).toBe('explicit/current.perf');
+  });
+
+  test('prefers configured outputFile over both environment variables', () => {
+    process.env.REASSURE_OUTPUT_DIR = 'custom-results';
+    process.env.REASSURE_OUTPUT_FILE = 'explicit/current.perf';
+    configure({ outputFile: 'configured/current.perf' });
+    expect(getOutputFile()).toBe('configured/current.perf');
   });
 });
