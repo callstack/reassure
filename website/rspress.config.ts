@@ -8,7 +8,8 @@ import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 const outDir = 'build';
-const siteOrigin = 'https://callstack.github.io';
+// `callstack.github.io/reassure` redirects here.
+const siteOrigin = 'https://oss.callstack.com';
 const base = '/reassure/';
 const title = 'Reassure';
 const description = 'Performance testing companion for React and React Native.';
