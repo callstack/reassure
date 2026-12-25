@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docusaurus/**'
+      - 'website/**'
   pull_request:
     branches: ['**']
     paths:
-      - 'docusaurus/**'
+      - 'website/**'
 
 permissions:
   contents: write # required to deploy to GitHub Pages
@@ -28,10 +28,10 @@ jobs:
       - name: Setup Deps
         uses: ./.github/actions/setup-deps
         with:
-          working-directory: ./docusaurus
+          working-directory: ./website
 
       - name: Build website
-        working-directory: ./docusaurus
+        working-directory: ./website
         run: yarn build
 
       # Popular action to deploy to GitHub Pages:
@@ -42,7 +42,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Build output to publish to the `gh-pages` branch:
-          publish_dir: ./docusaurus/build
+          publish_dir: ./website/build
           # The following lines assign commit authorship to the official
           # GH-Actions bot for deploys to `gh-pages` branch:
           # https://github.com/actions/checkout/issues/13#issuecomment-724415212

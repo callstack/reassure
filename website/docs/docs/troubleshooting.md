@@ -1,7 +1,4 @@
----
-title: Troubleshooting
-sidebar_position: 5
----
+# Troubleshooting
 
 ## Measurements were written to the wrong file
 

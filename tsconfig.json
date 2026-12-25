@@ -30,5 +30,5 @@
     "strict": true,
     "target": "esnext"
   },
-  "exclude": ["docusaurus"]
+  "exclude": ["website"]
 }

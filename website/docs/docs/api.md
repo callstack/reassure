@@ -1,8 +1,3 @@
----
-title: API
-sidebar_position: 4
----
-
 # API
 
 ## Measurements

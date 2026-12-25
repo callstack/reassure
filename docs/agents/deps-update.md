@@ -28,8 +28,8 @@ Smoke test the built CLI on the lowest Node.js version in `engines`. CI does not
 
 ## Areas
 
-| Area         | Paths              | Update by default                                     |
-| ------------ | ------------------ | ----------------------------------------------------- |
-| main project | `.`, `packages/*`  | yes                                                   |
-| test app     | `test-apps/native` | yes                                                   |
-| docs site    | `docusaurus`       | no, until the planned move from Docusaurus to Rspress |
+| Area         | Paths              | Update by default |
+| ------------ | ------------------ | ----------------- |
+| main project | `.`, `packages/*`  | yes               |
+| test app     | `test-apps/native` | yes               |
+| docs site    | `website`          | yes               |
