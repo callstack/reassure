@@ -8,6 +8,7 @@ import type {
   SkippedEntry,
   EntryStability,
 } from '../types';
+import type { MeasureMetadata } from '../types';
 import { countBy } from '../utils/array';
 import {
   formatCount,
@@ -19,7 +20,6 @@ import {
   formatScenarioCount,
   RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
-import type { MeasureMetadata } from '../types';
 
 export function printToConsole(data: CompareResult) {
   // No need to log errors or warnings as these were be logged on the fly

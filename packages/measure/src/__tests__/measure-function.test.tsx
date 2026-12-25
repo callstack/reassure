@@ -1,9 +1,9 @@
-import { stripVTControlCharacters } from 'node:util';
 import * as fs from 'fs';
+import { stripVTControlCharacters } from 'node:util';
 import * as os from 'os';
 import * as path from 'path';
-import { measureFunction } from '../measure-function';
 import { measureAsyncFunction } from '../measure-async-function';
+import { measureFunction } from '../measure-function';
 import { setHasShownFlagsOutput } from '../output';
 
 // Exponentially slow function

@@ -1,5 +1,5 @@
-import type { JsonElement } from 'test-renderer';
 import { format as prettyFormat, plugins } from 'pretty-format';
+import type { JsonElement } from 'test-renderer';
 
 export type ElementJsonTree = JsonElement | JsonElement[] | null;
 

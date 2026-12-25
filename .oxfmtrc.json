@@ -1,4 +1,15 @@
 {
   "ignorePatterns": [".changeset/**", "**/lib/**"],
-  "trailingComma": "es5"
+  "trailingComma": "es5",
+  "overrides": [
+    {
+      "files": ["packages/**", "dangerfile.ts"],
+      "options": {
+        "sortImports": {
+          "newlinesBetween": false,
+          "groups": ["builtin", "external", "internal", "parent", "sibling", "index"]
+        }
+      }
+    }
+  ]
 }

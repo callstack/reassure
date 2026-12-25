@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from 'node:util';
+import { fireEvent, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { fireEvent, screen } from '@testing-library/react-native';
 import { configure } from '../config';
 import { buildUiToRender, measureRenders } from '../measure-renders';
 import { setHasShownFlagsOutput } from '../output';
@@ -182,7 +182,7 @@ test('measureRenders detects multiple redundant initial renders', async () => {
 
 const RenderIssues = () => {
   const [count, setCount] = React.useState(0);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line @typescript-eslint/no-unused-vars
   const [_, forceRender] = React.useState(0);
 
   return (

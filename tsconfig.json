@@ -21,8 +21,6 @@
     },
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
-    "noImplicitUseStrict": false,
-    "noStrictGenericChecks": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "resolveJsonModule": true,
@@ -30,5 +28,5 @@
     "strict": true,
     "target": "esnext"
   },
-  "exclude": ["docusaurus"]
+  "exclude": ["website"]
 }

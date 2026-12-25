@@ -1,8 +1,7 @@
+import { screen, fireEvent } from '@testing-library/react-native';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { screen, fireEvent } from '@testing-library/react-native';
 import { measureRenders } from 'reassure';
-
 import { SlowList } from './SlowList';
 
 const TestComponent = ({ size = 200 }) => {

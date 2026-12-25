@@ -1,6 +1,6 @@
+import { fireEvent, screen } from '@testing-library/react-native';
 import * as React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { fireEvent, screen } from '@testing-library/react-native';
 import { measureRenders } from 'reassure';
 
 jest.setTimeout(60_000);

@@ -1,0 +1,96 @@
+# Methodology
+
+## Assessing CI stability
+
+During performance measurements we measure React component render times with microsecond precision using `React.Profiler`. This means
+that the same code will run faster or slower depending on the machine. For this reason,
+baseline & current measurements need to be run on the same machine. Optimally, they should be run one after another.
+
+Moreover, in order to achieve meaningful results your CI agent needs to have stable performance. It does not matter
+really if your agent is fast or slow as long as it is consistent in its performance. That's why during the performance
+tests the agent should not be used for any other work that might impact measuring render times.
+
+In order to help you assess your machine stability, you can use `reassure check-stability` command. It runs performance
+measurements twice for the current code, so baseline and current measurements refer to the same code. In such case the
+expected changes are 0% (no change). The degree of random performance changes will reflect the stability of your machine.
+This command can be run both on CI and local machines.
+
+Normally, the random changes should be below 5%. Results of 10% and more considered too high and mean that you should
+work on tweaking your machine stability.
+
+> **Note**: As a trick of last resort you can increase the `run` option, from the default value of 10 to 20, 50 or even 100, for all or some of your tests, based on the assumption that more test runs will even out measurement fluctuations. That will however make your tests run even longer.
+
+You can refer to our example [GitHub workflow](https://github.com/callstack/reassure/blob/main/.github/workflows/stability.yml).
+
+## Render count mode
+
+If you only care about **render counts** (how many times a component renders in a scenario) and not about render durations, you can run Reassure in render count mode. It runs much faster and reports only count-related results:
+
+```sh
+reassure --mode render-count
+reassure --baseline --mode render-count
+```
+
+The `--mode` option accepts `default` (the default) and `render-count`. It works the same way with `--baseline` and `--compare`. The mode is chosen only by the CLI, there is no `configure()` option for it, because the Node.js flags that depend on it must be set before Node.js starts.
+
+### What changes in render count mode
+
+- **Fewer runs**: `measureRenders` defaults to `3` runs and `0` warmup runs instead of `10` and `1`. Three runs still expose non-deterministic render counts (non-zero count standard deviation). Explicit values always win, in this order: per-test options, then `configure()` values, then the render count mode defaults, then the normal defaults.
+- **No garbage collection**: `global.gc()` is not called after each run, and the "incorrect Node.js configuration" error is not logged when `global.gc` is missing.
+- **Faster Node.js flags**: the CLI runs Jest with only `--max-old-space-size=4096`. `--expose-gc` is not needed because garbage collection is not run, and the flags that make durations stable but slow JavaScript down (`--max-opt=1` and `--no-concurrent-sweeping`) are left out.
+- **Function measurements are skipped**: `measureFunction` and `measureAsyncFunction` do not run your function and write no entry, because their count is always `1`. Reassure logs a single warning about this. The functions still return a valid, empty results object, so your tests do not crash.
+- **Render issue detection is unchanged**: initial updates and redundant updates are detected the same way as in the default mode.
+
+Measurement entries still contain duration fields, but they are not meaningful in this mode and are not reported.
+
+### Reports in render count mode
+
+The CLI writes the mode into the header of the `.perf` file (`metadata.mode`), and `reassure compare` (and Danger) decides what to show from the files, so no extra flag is needed. The comparison uses count-only output when the current **or** the baseline file was measured in render count mode:
+
+- The console and Markdown reports show a short "Render count mode" note, and hide the duration sections (Significant and Meaningless Changes To Duration) and the Stability section. Render count changes, render issues, added, removed and skipped scenarios are shown as usual.
+- The JSON output keeps all existing keys and adds a top-level `mode` field (`"default"` or `"render-count"`, also present in the default mode). In render count mode `significant` and `meaningless` are empty arrays and `stability` is omitted.
+- Files without `metadata.mode` (for example, created by an older version) are treated as `default`.
+
+#### Mixed modes
+
+When the baseline and current files were measured in different modes, e.g. when you turn the mode on in one pull request, the comparison still works because render counts are valid on both sides. The report is count-only and a warning notes that the modes differ. Scenarios measured with `measureFunction` or `measureAsyncFunction` are left out of the added and removed scenarios, because render count mode does not measure them and they would all show up as added or removed.
+
+### Running Jest directly
+
+If you run Jest yourself instead of using the `reassure` CLI, you can set the `REASSURE_MODE=render-count` environment variable (and your own Node.js flags). Without the CLI no mode is written to the `.perf` file header, so the comparison uses the normal, duration-based output. Unknown values of `REASSURE_MODE` fall back to `default` with a warning.
+
+## Analyzing results
+
+<p align="center">
+<img src="https://github.com/callstack/reassure/raw/main/packages/reassure/docs/report-markdown.png" width="920px" alt="Markdown report" />
+</p>
+
+### Results categorization
+
+Looking at the example you can notice that test scenarios can be assigned to certain categories:
+
+- **Significant Changes To Duration** shows test scenario where the performance change is statistically significant and **should** be looked into as it marks a potential performance loss/improvement
+- **Meaningless Changes To Duration** shows test scenarios where the performance change is not statistically significant
+- **Changes To Count** shows test scenarios where the render or execution count did change
+- **Added Scenarios** shows test scenarios which do not exist in the baseline measurements
+- **Removed Scenarios** shows test scenarios which do not exist in the current measurements
+- **Skipped Scenarios** shows baseline test scenarios whose test file still exists but recorded no measurements in the current run, e.g. when you pass Jest a subset of test files or skip every test in a file. The baseline run stability leaves these scenarios out
+
+### Render issues (experimental)
+
+:::note
+
+This feature is experimental, and its behavior might change without increasing the major version of the package.
+
+:::
+
+Reassure analyses your components' render patterns during the initial test run (usually the warm-up run) to spot signs of potential issues.
+
+Currently, it's able to inform you about the following types of issues:
+
+- **Initial updates** informs about the number of updates (= re-renders) that happened immediately (synchronously) after the mount (= initial render). This is most likely caused by `useEffect` hook triggering immediate re-renders using set state. In the optimal case, the initial render should not cause immediate re-renders by itself. Next, renders should be caused by some external source: user action, system event, API call response, timers, etc.
+
+- **Redundant updates** inform about renders that resulted in the same host element tree as the previous render. After each update, this check inspects the host element structure and compares it to the previous structure. If they are the same, the subsequent render could be avoided as it resulted in no visible change to the user.
+  - This feature is available only on React Native at this time
+  - The host element tree comparison ignores references to event handlers. This means that differences in function props (e.g. event handlers) are ignored and only non-function props (e.g. strings, numbers, objects, arrays, etc.) are considered
+  - The report includes the indices of redundant renders for easier diagnose, 0th render is the mount (initial render), renders 1 and later are updates (re-renders)

@@ -1,0 +1,124 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jest"],
+  "jsPlugins": ["@react-native/eslint-plugin"],
+  "env": {
+    "builtin": true,
+    "es2024": true,
+    "shared-node-browser": true
+  },
+  "globals": {
+    "__DEV__": "readonly",
+    "window": "readonly"
+  },
+  "ignorePatterns": ["android/**", "ios/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+    "eqeqeq": [
+      "warn",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "no-shadow": "warn",
+    "@react-native/no-deep-imports": "warn",
+    "no-const-assign": "error",
+    "no-dupe-class-members": "error",
+    "no-dupe-keys": "error",
+    "no-eval": "error",
+    "no-global-assign": "error",
+    "no-new-func": "error",
+    "no-unreachable": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-undef": "error",
+    "react/no-string-refs": "error",
+    "no-alert": "warn",
+    "no-bitwise": "warn",
+    "no-caller": "warn",
+    "no-cond-assign": "warn",
+    "no-control-regex": "warn",
+    "no-debugger": "warn",
+    "no-delete-var": "warn",
+    "no-empty-character-class": "warn",
+    "no-ex-assign": "warn",
+    "no-extend-native": "warn",
+    "no-extra-boolean-cast": "warn",
+    "no-fallthrough": "warn",
+    "no-func-assign": "warn",
+    "no-implied-eval": "warn",
+    "no-invalid-regexp": "warn",
+    "no-iterator": "warn",
+    "no-new": "warn",
+    "no-new-wrappers": "warn",
+    "no-obj-calls": "warn",
+    "no-proto": "warn",
+    "no-return-assign": "warn",
+    "no-script-url": "warn",
+    "no-self-compare": "warn",
+    "no-sequences": "warn",
+    "no-shadow-restricted-names": "warn",
+    "no-sparse-arrays": "warn",
+    "no-unsafe-negation": "warn",
+    "no-useless-escape": "warn",
+    "no-void": "warn",
+    "no-with": "warn",
+    "radix": "warn",
+    "use-isnan": "warn",
+    "valid-typeof": "warn",
+    "react/no-did-mount-set-state": "warn",
+    "react/no-did-update-set-state": "warn",
+    "react/no-unstable-nested-components": "warn",
+    "jest/no-disabled-tests": "warn",
+    "jest/no-focused-tests": "warn",
+    "jest/no-identical-title": "warn",
+    "jest/valid-expect": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.js"],
+      "env": {
+        "node": true,
+        "jest": true
+      },
+      "rules": {
+        "no-undef": "error"
+      }
+    },
+    {
+      "files": ["**/*.perf.{js,ts,tsx}"],
+      "rules": {
+        "no-restricted-properties": [
+          "warn",
+          { "object": "test", "property": "only", "message": "Unexpected focused test." },
+          { "object": "test", "property": "skip", "message": "Disabled test." },
+          { "object": "it", "property": "only", "message": "Unexpected focused test." },
+          { "object": "it", "property": "skip", "message": "Disabled test." },
+          { "object": "describe", "property": "only", "message": "Unexpected focused test." },
+          { "object": "describe", "property": "skip", "message": "Disabled test." }
+        ],
+        "no-restricted-globals": [
+          "warn",
+          { "name": "fit", "message": "Unexpected focused test." },
+          { "name": "fdescribe", "message": "Unexpected focused test." },
+          { "name": "xit", "message": "Disabled test." },
+          { "name": "xtest", "message": "Disabled test." },
+          { "name": "xdescribe", "message": "Disabled test." }
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "correctness": "off"
+  }
+}

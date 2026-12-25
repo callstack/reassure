@@ -1,0 +1,5 @@
+# The website is not a part of the root workspace. This file keeps its install separate.
+packages: []
+
+# 3 days, in minutes
+minimumReleaseAge: 4320

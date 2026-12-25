@@ -1,0 +1,9 @@
+# Dependencies
+node_modules
+
+# Generated files
+build
+doc_build
+
+# Local env files
+*.local

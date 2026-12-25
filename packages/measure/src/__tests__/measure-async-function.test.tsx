@@ -1,4 +1,4 @@
-/* eslint-disable promise/prefer-await-to-then */
+/* oxlint-disable promise/prefer-await-to-then */
 import { stripVTControlCharacters } from 'node:util';
 import { measureAsyncFunction } from '../measure-async-function';
 import { setHasShownFlagsOutput } from '../output';
