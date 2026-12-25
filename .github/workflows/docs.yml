@@ -4,22 +4,22 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docusaurus/**'
+      - 'website/**'
   pull_request:
     branches: ['**']
     paths:
-      - 'docusaurus/**'
+      - 'website/**'
 
 permissions:
-  contents: write # required to deploy to GitHub Pages
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !contains(github.ref, 'main')}}
 
 jobs:
-  deploy:
-    name: Deploy to GitHub Pages
+  build:
+    name: Build website
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,21 +28,40 @@ jobs:
       - name: Setup Deps
         uses: ./.github/actions/setup-deps
         with:
-          working-directory: ./docusaurus
+          working-directory: ./website
 
       - name: Build website
-        working-directory: ./docusaurus
+        working-directory: ./website
+        run: yarn build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # required to deploy to GitHub Pages
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup Deps
+        uses: ./.github/actions/setup-deps
+        with:
+          working-directory: ./website
+
+      - name: Build website
+        working-directory: ./website
         run: yarn build
 
       # Popular action to deploy to GitHub Pages:
       # Docs: https://github.com/peaceiris/actions-gh-pages#%EF%B8%8F-docusaurus
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@373f7f263a76c20808c831209c920827a82a2847
-        if: github.ref == 'refs/heads/main'
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # Build output to publish to the `gh-pages` branch:
-          publish_dir: ./docusaurus/build
+          publish_dir: ./website/build
           # The following lines assign commit authorship to the official
           # GH-Actions bot for deploys to `gh-pages` branch:
           # https://github.com/actions/checkout/issues/13#issuecomment-724415212

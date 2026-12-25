@@ -1,0 +1,10 @@
+/* The Callstack theme sets this height for the light logo only. */
+.rspress-logo {
+  height: 16px !important;
+  width: auto !important;
+}
+
+/* The Callstack theme underlines only the links that are directly in a paragraph. */
+.rp-doc li > .rp-link {
+  border-bottom: 1px solid var(--rp-c-text-1);
+}

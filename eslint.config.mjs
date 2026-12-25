@@ -3,7 +3,7 @@ import pluginOxfmt from 'eslint-plugin-oxfmt';
 
 export default [
   {
-    ignores: ['docusaurus/**', 'test-apps/**', 'packages/**/lib/**', 'dangerfile.ts'],
+    ignores: ['website/**', 'test-apps/**', 'packages/**/lib/**', 'dangerfile.ts'],
   },
   ...callstackNodeConfig,
   { rules: { 'prettier/prettier': 'off' } },

@@ -48,6 +48,18 @@ Remember to add tests for your change if possible. Run the unit tests by:
 yarn test
 ```
 
+### Documentation website
+
+The documentation website is in the `website` folder. It uses [Rspress](https://rspress.rs/) with the [Callstack theme](https://github.com/callstack/rspress-theme). It is not a part of the root workspace, so install its dependencies separately:
+
+```sh
+cd website
+yarn
+yarn start
+```
+
+Run `yarn validate` in the `website` folder to check types and build the website. The build fails on dead links. GitHub Actions deploys the website after a merge to `main`.
+
 ### Linting and tests
 
 [ESLint](https://eslint.org/), [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [TypeScript](https://www.typescriptlang.org/)
