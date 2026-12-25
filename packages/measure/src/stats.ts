@@ -1,3 +1,5 @@
+// `mean` and `std` are also in `packages/compare/src/utils/stats.ts`. Keep both copies the same.
+
 export function mean(values: number[]): number {
   if (values.length === 0) {
     throw new Error('Cannot calculate the mean of an empty array');
