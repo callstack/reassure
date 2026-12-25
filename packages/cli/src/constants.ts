@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-export const RESULTS_DIRECTORY = process.env.REASSURE_OUTPUT_DIR ?? '.reassure';
+export const RESULTS_DIRECTORY = process.env.REASSURE_OUTPUT_DIR || '.reassure';
 export const RESULTS_FILE = join(RESULTS_DIRECTORY, 'current.perf');
 export const BASELINE_FILE = join(RESULTS_DIRECTORY, 'baseline.perf');
 

@@ -49,7 +49,7 @@ type CompareOptions = {
  * Responsible for loading baseline and current performance results and outputting data in various formats.
  */
 export async function compare(options: CompareOptions = {}) {
-  const resultsDirectory = process.env.REASSURE_OUTPUT_DIR ?? '.reassure';
+  const resultsDirectory = process.env.REASSURE_OUTPUT_DIR || '.reassure';
   const {
     baselineFile = join(resultsDirectory, 'baseline.perf'),
     currentFile = join(resultsDirectory, 'current.perf'),

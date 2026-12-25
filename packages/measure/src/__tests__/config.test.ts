@@ -93,4 +93,11 @@ describe('output file', () => {
     process.env.REASSURE_OUTPUT_FILE = 'explicit/current.perf';
     expect(getOutputFile()).toBe('explicit/current.perf');
   });
+
+  test('prefers configured outputFile over both environment variables', () => {
+    process.env.REASSURE_OUTPUT_DIR = 'custom-results';
+    process.env.REASSURE_OUTPUT_FILE = 'explicit/current.perf';
+    configure({ outputFile: 'configured/current.perf' });
+    expect(getOutputFile()).toBe('configured/current.perf');
+  });
 });
