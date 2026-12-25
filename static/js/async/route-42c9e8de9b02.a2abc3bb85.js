@@ -1,0 +1,8 @@
+"use strict";(self.rspackChunkwebsite=self.rspackChunkwebsite||[]).push([["k"],{ZM(e,r,a){a.N(r);var t=a.r("X1"),s=a.r("l4");function l(e){let r={a:"a",h1:"h1",li:"li",p:"p",ul:"ul",...s.R(),...e.components};return(0,t.jsxs)(t.Fragment,{children:[(0,t.jsxs)(r.h1,{id:"examples",children:[(0,t.jsx)(r.a,{className:"rp-header-anchor","aria-hidden":"true",tabIndex:"-1",href:"#examples",children:"#"}),"Examples"]}),`
+`,(0,t.jsx)(r.p,{children:"Reassure works with any React or React Native project. Here you can find a list of the example integrations:"}),`
+`,(0,t.jsxs)(r.ul,{children:[`
+`,(0,t.jsx)(r.li,{children:(0,t.jsx)(r.a,{href:"https://github.com/callstack/reassure-examples/tree/main/examples/native-expo",rel:"noopener noreferrer",target:"_blank",children:"React Native (Expo)"})}),`
+`,(0,t.jsx)(r.li,{children:(0,t.jsx)(r.a,{href:"https://github.com/callstack/reassure-examples/tree/main/examples/native-cli",rel:"noopener noreferrer",target:"_blank",children:"React Native (CLI)"})}),`
+`,(0,t.jsx)(r.li,{children:(0,t.jsx)(r.a,{href:"https://github.com/callstack/reassure-examples/tree/main/examples/web-nextjs",rel:"noopener noreferrer",target:"_blank",children:"React.js (Next.js)"})}),`
+`,(0,t.jsx)(r.li,{children:(0,t.jsx)(r.a,{href:"https://github.com/callstack/reassure-examples/tree/main/examples/web-vite",rel:"noopener noreferrer",target:"_blank",children:"React.js (Vite)"})}),`
+`]})]})}function n(){let e=arguments.length>0&&void 0!==arguments[0]?arguments[0]:{},{wrapper:r}={...s.R(),...e.components};return r?(0,t.jsx)(r,{...e,children:(0,t.jsx)(l,{...e})}):l(e)}n.__RSPRESS_PAGE_META={},n.__RSPRESS_PAGE_META["docs%2Fexamples.md"]={toc:[],title:"Examples",headingTitle:"Examples",frontmatter:{}},a.d(r,{},{default:n})}}]);

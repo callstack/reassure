@@ -1,0 +1,20 @@
+# Reassure
+
+> Performance testing companion for React and React Native.
+
+## Docs
+
+- [Why Reassure?](https://oss.callstack.com/reassure/docs/introduction.md)
+- [Installation and setup](https://oss.callstack.com/reassure/docs/installation.md): In order to install Reassure run following command in your app folder: Reassure requires Node.js 22.12.0 or higher, starting with version 1.7.0. If your project uses an older Node.js version, stay on Reassure 1.6.0. Reassure supports only Node.js versions that are not end-of-life. A minor release may drop support for a Node.js version once it reaches end-of-life. You will also need a working Jest setup as well as one of either React Native Testing Library or React Testing Library. You can check our example projects: React Native (Expo)React Native (CLI)React.js (Next.js)React.js (Vite) Reassure will try to detect which Testing Library you have installed. In case both React Native Testing Library and React Testing Library are present it will warn you about that and give a precedence to React Native Testing Library. You can explicitly specify Testing Library to by used by using configure option: You should set it in your Jest setup file and you can override it in particular test files if needed.
+- [Examples](https://oss.callstack.com/reassure/docs/examples.md): Reassure works with any React or React Native project. Here you can find a list of the example integrations: React Native (Expo)React Native (CLI)React.js (Next.js)React.js (Vite)
+- [Methodology](https://oss.callstack.com/reassure/docs/methodology.md)
+- [Troubleshooting](https://oss.callstack.com/reassure/docs/troubleshooting.md)
+- [Migration to v1.x](https://oss.callstack.com/reassure/docs/migration-v1.md)
+
+## API
+
+- [API](https://oss.callstack.com/reassure/docs/api.md)
+
+## Others
+
+- [404](https://oss.callstack.com/reassure/404.md)
