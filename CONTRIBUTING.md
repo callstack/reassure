@@ -29,9 +29,10 @@ yarn reassure
 
 > **Note**: example apps are using `nohoist` workspace options, so you need to run `yarn install` by hand in their folders.
 
-Make sure your code passes TypeScript, Oxlint and Oxfmt. Run the following to verify:
+Make sure your code passes TypeScript, Oxlint and Oxfmt. Lint rules that use types read the built packages, so build first. Run the following to verify:
 
 ```sh
+yarn build
 yarn typecheck
 yarn lint
 yarn format:check

@@ -37,7 +37,7 @@
     "lint:deps": "yarn check-dependency-version-consistency .",
     "clean": "turbo run clean",
     "build": "turbo run build",
-    "validate": "yarn lint && yarn format:check && yarn lint:deps && yarn typecheck && yarn test",
+    "validate": "yarn build && yarn lint && yarn format:check && yarn lint:deps && yarn typecheck && yarn test",
     "changeset": "changeset",
     "version": "changeset version && yarn install",
     "publish": "yarn build && changeset publish",
