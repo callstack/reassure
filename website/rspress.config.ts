@@ -8,6 +8,8 @@ import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 const outDir = 'build';
+const siteOrigin = 'https://callstack.github.io';
+const base = '/reassure/';
 const title = 'Reassure';
 const description = 'Performance testing companion for React and React Native.';
 
@@ -32,7 +34,8 @@ function pluginTrailingSlashPages(): RspressPlugin {
 
 export default defineConfig({
   root: 'docs',
-  base: '/reassure/',
+  siteOrigin,
+  base,
   title,
   description,
   icon: '/img/favicon.ico',
