@@ -1,34 +1,28 @@
+import { execFileSync } from 'node:child_process';
 import * as logger from '@callstack/reassure-logger';
-import { simpleGit } from 'simple-git';
 
-export async function getGitBranch() {
-  try {
-    const git = simpleGit();
-    const isRepo = await git.checkIsRepo();
-    if (!isRepo) {
-      return undefined;
-    }
-
-    const branch = await git.revparse(['--abbrev-ref', 'HEAD']);
-    return branch.trim() ? branch : undefined;
-  } catch (error) {
-    logger.warn('Failed to detect git branch', error);
-    return undefined;
-  }
+export function getGitBranch(): string | undefined {
+  return gitRevParse(['--abbrev-ref', 'HEAD'], 'branch');
 }
 
-export async function getGitCommitHash() {
+export function getGitCommitHash(): string | undefined {
+  return gitRevParse(['HEAD'], 'commit hash');
+}
+
+function gitRevParse(args: string[], label: string): string | undefined {
   try {
-    const git = simpleGit();
-    const isRepo = await git.checkIsRepo();
-    if (!isRepo) {
-      return undefined;
+    const output = execFileSync('git', ['rev-parse', ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      // Keep error messages in English, so that we can recognize them
+      env: { ...process.env, LC_ALL: 'C' },
+    });
+    return output.trim() || undefined;
+  } catch (error) {
+    if (!String(error).includes('not a git repository')) {
+      logger.warn(`Failed to detect git ${label}`, error);
     }
 
-    const commitHash = await git.revparse(['HEAD']);
-    return commitHash.trim() ? commitHash : undefined;
-  } catch (error) {
-    logger.warn('Failed to detect git commit hash', error);
     return undefined;
   }
 }

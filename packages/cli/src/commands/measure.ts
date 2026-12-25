@@ -54,8 +54,8 @@ export async function run(options: MeasureOptions) {
 
   const metadata: MeasureMetadata = {
     creationDate: new Date().toISOString(),
-    branch: options?.branch ?? (await getGitBranch()),
-    commitHash: options?.commitHash ?? (await getGitCommitHash()),
+    branch: options?.branch ?? getGitBranch(),
+    commitHash: options?.commitHash ?? getGitCommitHash(),
     mode,
   };
 
