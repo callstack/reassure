@@ -53,7 +53,11 @@ export default defineConfig({
     cleanUrls: true,
   },
   llms: true,
-  head: [(route) => ['meta', { property: 'og:url', content: getPageUrl(route) }]],
+  head: [
+    (route) => ['meta', { property: 'og:url', content: getPageUrl(route) }],
+    // Each docs page is served with and without a trailing slash, see `pluginTrailingSlashPages`.
+    (route) => ['link', { rel: 'canonical', href: getPageUrl(route) }],
+  ],
   themeConfig: {
     enableContentAnimation: true,
     enableScrollToTop: true,
