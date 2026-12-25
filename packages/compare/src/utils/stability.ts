@@ -1,5 +1,5 @@
-import * as math from 'mathjs';
 import type { EntryStability, MeasureEntry, MeasureResults, RunStability } from '../types';
+import { mean, std } from './stats';
 
 export function calculateRunStability(results: MeasureResults): RunStability {
   const stability = Object.values(results.entries).reduce(
@@ -24,12 +24,12 @@ function calculateEntryStabilityStats(entry: MeasureEntry) {
   const durations = [...entry.durations, ...(entry.outlierDurations ?? [])];
   if (durations.length === 0) return undefined;
 
-  const meanDuration = math.mean(durations) as number;
+  const meanDuration = mean(durations);
   if (meanDuration <= 0) return undefined;
 
   return {
     meanDuration,
-    value: (math.std(durations) as unknown as number) / meanDuration,
+    value: std(durations) / meanDuration,
   };
 }
 

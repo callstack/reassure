@@ -153,3 +153,12 @@ test('handles multiple outliers with small decimal values', () => {
     outliers: [{ duration: 2.8 }, { duration: 1.4 }, { duration: 1.2 }, { duration: 2.9 }],
   });
 });
+
+test('uses the exact median when values are almost equal', () => {
+  const results = [{ duration: 1.0000000000001 }, { duration: 1 }, { duration: 1 }];
+
+  expect(findOutliers(results)).toEqual({
+    results: [{ duration: 1 }, { duration: 1 }],
+    outliers: [{ duration: 1.0000000000001 }],
+  });
+});
