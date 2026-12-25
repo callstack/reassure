@@ -193,7 +193,7 @@
       }
     },
     {
-      "files": ["**/__tests__/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],
+      "files": ["**/__tests__/**/*.{ts,tsx}", "**/*.{test,spec}.{ts,tsx}"],
       "rules": {
         "jest/expect-expect": "warn",
         "jest/no-alias-methods": "error",
