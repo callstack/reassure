@@ -2,7 +2,7 @@ import { cp, readdir } from 'node:fs/promises';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pluginCallstackTheme } from '@callstack/rspress-theme/plugin';
-import { defineConfig, type RspressPlugin } from '@rspress/core';
+import { defineConfig, type RouteMeta, type RspressPlugin } from '@rspress/core';
 import { pluginOpenGraph } from 'rsbuild-plugin-open-graph';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
@@ -12,6 +12,10 @@ const siteOrigin = 'https://callstack.github.io';
 const base = '/reassure/';
 const title = 'Reassure';
 const description = 'Performance testing companion for React and React Native.';
+
+function getPageUrl(route: RouteMeta) {
+  return `${siteOrigin}${base}${route.routePath.replace(/^\//, '')}`;
+}
 
 /**
  * GitHub Pages serves `docs/api.html` for `/docs/api`, but not for `/docs/api/`. The previous Docusaurus site used
@@ -49,6 +53,7 @@ export default defineConfig({
     cleanUrls: true,
   },
   llms: true,
+  head: [(route) => ['meta', { property: 'og:url', content: getPageUrl(route) }]],
   themeConfig: {
     enableContentAnimation: true,
     enableScrollToTop: true,
@@ -99,7 +104,6 @@ export default defineConfig({
       pluginOpenGraph({
         title,
         type: 'website',
-        url: 'https://callstack.github.io/reassure/',
         description,
       }),
     ],
