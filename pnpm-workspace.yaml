@@ -11,6 +11,7 @@ autoInstallPeers: false
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - react-test-config
+  - test-renderer
 
 allowBuilds:
   '@parcel/watcher': true
