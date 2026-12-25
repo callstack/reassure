@@ -32,7 +32,7 @@ jobs:
 
       - name: Build website
         working-directory: ./website
-        run: yarn build
+        run: pnpm build
 
   deploy:
     name: Deploy to GitHub Pages
@@ -52,7 +52,7 @@ jobs:
 
       - name: Build website
         working-directory: ./website
-        run: yarn build
+        run: pnpm build
 
       # Popular action to deploy to GitHub Pages:
       # Docs: https://github.com/peaceiris/actions-gh-pages#%EF%B8%8F-docusaurus

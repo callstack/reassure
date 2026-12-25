@@ -7,6 +7,3 @@ doc_build
 
 # Local env files
 *.local
-
-# Yarn
-.yarn/*

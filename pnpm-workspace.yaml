@@ -1,0 +1,24 @@
+packages:
+  - packages/*
+  - test-apps/native
+
+# Our packages use exact versions of each other. Link them from this repo instead of npm.
+linkWorkspacePackages: true
+# Keep missing peers as warnings, so that ESLint is not installed for `eslint-plugin-n`.
+autoInstallPeers: false
+
+# 3 days, in minutes
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - react-test-config
+  - test-renderer
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: false
+  unrs-resolver: true
+
+overrides:
+  jest-environment-node: 30.5.2
+  jest-mock: 30.5.2
+  react-is: 19.3.0

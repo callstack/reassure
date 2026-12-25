@@ -26,23 +26,23 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Build
-        run: yarn build
+        run: pnpm build
 
       - name: Validate TypeScript
-        run: yarn typecheck && yarn typecheck:test-app
+        run: pnpm typecheck && pnpm typecheck:test-app
 
       - name: Validate lint
-        run: yarn lint && yarn format:check && yarn lint:deps
+        run: pnpm lint && pnpm format:check && pnpm lint:deps
 
       - name: Run tests
-        run: yarn test && yarn test:test-app
+        run: pnpm test && pnpm test:test-app
 
       - name: Run performance tests
         working-directory: ./test-apps/native
         run: ./reassure-tests.sh
 
       - name: Run Danger.js
-        run: yarn danger ci
+        run: pnpm exec danger ci
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -60,4 +60,4 @@ jobs:
 
       - name: Check changeset
         if: github.ref != 'refs/heads/main'
-        run: yarn changeset status --since=origin/${{ github.base_ref }}
+        run: pnpm exec changeset status --since=origin/${{ github.base_ref }}

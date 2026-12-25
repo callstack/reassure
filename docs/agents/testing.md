@@ -6,4 +6,4 @@ Jest is the test runner (via Turbo).
 - Use `__tests__/` only in packages that already follow that convention
 - Performance benchmarks in the native app use `*.perf.tsx`
 
-Run the narrowest relevant test first, then `yarn test` or `yarn validate` before handing off.
+Run the narrowest relevant test first, then `pnpm test` or `pnpm validate` before handing off.

@@ -51,6 +51,7 @@
     "clean": "del lib"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "del-cli": "^8.0.1",
     "react-native-builder-bob": "^0.44.1",
     "typescript": "^6.0.3"

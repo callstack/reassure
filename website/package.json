@@ -8,7 +8,7 @@
     "build": "rspress build",
     "preview": "rspress preview",
     "typecheck": "tsc --noEmit",
-    "validate": "yarn typecheck && yarn build"
+    "validate": "pnpm typecheck && pnpm build"
   },
   "dependencies": {
     "@callstack/rspress-theme": "^0.6.8",
@@ -24,5 +24,6 @@
   },
   "engines": {
     "node": ">=22.12.0"
-  }
+  },
+  "packageManager": "pnpm@12.30.1"
 }
