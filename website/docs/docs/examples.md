@@ -1,8 +1,3 @@
----
-title: Examples
-id: examples
----
-
 # Examples
 
 Reassure works with any React or React Native project. Here you can find a list of the example integrations:

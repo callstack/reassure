@@ -12,7 +12,7 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["docusaurus/**", "packages/**/lib/**", "dangerfile.ts"],
+  "ignorePatterns": ["website/**", "packages/**/lib/**", "dangerfile.ts"],
   "settings": {
     "n": {
       "convertPath": {

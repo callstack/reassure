@@ -15,7 +15,7 @@ Reassure is a performance testing toolkit for React and React Native, structured
 
 ## Agent scope rules
 
-- Edit only `src/`, tests, and `docusaurus/`. Never modify generated `lib/` unless doing a release task.
+- Edit only `src/`, tests, and `website/`. Never modify generated `lib/` unless doing a release task.
 - When behavior changes, update source, tests, and docs together.
 - Preserve existing package patterns; keep edits scoped to the relevant package.
 

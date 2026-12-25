@@ -1,7 +1,4 @@
----
-title: Why Reassure?
-sidebar_position: 1
----
+# Why Reassure?
 
 ## The problem
 
