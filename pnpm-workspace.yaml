@@ -10,8 +10,6 @@ autoInstallPeers: false
 # 3 days, in minutes
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
-  - '@callstack/oxlint-preset@0.1.0'
-  - oxlint-plugin-no-excuses@0.1.1
   - react-test-config
   - test-renderer
 
