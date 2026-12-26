@@ -21,7 +21,6 @@ import {
   RENDER_COUNT_MODE_NOTE,
 } from '../utils/format';
 
-/** Does not print errors and warnings, because they are logged when they happen. */
 export function printToConsole(data: CompareResult) {
   logger.log('❇️  Performance comparison results:');
   printMetadata('Current', data.metadata.current);

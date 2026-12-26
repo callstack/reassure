@@ -16,9 +16,6 @@ import { configureLoggerOptions } from '../utils/logger';
 
 const TEMPLATE_PATH = path.join(__dirname, '..', 'templates');
 
-/**
- * Generate requred Reassure files.
- */
 export function run(options: CommonOptions): void {
   configureLoggerOptions(options);
 

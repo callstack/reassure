@@ -1,10 +1,7 @@
 import type { Argv } from 'yargs';
 
 export interface CommonOptions {
-  /** Silent all non-error messages. */
   silent: boolean;
-
-  /** Show verbose-level logs. */
   verbose: boolean;
 }
 

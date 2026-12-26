@@ -93,9 +93,6 @@ export function validateResultsFile(path: string): void {
 
 type UnvalidatedLine = { metadata?: unknown };
 
-/**
- * Load performance file and parse it to `PerformanceRecord` object.
- */
 export function loadFile(path: string): MeasureResults {
   const contents = fsSync.readFileSync(path, 'utf8');
 
@@ -128,9 +125,6 @@ function toPosixTestPath(testPath: string | undefined): string | undefined {
   return testPath?.replaceAll('\\', '/');
 }
 
-/**
- * Compare results between baseline and current entries and categorize.
- */
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   const currentMode = getMeasureModeDefaultingForOldFiles(current);
   const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;

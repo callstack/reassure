@@ -13,6 +13,8 @@ import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNo
 
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
 
+type TestRunnerArgsAfterDoubleDash = string[];
+
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
   mode?: MeasureMode;
@@ -21,8 +23,7 @@ export interface MeasureOptions extends CommonOptions {
   commitHash?: string;
   testMatch?: string[];
   testRegex?: string[];
-  /** Rest argument used for flags after `--` separator, will be passed to test runner. */
-  _?: string[];
+  _?: TestRunnerArgsAfterDoubleDash;
 }
 
 export function failOnUnsupportedNodeVersion(): boolean {

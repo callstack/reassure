@@ -3,9 +3,6 @@ import type { CompareEntry, MeasureMetadata } from '../types';
 
 const MIN_VISIBLE_PERCENT_CHANGE = 0.005;
 
-/**
- * Utility functions used for formatting data into strings
- */
 export function formatPercent(value: number): string {
   const valueAsPercent = value * 100;
   return `${valueAsPercent.toFixed(1)}%`;

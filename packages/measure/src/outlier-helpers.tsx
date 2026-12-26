@@ -1,3 +1,5 @@
+/** @license Adapted from https://github.com/sharkdp/hyperfine/blob/3b0918511aee4d6f8860bb663cb7a7af57bc3814/src/outlier_detection.rs */
+
 import { mad, median } from './stats';
 
 const MAD_TO_STANDARD_DEVIATION = 1.4826;
@@ -9,11 +11,6 @@ type OutlierResult<T> = {
   outliers: T[];
 };
 
-/**
- * Finds outliers by their modified Z-score, based on the median absolute deviation (MAD).
- *
- * Adapted from https://github.com/sharkdp/hyperfine/blob/3b0918511aee4d6f8860bb663cb7a7af57bc3814/src/outlier_detection.rs
- */
 export function findOutliers<T extends { duration: number }>(items: T[]): OutlierResult<T> {
   if (items.length <= 1) {
     return {

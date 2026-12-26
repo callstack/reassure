@@ -49,16 +49,19 @@ export function assertSupportedNodeVersion(version: string = process.versions.no
   }
 }
 
-const RENDER_COUNT_NODE_FLAGS = ['--max-old-space-size=4096'];
-const DURATION_NODE_FLAGS = ['--expose-gc', '--no-concurrent-sweeping', '--max-old-space-size=4096', '--max-opt=1'];
+const REDUCE_GARBAGE_COLLECTION_FREQUENCY = '--max-old-space-size=4096';
+const EXPOSE_MANUAL_GARBAGE_COLLECTION = '--expose-gc';
+const DISABLE_CONCURRENT_SWEEPING = '--no-concurrent-sweeping';
+const USE_ONLY_BASELINE_COMPILERS = '--max-opt=1';
 
-/**
- * Node.js flags for the test runner:
- * - `--max-old-space-size=4096` increases max memory size to reduce garbage collection frequency
- * - `--expose-gc` exposes garbage collector to be able to run it manually
- * - `--no-concurrent-sweeping` makes measurements more stable
- * - `--max-opt=1` disables optimizing compilers, and keeps the baseline compilers: sparkplug (JS), liftoff (WASM)
- */
+const RENDER_COUNT_NODE_FLAGS = [REDUCE_GARBAGE_COLLECTION_FREQUENCY];
+const DURATION_NODE_FLAGS = [
+  EXPOSE_MANUAL_GARBAGE_COLLECTION,
+  DISABLE_CONCURRENT_SWEEPING,
+  REDUCE_GARBAGE_COLLECTION_FREQUENCY,
+  USE_ONLY_BASELINE_COMPILERS,
+];
+
 export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
   return mode === 'render-count' ? RENDER_COUNT_NODE_FLAGS : DURATION_NODE_FLAGS;
 }
