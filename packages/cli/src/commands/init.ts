@@ -10,7 +10,7 @@ import {
   DANGERFILE_TS,
   GIT_IGNORE,
 } from '../constants';
-import { applyCommonOptions, CommonOptions } from '../options';
+import { applyCommonOptions, type CommonOptions } from '../options';
 import { ASCII_BYE, ASCII_HELLO } from '../utils/ascii';
 import { configureLoggerOptions } from '../utils/logger';
 
@@ -36,7 +36,7 @@ export function run(options: CommonOptions): void {
   logger.color('brand', ASCII_BYE);
 }
 
-export const command: CommandModule<{}, CommonOptions> = {
+export const command: CommandModule<object, CommonOptions> = {
   command: ['init'],
   describe: 'Automates basic Reassure setup steps.',
   builder: (yargs) => {
@@ -69,7 +69,6 @@ function setUpDangerFile() {
   logger.progress('#️⃣  Dangerfile:');
 
   if (!existingFile) {
-    // If users does not have existing dangerfile, let use the JS one, as potentially less prolematic.
     copyFileSync(path.join(TEMPLATE_PATH, 'dangerfile'), DANGERFILE_JS);
     logger.clearLine();
     logger.log(`✅  Dangerfile: created`);

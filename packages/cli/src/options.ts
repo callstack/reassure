@@ -8,7 +8,7 @@ export interface CommonOptions {
   verbose: boolean;
 }
 
-export function applyCommonOptions(yargs: Argv<{}>) {
+export function applyCommonOptions(yargs: Argv) {
   return yargs
     .option('silent', {
       type: 'boolean',

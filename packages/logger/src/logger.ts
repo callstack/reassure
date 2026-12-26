@@ -1,5 +1,5 @@
-import rawConsole from 'console';
-import readline from 'readline';
+import consoleNotWrappedByJest from 'node:console';
+import readline from 'node:readline';
 import chalk from 'chalk';
 import { colors } from './colors';
 
@@ -26,40 +26,38 @@ export function configure(options: Partial<LoggerOptions>) {
   config = { ...config, ...options };
 }
 
-// Jest is wrapping console.* calls, so we need to get the raw console object.
-
 export function error(message: string, ...args: unknown[]) {
-  rawConsole.error(colorError(message, ...args));
+  consoleNotWrappedByJest.error(colorError(message, ...args));
 }
 
 export function warn(message: string, ...args: unknown[]) {
   if (config.silent) return;
 
-  rawConsole.warn(colorWarn(message, ...args));
+  consoleNotWrappedByJest.warn(colorWarn(message, ...args));
 }
 
 export function log(message: string, ...args: unknown[]) {
   if (config.silent) return;
 
-  rawConsole.log(message, ...args);
+  consoleNotWrappedByJest.log(message, ...args);
 }
 
 export function verbose(message: string, ...args: unknown[]) {
   if (!config.verbose || config.silent) return;
 
-  rawConsole.log(colorVerbose(message, ...args));
+  consoleNotWrappedByJest.log(colorVerbose(message, ...args));
 }
 
 export function newLine() {
   if (config.silent) return;
 
-  rawConsole.log();
+  consoleNotWrappedByJest.log();
 }
 
 export function color(color: keyof typeof colors, ...args: unknown[]) {
   if (config.silent) return;
 
-  return rawConsole.log(chalk.hex(colors[color])(...args));
+  return consoleNotWrappedByJest.log(chalk.hex(colors[color])(...args));
 }
 
 /** Log message that indicates progress of operation, does not output the trailing newline. */

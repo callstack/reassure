@@ -86,12 +86,8 @@ describe('measure command', () => {
 
   describe('mode', () => {
     function getSpawnCall() {
-      const [, args, spawnOptions] = spawnSyncMock.mock.calls[0] as unknown as [
-        string,
-        string[],
-        { env: Record<string, string> },
-      ];
-      return { args, env: spawnOptions.env };
+      const [, args = [], { env = {} } = {}] = spawnSyncMock.mock.calls[0];
+      return { args, env };
     }
 
     function readHeader(file: string) {
@@ -157,11 +153,7 @@ describe('measure command', () => {
     });
 
     function getSpawnCall() {
-      const [command, args, spawnOptions] = spawnSyncMock.mock.calls[0] as unknown as [
-        string,
-        string[],
-        { shell?: boolean },
-      ];
+      const [command, args = [], spawnOptions = {}] = spawnSyncMock.mock.calls[0];
       return { command, args, spawnOptions };
     }
 

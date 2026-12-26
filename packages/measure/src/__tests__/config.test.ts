@@ -39,7 +39,7 @@ describe('mode', () => {
   });
 
   test('falls back to "default" for unknown value', () => {
-    const warnSpy = jest.spyOn(jest.requireActual('console') as Console, 'warn').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(jest.requireActual<Console>('console'), 'warn').mockImplementation(() => {});
     process.env.REASSURE_MODE = 'unknown';
 
     expect(getMode()).toBe('default');

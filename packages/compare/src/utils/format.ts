@@ -1,6 +1,8 @@
 import { buildRegExp, digit, repeat } from 'ts-regex-builder';
 import type { CompareEntry, MeasureMetadata } from '../types';
 
+const MIN_VISIBLE_PERCENT_CHANGE = 0.005;
+
 /**
  * Utility functions used for formatting data into strings
  */
@@ -12,8 +14,7 @@ export function formatPercent(value: number): string {
 export function formatPercentChange(value: number): string {
   const absValue = Math.abs(value);
 
-  // Round to zero
-  if (absValue < 0.005) return `±0.0%`;
+  if (absValue < MIN_VISIBLE_PERCENT_CHANGE) return `±0.0%`;
 
   return `${value >= 0 ? '+' : '-'}${formatPercent(absValue)}`;
 }
@@ -27,7 +28,7 @@ export function formatDurationDiff(value: number): string {
     return `+${formatDuration(value)}`;
   }
   if (value < 0) {
-    return `${formatDuration(value)}`;
+    return formatDuration(value);
   }
   return '0 ms';
 }
@@ -37,7 +38,7 @@ export function formatCount(value?: number) {
     return '?';
   }
 
-  return Number.isInteger(value) ? `${value}` : `${value.toFixed(2)}`;
+  return Number.isInteger(value) ? `${value}` : value.toFixed(2);
 }
 
 export function formatCountDiff(current: number, baseline: number): string {
@@ -46,7 +47,7 @@ export function formatCountDiff(current: number, baseline: number): string {
     return `+${formatCount(diff)}`;
   }
   if (diff < 0) {
-    return `${formatCount(diff)}`;
+    return formatCount(diff);
   }
 
   return '±0';
@@ -75,7 +76,7 @@ export function formatDurationChange(entry: CompareEntry) {
 
   let output = `${formatDuration(baseline.meanDuration)} → ${formatDuration(current.meanDuration)}`;
 
-  if (baseline.meanDuration != current.meanDuration) {
+  if (baseline.meanDuration !== current.meanDuration) {
     output += ` (${formatDurationDiff(entry.durationDiff)}, ${formatPercentChange(entry.relativeDurationDiff)})`;
   }
 
@@ -123,15 +124,14 @@ function formatCommitMetadata(metadata?: MeasureMetadata) {
 
 const isoDateMilliseconds = buildRegExp(['.', repeat(digit, 3), 'Z']);
 
-function formatDateTime(dateString: string) {
-  // Remove 'T' and milliseconds part
+function formatDateTimeWithoutMilliseconds(dateString: string) {
   return dateString.replace('T', ' ').replace(isoDateMilliseconds, 'Z');
 }
 
 export function formatMetadata(metadata?: MeasureMetadata) {
   let result = formatCommitMetadata(metadata);
   if (metadata?.creationDate) {
-    result += ` - ${formatDateTime(metadata.creationDate)}`;
+    result += ` - ${formatDateTimeWithoutMilliseconds(metadata.creationDate)}`;
   }
 
   return result;

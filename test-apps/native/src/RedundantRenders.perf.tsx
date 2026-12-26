@@ -24,7 +24,7 @@ const RenderIssues = ({ initial: initialUpdates = 0 }: RenderIssuesProps) => {
     <View>
       <Text>Count: ${count}</Text>
 
-      <Pressable onPress={() => forceRender(c => c + 1)}>
+      <Pressable accessibilityRole="button" onPress={() => forceRender(c => c + 1)}>
         <Text>Inc</Text>
       </Pressable>
     </View>

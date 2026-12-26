@@ -1,4 +1,3 @@
-/** Parsed performance results file. */
 import type { z } from 'zod';
 import type {
   MeasureEntryScheme,
@@ -15,6 +14,7 @@ export type MeasureEntry = z.infer<typeof MeasureEntryScheme>;
 export type RenderIssues = z.infer<typeof RenderIssuesScheme>;
 export type MeasureType = MeasureEntry['type'];
 
+/** Parsed performance results file. */
 export interface MeasureResults {
   metadata?: MeasureMetadata;
   entries: Record<string, MeasureEntry>;

@@ -1,12 +1,11 @@
-import * as fs from 'fs';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
-import * as os from 'os';
-import * as path from 'path';
 import { measureAsyncFunction } from '../measure-async-function';
 import { measureFunction } from '../measure-function';
 import { setHasShownFlagsOutput } from '../output';
 
-// Exponentially slow function
 function fib(n: number): number {
   if (n <= 1) {
     return n;
@@ -81,10 +80,10 @@ test('measureFunction executes setup and cleanup functions for each run', async 
 });
 
 const errorsToIgnore = ['❌ Measure code is running under incorrect Node.js configuration.'];
-const realConsole = jest.requireActual('console') as Console;
+const realConsole = jest.requireActual<Console>('console');
 
 beforeEach(() => {
-  jest.spyOn(realConsole, 'error').mockImplementation((message) => {
+  jest.spyOn(realConsole, 'error').mockImplementation((message: string) => {
     if (!errorsToIgnore.some((error) => message.includes(error))) {
       realConsole.error(message);
     }
