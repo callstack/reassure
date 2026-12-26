@@ -6,7 +6,6 @@ import { measureAsyncFunction } from '../measure-async-function';
 import { measureFunction } from '../measure-function';
 import { setHasShownFlagsOutput } from '../output';
 
-// Exponentially slow function
 function fib(n: number): number {
   if (n <= 1) {
     return n;

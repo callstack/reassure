@@ -26,8 +26,8 @@ test('measureRenders run test given number of times', async () => {
   expect(results.meanCount).toBe(1);
   expect(results.stdevCount).toBe(0);
 
-  // Test is actually run 21 times = 20 runs + 1 warmup runs
-  expect(scenario).toHaveBeenCalledTimes(21);
+  const defaultWarmupRuns = 1;
+  expect(scenario).toHaveBeenCalledTimes(20 + defaultWarmupRuns);
 });
 
 test('measureRenders applies "warmupRuns" option', async () => {

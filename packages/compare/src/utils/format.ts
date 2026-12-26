@@ -1,6 +1,8 @@
 import { buildRegExp, digit, repeat } from 'ts-regex-builder';
 import type { CompareEntry, MeasureMetadata } from '../types';
 
+const MIN_VISIBLE_PERCENT_CHANGE = 0.005;
+
 /**
  * Utility functions used for formatting data into strings
  */
@@ -12,8 +14,7 @@ export function formatPercent(value: number): string {
 export function formatPercentChange(value: number): string {
   const absValue = Math.abs(value);
 
-  // Round to zero
-  if (absValue < 0.005) return `±0.0%`;
+  if (absValue < MIN_VISIBLE_PERCENT_CHANGE) return `±0.0%`;
 
   return `${value >= 0 ? '+' : '-'}${formatPercent(absValue)}`;
 }
@@ -123,15 +124,14 @@ function formatCommitMetadata(metadata?: MeasureMetadata) {
 
 const isoDateMilliseconds = buildRegExp(['.', repeat(digit, 3), 'Z']);
 
-function formatDateTime(dateString: string) {
-  // Remove 'T' and milliseconds part
+function formatDateTimeWithoutMilliseconds(dateString: string) {
   return dateString.replace('T', ' ').replace(isoDateMilliseconds, 'Z');
 }
 
 export function formatMetadata(metadata?: MeasureMetadata) {
   let result = formatCommitMetadata(metadata);
   if (metadata?.creationDate) {
-    result += ` - ${formatDateTime(metadata.creationDate)}`;
+    result += ` - ${formatDateTimeWithoutMilliseconds(metadata.creationDate)}`;
   }
 
   return result;

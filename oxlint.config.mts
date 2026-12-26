@@ -13,7 +13,6 @@ export default defineConfig({
     },
   },
   rules: {
-    'no-excuses/no-comments': 'off',
     'n/no-extraneous-import': 'error',
     'n/no-unpublished-import': ['error', { ignoreTypeImport: true }],
     'n/no-unpublished-require': 'error',
@@ -32,6 +31,12 @@ export default defineConfig({
       files: ['packages/cli/src/utils/node.ts'],
       rules: {
         'n/no-unpublished-require': ['error', { allowModules: ['jest'] }],
+      },
+    },
+    {
+      files: ['packages/compare/src/type-schemas.ts'],
+      rules: {
+        'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
       },
     },
     {

@@ -9,9 +9,6 @@ export default defineConfig({
   extends: [reactNative],
   env: reactNative.env,
   ignorePatterns: ['android/**', 'ios/**'],
-  rules: {
-    'no-excuses/no-comments': 'off',
-  },
   overrides: [
     {
       files: ['**/*.perf.{js,ts,tsx}'],

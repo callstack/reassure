@@ -49,29 +49,16 @@ export function assertSupportedNodeVersion(version: string = process.versions.no
   }
 }
 
-const MEMORY_FLAGS = [
-  // Increase max memory size to reduce garbage collection frequency
-  '--max-old-space-size=4096',
-];
+const RENDER_COUNT_NODE_FLAGS = ['--max-old-space-size=4096'];
+const DURATION_NODE_FLAGS = ['--expose-gc', '--no-concurrent-sweeping', '--max-old-space-size=4096', '--max-opt=1'];
 
-const RENDER_COUNT_NODE_FLAGS = [...MEMORY_FLAGS];
-
-const COMMON_NODE_FLAGS = [
-  // Expose garbage collector to be able to run it manually
-  '--expose-gc',
-  // Disable concurrent sweeping to make measurements more stable
-  '--no-concurrent-sweeping',
-  ...MEMORY_FLAGS,
-];
-
+/**
+ * Node.js flags for the test runner:
+ * - `--max-old-space-size=4096` increases max memory size to reduce garbage collection frequency
+ * - `--expose-gc` exposes garbage collector to be able to run it manually
+ * - `--no-concurrent-sweeping` makes measurements more stable
+ * - `--max-opt=1` disables optimizing compilers, and keeps the baseline compilers: sparkplug (JS), liftoff (WASM)
+ */
 export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
-  if (mode === 'render-count') {
-    return RENDER_COUNT_NODE_FLAGS;
-  }
-
-  return [
-    ...COMMON_NODE_FLAGS,
-    // Disable optimizing compilers, keep the baseline compilers: sparkplug (JS), liftoff (WASM)
-    '--max-opt=1',
-  ];
+  return mode === 'render-count' ? RENDER_COUNT_NODE_FLAGS : DURATION_NODE_FLAGS;
 }

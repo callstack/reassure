@@ -1,5 +1,4 @@
-// `mean` and `std` are also in `packages/measure/src/stats.ts`. Keep both copies the same.
-
+/** Keep `mean` and `std` the same as in `packages/measure/src/stats.ts`. */
 export function mean(values: number[]): number {
   if (values.length === 0) {
     throw new Error('Cannot calculate the mean of an empty array');

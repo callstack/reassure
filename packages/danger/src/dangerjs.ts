@@ -2,16 +2,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-/**
- * Declaring dangerjs API methods used in the plugin
- * ---
- * @function warn(message: string): void;
- *  - displays a warning message in Danger's output in MR after CI pipeline finishes running
- *  - does NOT stop the pipeline run itself
- *  @function markdown(message: string): void;
- * - displays a markdown content in Danger's output in MR after CI pipeline finishes running
- * - allows for displaying messages in markdown format
- */
 declare function warn(message: string): void;
 declare function markdown(message: string): void;
 

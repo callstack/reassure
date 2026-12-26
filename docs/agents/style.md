@@ -20,6 +20,6 @@ Oxlint is the linter. The rules come from [`@callstack/oxlint-preset`](https://g
 - Linting needs Node.js 22.18 or later. Type-aware rules read the built types, so run `pnpm build` first.
 - Oxlint also reports TypeScript errors. It uses TypeScript 7 through `tsrs`, while `pnpm typecheck` uses the TypeScript version of this repo.
 - All rules are errors. To suppress one, use `// oxlint-disable-next-line <rule> -- <reason>`. Unused suppressions are errors too. Turn a rule off in the config only when it does not fit a whole file.
-- The comment ban of the preset (`no-excuses/no-comments`) is off. Use a comment only for behavior or a reason that the code cannot show. For the rest, use a better name or a smaller function.
+- Comments are errors, except JSDoc on exports (`jsdoc: 'exported'`), suppressions with a reason, and links to an issue, PR, or RFC. Explain behavior that the code cannot show in the JSDoc of the nearest export. For the rest, use a better name or a smaller function.
 - `eslint-plugin-n` reports dev dependencies that package code imports. The preset has no rule for this.
 - JS plugins are in alpha in Oxlint, so an Oxlint update can break them.

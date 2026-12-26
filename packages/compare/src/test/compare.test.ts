@@ -187,7 +187,6 @@ describe('compareResults modes', () => {
 
   const entries = (list: MeasureEntry[]) => Object.fromEntries(list.map((item) => [item.name, item]));
 
-  // Same count, but significantly different duration: significant in default mode
   const defaultCurrent = (mode?: 'default' | 'render-count') => ({
     metadata: mode ? { mode } : {},
     entries: entries([

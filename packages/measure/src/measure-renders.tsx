@@ -81,13 +81,11 @@ async function measureRendersInternal(
     let count = 0;
     let renderResult: RenderResultWithJson | null = null;
 
-    const captureRenderDetails = () => {
-      // We capture render details only on the first run
+    const captureRenderDetailsOnFirstRun = () => {
       if (iteration !== 0) {
         return;
       }
 
-      // Initial render did not finish yet, so there is no "render" result yet and we cannot analyze the element tree.
       if (renderResult == null) {
         initialRenderCount += 1;
         return;
@@ -102,13 +100,13 @@ async function measureRendersInternal(
       duration += actualDuration;
       count += 1;
 
-      captureRenderDetails();
+      captureRenderDetailsOnFirstRun();
     };
 
     const uiToRender = buildUiToRender(ui, handleRender, options?.wrapper);
     // oxlint-disable-next-line typescript/no-unsafe-assignment -- custom render functions are not typed
     renderResult = await render(uiToRender);
-    captureRenderDetails();
+    captureRenderDetailsOnFirstRun();
 
     if (scenario) {
       await scenario(renderResult);
