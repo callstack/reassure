@@ -23,6 +23,7 @@ try {
 }
 
 export function resolveTestingLibrary(): TestingLibraryApi {
+  // Explicit testing library option
   if (config.testingLibrary) {
     if (config.testingLibrary === 'react-native') {
       if (!RNTL) {
@@ -56,6 +57,7 @@ export function resolveTestingLibrary(): TestingLibraryApi {
     );
   }
 
+  // Testing library auto-detection
   if (RNTL != null && RTL != null) {
     logger.warn(
       "Both '@testing-library/react-native' and '@testing-library/react' are installed. Using '@testing-library/react-native' by default.\n\nYou can resolve this warning by explicitly calling 'configure({ testingLibrary: 'react-native' })' or 'configure({ testingLibrary: 'react' })' in your test setup file."

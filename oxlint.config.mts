@@ -13,6 +13,7 @@ export default defineConfig({
     },
   },
   rules: {
+    'no-excuses/no-comments': 'off',
     'n/no-extraneous-import': 'error',
     'n/no-unpublished-import': ['error', { ignoreTypeImport: true }],
     'n/no-unpublished-require': 'error',
@@ -34,12 +35,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['packages/compare/src/type-schemas.ts'],
-      rules: {
-        'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
-      },
-    },
-    {
       files: ['packages/reassure/src/bin/reassure.js'],
       rules: {
         'typescript/no-require-imports': 'off',
@@ -50,7 +45,6 @@ export default defineConfig({
       rules: {
         'n/no-unpublished-import': 'off',
         'n/no-unpublished-require': 'off',
-        'typescript/no-deprecated': 'off',
       },
     },
   ],

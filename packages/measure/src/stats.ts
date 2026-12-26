@@ -1,4 +1,5 @@
-/** Keep `mean` and `std` the same as in `packages/compare/src/utils/stats.ts`. */
+// `mean` and `std` are also in `packages/compare/src/utils/stats.ts`. Keep both copies the same.
+
 export function mean(values: number[]): number {
   if (values.length === 0) {
     throw new Error('Cannot calculate the mean of an empty array');
@@ -16,9 +17,8 @@ export function std(values: number[]): number {
   return Math.sqrt(sumOfSquares / (values.length - 1));
 }
 
-/** Uses a typed array, because it sorts by number without a comparator, which is much faster. */
 export function median(values: number[]): number {
-  return sortInPlaceAndGetMedian(new Float64Array(values));
+  return sortAndGetMedian(new Float64Array(values));
 }
 
 /** Median absolute deviation. Pass `center` if you already have the median. */
@@ -28,10 +28,11 @@ export function mad(values: number[], center: number = median(values)): number {
     deviations[i] = Math.abs(values[i] - center);
   }
 
-  return sortInPlaceAndGetMedian(deviations);
+  return sortAndGetMedian(deviations);
 }
 
-function sortInPlaceAndGetMedian(values: Float64Array): number {
+/** Sorts in place. Typed arrays sort by number without a comparator, which is much faster. */
+function sortAndGetMedian(values: Float64Array): number {
   if (values.length === 0) {
     throw new Error('Cannot calculate the median of an empty array');
   }

@@ -69,6 +69,7 @@ function setUpDangerFile() {
   logger.progress('#️⃣  Dangerfile:');
 
   if (!existingFile) {
+    // If users does not have existing dangerfile, let use the JS one, as potentially less prolematic.
     copyFileSync(path.join(TEMPLATE_PATH, 'dangerfile'), DANGERFILE_JS);
     logger.clearLine();
     logger.log(`✅  Dangerfile: created`);

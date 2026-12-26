@@ -6,6 +6,7 @@ import { writeTestStats } from '../output';
 import type { MeasureResults } from '../types';
 
 const stats: MeasureResults = {
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   runs: 1,
   meanDuration: 10,
   stdevDuration: 0,

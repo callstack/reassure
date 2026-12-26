@@ -15,13 +15,25 @@ import type {
   MeasureMode,
 } from './types';
 import { errors, warnings, logError, logWarning } from './utils/logs';
-import { computeProbability, computeZScore } from './utils/significance';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
 import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 
+/**
+ * Probability threshold for considering given difference significant.
+ */
 const PROBABILITY_CONSIDERED_SIGNIFICANT = 0.02;
-const MIN_SIGNIFICANT_RELATIVE_DURATION_DIFF = 0.05;
-const MIN_COUNT_DIFF_REPORTED_AS_CHANGED = 0.5;
+
+/**
+ * Duration threshold (in %) for treating given difference as significant.
+ * This is additional filter, in addition to probability threshold above.
+ */
+const MIN_SIGNIFICANT_PERCENT_DURATION_THRESHOLD = 0.05; // 5%
+
+/**
+ * Threshold for considering render or execution count change as significant. This implies inclusion
+ * of scenario results in Count Changed output section.
+ */
+const COUNT_DIFF_THRESHOLD = 0.5;
 
 type CompareOptions = {
   baselineFile?: string;
@@ -124,7 +136,8 @@ export function loadFile(path: string): MeasureResults {
   };
 }
 
-function toPosixTestPath(testPath: string | undefined): string | undefined {
+/** Test paths are written with the OS separator, so runs from different OSes need normalizing before comparison. */
+function normalizeTestPath(testPath: string | undefined): string | undefined {
   return testPath?.replaceAll('\\', '/');
 }
 
@@ -143,15 +156,16 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     logger.warn(`🟡 ${modeMismatchWarning}`);
   }
 
-  const uniqueNames = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries ?? {})])];
+  // Unique test scenario names
+  const names = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries ?? {})])];
   const compared: CompareEntry[] = [];
   const added: AddedEntry[] = [];
   const removed: RemovedEntry[] = [];
   const skipped: SkippedEntry[] = [];
-  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => toPosixTestPath(entry.testPath)));
+  const currentTestPaths = new Set(Object.values(current.entries).map((entry) => normalizeTestPath(entry.testPath)));
   const hasCurrentTestPaths = [...currentTestPaths].some(Boolean);
 
-  uniqueNames.forEach((name) => {
+  names.forEach((name) => {
     const currentEntry = current.entries[name];
     const baselineEntry = baseline?.entries[name];
 
@@ -172,7 +186,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
         stability: calculateEntryStability(undefined, baselineEntry),
       };
 
-      const baselineTestPath = toPosixTestPath(baselineEntry.testPath);
+      const baselineTestPath = normalizeTestPath(baselineEntry.testPath);
       const isSkipped =
         hasCurrentTestPaths &&
         !!baselineTestPath &&
@@ -197,7 +211,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     ? []
     : compared.filter((item) => !item.isDurationDiffSignificant).sort((a, b) => a.name.localeCompare(b.name));
   const countChanged = compared
-    .filter((item) => Math.abs(item.countDiff) > MIN_COUNT_DIFF_REPORTED_AS_CHANGED)
+    .filter((item) => Math.abs(item.countDiff) > COUNT_DIFF_THRESHOLD)
     .sort((a, b) => b.countDiff - a.countDiff);
   const renderIssues = withCurrent.filter(
     (item) => item.current.issues?.initialUpdateCount || item.current.issues?.redundantUpdates?.length
@@ -255,23 +269,21 @@ function excludeFunctionEntriesSkippedInRenderCountMode(entries: Array<AddedEntr
   }
 }
 
+/**
+ * Establish statistical significance of render/execution duration difference build compare entry.
+ */
 function buildCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
   const durationDiff = current.meanDuration - baseline.meanDuration;
   const relativeDurationDiff = durationDiff / baseline.meanDuration;
   const countDiff = current.meanCount - baseline.meanCount;
   const relativeCountDiff = countDiff / baseline.meanCount;
 
-  const z = computeZScore(
-    baseline.meanDuration,
-    baseline.stdevDuration,
-    current.meanDuration,
-    current.durations.length
-  );
+  const z = computeZ(baseline.meanDuration, baseline.stdevDuration, current.meanDuration, current.durations.length);
   const prob = computeProbability(z);
 
   const isDurationDiffSignificant =
     prob < PROBABILITY_CONSIDERED_SIGNIFICANT &&
-    Math.abs(relativeDurationDiff) >= MIN_SIGNIFICANT_RELATIVE_DURATION_DIFF;
+    Math.abs(relativeDurationDiff) >= MIN_SIGNIFICANT_PERCENT_DURATION_THRESHOLD;
 
   return {
     name,
@@ -285,4 +297,58 @@ function buildCompareEntry(name: string, current: MeasureEntry, baseline: Measur
     countDiff,
     relativeCountDiff,
   };
+}
+
+/**
+ * Calculate z-score for given baseline and current performance results.
+ *
+ * Based on :: https://github.com/v8/v8/blob/master/test/benchmarks/csuite/compare-baseline.py
+ */
+function computeZ(baselineMean: number, baselineStdev: number, currentMean: number, currentRuns: number) {
+  if (baselineStdev === 0) return 1000;
+
+  return Math.abs((currentMean - baselineMean) / (baselineStdev / Math.sqrt(currentRuns)));
+}
+
+/**
+ * Compute statisticial hyphotesis probability based on z-score.
+ *
+ * Based on :: https://github.com/v8/v8/blob/master/test/benchmarks/csuite/compare-baseline.py
+ */
+function computeProbability(z: number) {
+  // p 0.005: two sided < 0.01
+  if (z > 2.575_829) return 0;
+
+  // p 0.010
+  if (z > 2.326_348) return 0.01;
+
+  // p 0.015
+  if (z > 2.170_091) return 0.02;
+
+  // p 0.020
+  if (z > 2.053_749) return 0.03;
+
+  // p 0.025: two sided < 0.05
+  if (z > 1.959_964) return 0.04;
+
+  // p 0.030
+  if (z > 1.880_793) return 0.05;
+
+  // p 0.035
+  if (z > 1.811_91) return 0.06;
+
+  // p 0.040
+  if (z > 1.750_686) return 0.07;
+
+  // p 0.045
+  if (z > 1.695_397) return 0.08;
+
+  // p 0.050: two sided < 0.10
+  if (z > 1.644_853) return 0.09;
+
+  // p 0.100: two sided < 0.20
+  if (z > 1.281_551) return 0.1;
+
+  // two sided p >= 0.20
+  return 0.2;
 }

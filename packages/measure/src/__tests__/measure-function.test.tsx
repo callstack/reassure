@@ -6,6 +6,7 @@ import { measureAsyncFunction } from '../measure-async-function';
 import { measureFunction } from '../measure-function';
 import { setHasShownFlagsOutput } from '../output';
 
+// Exponentially slow function
 function fib(n: number): number {
   if (n <= 1) {
     return n;
@@ -19,6 +20,7 @@ test('measureFunction captures results', async () => {
   const results = await measureFunction(fn, { runs: 1, warmupRuns: 0, writeFile: false });
 
   expect(fn).toHaveBeenCalledTimes(1);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(1);
   expect(results.counts).toEqual([1]);
 });
@@ -31,6 +33,7 @@ test('measureAsyncFunction captures results', async () => {
   const results = await measureAsyncFunction(fn, { runs: 1, warmupRuns: 0, writeFile: false });
 
   expect(fn).toHaveBeenCalledTimes(1);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(1);
   expect(results.counts).toEqual([1]);
 });
@@ -40,6 +43,7 @@ test('measureFunction runs specified number of times', async () => {
   const results = await measureFunction(fn, { runs: 20, warmupRuns: 0, writeFile: false });
 
   expect(fn).toHaveBeenCalledTimes(20);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(20);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(20);
   expect(results.counts).toHaveLength(20);
@@ -52,6 +56,7 @@ test('measureFunction applies "warmupRuns" option', async () => {
   const results = await measureFunction(fn, { runs: 10, warmupRuns: 1, writeFile: false });
 
   expect(fn).toHaveBeenCalledTimes(11);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(10);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(10);
   expect(results.counts).toHaveLength(10);
@@ -74,6 +79,7 @@ test('measureFunction executes setup and cleanup functions for each run', async 
   expect(beforeFn).toHaveBeenCalledTimes(11);
   expect(fn).toHaveBeenCalledTimes(11);
   expect(afterFn).toHaveBeenCalledTimes(11);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(10);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(10);
   expect(results.counts).toHaveLength(10);
@@ -94,6 +100,7 @@ test('measureFunction should log error when running under incorrect node flags',
   setHasShownFlagsOutput(false);
   const results = await measureFunction(jest.fn(), { runs: 1, writeFile: false });
 
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(1);
   const consoleErrorCalls = jest.mocked(realConsole.error).mock.calls;
   expect(stripVTControlCharacters(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`

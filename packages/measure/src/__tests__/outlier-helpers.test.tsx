@@ -28,7 +28,13 @@ test('returns all elements if there are no outliers', () => {
 });
 
 test('filters out significant outliers', () => {
-  const results = [{ duration: 100 }, { duration: 105 }, { duration: 98 }, { duration: 1000 }, { duration: 102 }];
+  const results = [
+    { duration: 100 },
+    { duration: 105 },
+    { duration: 98 },
+    { duration: 1000 }, // outlier
+    { duration: 102 },
+  ];
 
   expect(findOutliers(results)).toEqual({
     results: [{ duration: 100 }, { duration: 105 }, { duration: 98 }, { duration: 102 }],
@@ -48,7 +54,7 @@ test('handles case where all elements have the same value (MAD = 0)', () => {
 test('retains original object properties', () => {
   const results = [
     { duration: 100, name: 'test1' },
-    { duration: 1000, name: 'outlier' },
+    { duration: 1000, name: 'outlier' }, // outlier
     { duration: 105, name: 'test2' },
     { duration: 98, name: 'test3' },
     { duration: 102, name: 'test4' },
@@ -67,14 +73,14 @@ test('retains original object properties', () => {
 
 test('handles multiple outliers', () => {
   const results = [
-    { duration: 28 },
+    { duration: 28 }, // outlier
     { duration: 13 },
     { duration: 13 },
-    { duration: 14 },
+    { duration: 14 }, // outlier
     { duration: 13 },
     { duration: 13 },
-    { duration: 12 },
-    { duration: 29 },
+    { duration: 12 }, // outlier
+    { duration: 29 }, // outlier
     { duration: 13 },
     { duration: 13 },
   ];
@@ -94,14 +100,14 @@ test('handles multiple outliers', () => {
 
 test('handles multiple outliers with larger values', () => {
   const results = [
-    { duration: 280 },
+    { duration: 280 }, // outlier
     { duration: 130 },
     { duration: 130 },
     { duration: 140 },
     { duration: 130 },
     { duration: 125 },
     { duration: 120 },
-    { duration: 290 },
+    { duration: 290 }, // outlier
     { duration: 130 },
     { duration: 135 },
   ];
@@ -123,14 +129,14 @@ test('handles multiple outliers with larger values', () => {
 
 test('handles multiple outliers with small decimal values', () => {
   const results = [
-    { duration: 2.8 },
+    { duration: 2.8 }, // outlier
     { duration: 1.3 },
     { duration: 1.3 },
-    { duration: 1.4 },
+    { duration: 1.4 }, // outlier
     { duration: 1.3 },
     { duration: 1.3 },
-    { duration: 1.2 },
-    { duration: 2.9 },
+    { duration: 1.2 }, // outlier
+    { duration: 2.9 }, // outlier
     { duration: 1.3 },
     { duration: 1.3 },
   ];

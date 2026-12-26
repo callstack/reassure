@@ -21,14 +21,15 @@ afterEach(() => {
 test('measureRenders run test given number of times', async () => {
   const scenario = jest.fn(() => Promise.resolve(null));
   const results = await measureRenders(<View />, { runs: 20, scenario, writeFile: false });
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(20);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(20);
   expect(results.counts).toHaveLength(20);
   expect(results.meanCount).toBe(1);
   expect(results.stdevCount).toBe(0);
 
-  const defaultWarmupRuns = 1;
-  expect(scenario).toHaveBeenCalledTimes(20 + defaultWarmupRuns);
+  // Test is actually run 21 times = 20 runs + 1 warmup runs
+  expect(scenario).toHaveBeenCalledTimes(21);
 });
 
 test('measureRenders applies "warmupRuns" option', async () => {
@@ -36,6 +37,7 @@ test('measureRenders applies "warmupRuns" option', async () => {
   const results = await measureRenders(<View />, { runs: 10, scenario, writeFile: false });
 
   expect(scenario).toHaveBeenCalledTimes(11);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(10);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(10);
   expect(results.counts).toHaveLength(10);
@@ -59,6 +61,7 @@ test('measureRenders executes setup and cleanup functions for each run', async (
   expect(beforeFn).toHaveBeenCalledTimes(11);
   expect(scenario).toHaveBeenCalledTimes(11);
   expect(afterFn).toHaveBeenCalledTimes(11);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(10);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(10);
   expect(results.counts).toHaveLength(10);
@@ -104,6 +107,7 @@ test('measureRenders should log error when running under incorrect node flags', 
   setHasShownFlagsOutput(false);
   const results = await measureRenders(<View />, { runs: 1, writeFile: false });
 
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(1);
   const consoleErrorCalls = jest.mocked(realConsole.error).mock.calls;
   expect(stripVTControlCharacters(consoleErrorCalls[0][0])).toMatchInlineSnapshot(`
@@ -120,6 +124,7 @@ function IgnoreChildren(_: React.PropsWithChildren) {
 test('measureRenders does not measure wrapper execution', async () => {
   const results = await measureRenders(<View />, { wrapper: IgnoreChildren, writeFile: false });
   expect(results.counts).toHaveLength(10);
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   expect(results.runs).toBe(10);
   expect(results.durations.length + (results.outlierDurations?.length ?? 0)).toBe(10);
   expect(results.meanDuration).toBe(0);
@@ -275,6 +280,7 @@ describe('render count mode', () => {
     const results = await measureRenders(<View />, { scenario, writeFile: false });
 
     expect(scenario).toHaveBeenCalledTimes(3);
+    // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
     expect(results.runs).toBe(3);
     expect(results.counts).toHaveLength(3);
     expect(results.warmupDurations).toHaveLength(0);
