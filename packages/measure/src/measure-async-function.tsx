@@ -10,7 +10,8 @@ import {
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
 import type { MeasureResults } from './types';
 
-export type MeasureAsyncFunctionOptions = MeasureFunctionOptions;
+// oxlint-disable-next-line typescript/no-empty-object-type -- users can extend a public interface by declaration merging
+export interface MeasureAsyncFunctionOptions extends MeasureFunctionOptions {}
 
 // oxlint-disable-next-line quality/no-unknown-returns -- the result of the measured function is ignored
 type AsyncFunction = () => Promise<unknown>;
