@@ -25,6 +25,7 @@ Reassure is a performance testing toolkit for React and React Native, structured
 - [Project structure](docs/agents/structure.md)
 - [Domain language](docs/agents/domain.md)
 - [Coding style](docs/agents/style.md)
+- [Implementation notes](docs/agents/implementation-notes.md)
 - [Testing patterns](docs/agents/testing.md)
 - [Git & PR workflow](docs/agents/git-workflow.md)
 - [Dependency updates](docs/agents/deps-update.md)

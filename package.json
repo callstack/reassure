@@ -38,6 +38,7 @@
     "danger:local": "danger local -b main"
   },
   "devDependencies": {
+    "@callstack/oxlint-preset": "^0.1.0",
     "@changesets/cli": "^3.2.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.5",
@@ -45,9 +46,9 @@
     "danger": "^14.2.0",
     "eslint-plugin-n": "^18.6.0",
     "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.1.2000",
+    "oxlint": "^1.99.0",
     "reassure": "workspace:^",
+    "tsrs": "^7.1.0",
     "turbo": "^2.11.17",
     "typescript": "^6.0.3"
   },

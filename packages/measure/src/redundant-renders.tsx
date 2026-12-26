@@ -4,14 +4,12 @@ import type { JsonElement } from 'test-renderer';
 export type ElementJsonTree = JsonElement | JsonElement[] | null;
 
 export function detectRedundantUpdates(elementTrees: ElementJsonTree[], initialRenderCount: number): number[] {
+  const initialRendersBeforeFirstTree = initialRenderCount - 1;
   const result = [];
 
   for (let i = 1; i < elementTrees.length; i += 1) {
     if (isJsonTreeEqual(elementTrees[i], elementTrees[i - 1])) {
-      // We want to return correct render index, so we need to take into account:
-      // - initial render count that happened before we have access to the element tree
-      // - the fact that the last initial render is double counted as first element tree
-      result.push(i + initialRenderCount - 1);
+      result.push(initialRendersBeforeFirstTree + i);
     }
   }
 

@@ -1,6 +1,8 @@
 import type * as React from 'react';
 
-function loadTestingLibraryModule({ rntl, rtl }: { rntl?: Record<string, unknown>; rtl?: Record<string, unknown> }) {
+type TestingLibraryMock = { render: jest.Mock; cleanup: jest.Mock };
+
+function loadTestingLibraryModule({ rntl, rtl }: { rntl?: TestingLibraryMock; rtl?: TestingLibraryMock }) {
   jest.resetModules();
 
   jest.doMock('@testing-library/react-native', () => {
@@ -19,8 +21,8 @@ function loadTestingLibraryModule({ rntl, rtl }: { rntl?: Record<string, unknown
     return rtl;
   });
 
-  const configModule = require('../config') as typeof import('../config');
-  const testingLibraryModule = require('../testing-library') as typeof import('../testing-library');
+  const configModule = jest.requireActual<typeof import('../config')>('../config');
+  const testingLibraryModule = jest.requireActual<typeof import('../testing-library')>('../testing-library');
 
   return { configModule, testingLibraryModule };
 }

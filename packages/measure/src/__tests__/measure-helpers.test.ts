@@ -62,3 +62,15 @@ test('processRunResults applies warmupRuns option', () => {
     }
   `);
 });
+
+test('processRunResults keeps the deprecated `runs` field as the number of all runs, including outliers', () => {
+  const input = [100, 105, 98, 1000, 102].map((duration) => ({ duration, count: 1 }));
+
+  const results = processRunResults(input, { warmupRuns: 0, removeOutliers: true });
+
+  // oxlint-disable-next-line typescript/no-deprecated -- checks that the field still works until it is removed
+  expect(results.runs).toBe(5);
+  expect(results.counts).toHaveLength(5);
+  expect(results.durations).toHaveLength(4);
+  expect(results.outlierDurations).toEqual([1000]);
+});

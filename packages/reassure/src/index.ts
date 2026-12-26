@@ -4,6 +4,7 @@ export {
   measureAsyncFunction,
   configure,
   resetToDefaults,
+  // oxlint-disable-next-line typescript/no-deprecated -- the alias stays public until it is removed
   measurePerformance,
 } from '@callstack/reassure-measure';
 export { dangerReassure } from '@callstack/reassure-danger';

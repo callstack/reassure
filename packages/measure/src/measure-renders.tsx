@@ -1,11 +1,11 @@
 import * as logger from '@callstack/reassure-logger';
 import * as React from 'react';
 import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
-import { RunResult, processRunResults } from './measure-helpers';
+import { type RunResult, processRunResults } from './measure-helpers';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
 import { applyRenderPolyfills, revertRenderPolyfills } from './polyfills';
-import { ElementJsonTree, detectRedundantUpdates } from './redundant-renders';
+import { type ElementJsonTree, detectRedundantUpdates } from './redundant-renders';
 import { resolveTestingLibrary, getTestingLibrary } from './testing-library';
 import type { MeasureRendersResults } from './types';
 
@@ -19,6 +19,7 @@ export interface MeasureRendersOptions {
   warmupRuns?: number;
   removeOutliers?: boolean;
   wrapper?: React.ComponentType<{ children: React.ReactElement }>;
+  // oxlint-disable-next-line typescript/no-explicit-any -- `unknown` would break the scenarios of users
   scenario?: (screen: any) => Promise<any>;
   writeFile?: boolean;
   beforeEach?: () => Promise<void> | void;
@@ -52,14 +53,14 @@ export async function measurePerformance(
   return await measureRenders(ui, options);
 }
 
+type RenderResultWithJson = { toJSON: () => ElementJsonTree };
+
 async function measureRendersInternal(
   ui: React.ReactElement,
   options?: MeasureRendersOptions
 ): Promise<MeasureRendersResults> {
-  const runs = options?.runs ?? getDefaultRuns();
+  const { runs, warmupRuns, removeOutliers } = resolveRunOptions(options);
   const scenario = options?.scenario;
-  const warmupRuns = options?.warmupRuns ?? getDefaultWarmupRuns();
-  const removeOutliers = options?.removeOutliers ?? config.removeOutliers;
   const shouldCollectGarbageBetweenRuns = !isRenderCountMode();
 
   const { render, cleanup } = resolveTestingLibrary();
@@ -78,15 +79,13 @@ async function measureRendersInternal(
 
     let duration = 0;
     let count = 0;
-    let renderResult: any = null;
+    let renderResult: RenderResultWithJson | null = null;
 
-    const captureRenderDetails = () => {
-      // We capture render details only on the first run
+    const captureRenderDetailsOnFirstRun = () => {
       if (iteration !== 0) {
         return;
       }
 
-      // Initial render did not finish yet, so there is no "render" result yet and we cannot analyze the element tree.
       if (renderResult == null) {
         initialRenderCount += 1;
         return;
@@ -101,12 +100,13 @@ async function measureRendersInternal(
       duration += actualDuration;
       count += 1;
 
-      captureRenderDetails();
+      captureRenderDetailsOnFirstRun();
     };
 
     const uiToRender = buildUiToRender(ui, handleRender, options?.wrapper);
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- custom render functions are not typed
     renderResult = await render(uiToRender);
-    captureRenderDetails();
+    captureRenderDetailsOnFirstRun();
 
     if (scenario) {
       await scenario(renderResult);
@@ -130,6 +130,14 @@ async function measureRendersInternal(
       initialUpdateCount: initialRenderCount - 1,
       redundantUpdates: detectRedundantUpdates(renderJsonTrees, initialRenderCount),
     },
+  };
+}
+
+function resolveRunOptions(options?: MeasureRendersOptions) {
+  return {
+    runs: options?.runs ?? getDefaultRuns(),
+    warmupRuns: options?.warmupRuns ?? getDefaultWarmupRuns(),
+    removeOutliers: options?.removeOutliers ?? config.removeOutliers,
   };
 }
 

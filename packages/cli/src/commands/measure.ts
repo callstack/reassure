@@ -6,13 +6,14 @@ import type { MeasureMetadata, MeasureMode } from '@callstack/reassure-compare';
 import * as logger from '@callstack/reassure-logger';
 import type { CommandModule } from 'yargs';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
-import { applyCommonOptions, CommonOptions } from '../options';
+import { applyCommonOptions, type CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
 
-// Jest default testMatch: [ "**/__tests__/**/*.[jt]s?(x)", "**/?(*.)+(spec|test).[jt]s?(x)" ]
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
+
+type TestRunnerArgsAfterDoubleDash = string[];
 
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
@@ -22,8 +23,7 @@ export interface MeasureOptions extends CommonOptions {
   commitHash?: string;
   testMatch?: string[];
   testRegex?: string[];
-  /** Rest argument used for flags after `--` separator, will be passed to test runner. */
-  _?: string[];
+  _?: TestRunnerArgsAfterDoubleDash;
 }
 
 export function failOnUnsupportedNodeVersion(): boolean {
@@ -52,12 +52,7 @@ export async function run(options: MeasureOptions) {
 
   const mode: MeasureMode = options.mode ?? 'default';
 
-  const metadata: MeasureMetadata = {
-    creationDate: new Date().toISOString(),
-    branch: options?.branch ?? (await getGitBranch()),
-    commitHash: options?.commitHash ?? (await getGitCommitHash()),
-    mode,
-  };
+  const metadata = await buildMetadata(options, mode);
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);
@@ -85,13 +80,7 @@ export async function run(options: MeasureOptions) {
     return;
   }
 
-  const baseTestRunnerArgs =
-    process.env.TEST_RUNNER_ARGS !== undefined
-      ? splitTestRunnerArgs(process.env.TEST_RUNNER_ARGS)
-      : buildDefaultTestRunnerArgs(options);
-  const passthroughTestRunnerArgs = (options._ ?? []).map(String);
-
-  const nodeArgs = [...getNodeFlags(mode), testRunnerPath, ...baseTestRunnerArgs, ...passthroughTestRunnerArgs];
+  const nodeArgs = [...getNodeFlags(mode), testRunnerPath, ...buildTestRunnerArgs(options)];
   logger.verbose('Running tests using command:');
   logger.verbose(`$ ${process.execPath} \\\n    ${nodeArgs.map((arg) => JSON.stringify(arg)).join(' \\\n    ')}\n`);
 
@@ -121,7 +110,7 @@ export async function run(options: MeasureOptions) {
   }
 
   if (spawnInfo.status !== 0) {
-    logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${spawnInfo.status}`);
+    logger.error(`❌  Test runner (${testRunnerPath}) exited with error code ${String(spawnInfo.status)}`);
     process.exitCode = 1;
     return;
   }
@@ -151,18 +140,31 @@ export async function run(options: MeasureOptions) {
   }
 
   if (options.compare) {
-    if (existsSync(BASELINE_FILE)) {
-      await compare();
-    } else {
-      logger.log(
-        `Baseline performance file does not exist, run 'reassure --baseline' on your baseline code branch to create it.\n`
-      );
-      return;
-    }
+    await compareWithBaselineIfExists();
   }
 }
 
-export const command: CommandModule<{}, MeasureOptions> = {
+async function buildMetadata(options: MeasureOptions, mode: MeasureMode): Promise<MeasureMetadata> {
+  return {
+    creationDate: new Date().toISOString(),
+    branch: options.branch ?? (await getGitBranch()),
+    commitHash: options.commitHash ?? (await getGitCommitHash()),
+    mode,
+  };
+}
+
+async function compareWithBaselineIfExists() {
+  if (existsSync(BASELINE_FILE)) {
+    await compare();
+    return;
+  }
+
+  logger.log(
+    `Baseline performance file does not exist, run 'reassure --baseline' on your baseline code branch to create it.\n`
+  );
+}
+
+export const command: CommandModule<object, MeasureOptions> = {
   command: ['measure', '$0'],
   describe: '[Default] Gather performance measurements by running performance tests.',
   builder: (yargs) => {
@@ -253,6 +255,16 @@ function splitTestRunnerArgs(value: string): string[] {
   }
 
   return args;
+}
+
+function buildTestRunnerArgs(options: MeasureOptions): string[] {
+  const baseArgs =
+    process.env.TEST_RUNNER_ARGS !== undefined
+      ? splitTestRunnerArgs(process.env.TEST_RUNNER_ARGS)
+      : buildDefaultTestRunnerArgs(options);
+  const passthroughArgs = (options._ ?? []).map(String);
+
+  return [...baseArgs, ...passthroughArgs];
 }
 
 function buildDefaultTestRunnerArgs(options: MeasureOptions): string[] {

@@ -1,5 +1,5 @@
 import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode } from './config';
-import { MeasureFunctionOptions } from './measure-function';
+import type { MeasureFunctionOptions } from './measure-function';
 import {
   type RunResult,
   getCurrentTime,
@@ -10,10 +10,14 @@ import {
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
 import type { MeasureResults } from './types';
 
+// oxlint-disable-next-line typescript/no-empty-object-type -- users can extend a public interface by declaration merging
 export interface MeasureAsyncFunctionOptions extends MeasureFunctionOptions {}
 
+// oxlint-disable-next-line quality/no-unknown-returns -- the result of the measured function is ignored
+type AsyncFunction = () => Promise<unknown>;
+
 export async function measureAsyncFunction(
-  fn: () => Promise<unknown>,
+  fn: AsyncFunction,
   options?: MeasureAsyncFunctionOptions
 ): Promise<MeasureResults> {
   if (isRenderCountMode()) {
@@ -31,7 +35,7 @@ export async function measureAsyncFunction(
 }
 
 async function measureAsyncFunctionInternal(
-  fn: () => Promise<unknown>,
+  fn: AsyncFunction,
   options?: MeasureAsyncFunctionOptions
 ): Promise<MeasureResults> {
   const runs = options?.runs ?? getDefaultRuns();
