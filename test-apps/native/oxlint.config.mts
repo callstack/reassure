@@ -19,6 +19,7 @@ export default defineConfig({
   overrides: [
     {
       files: ['**/__perf__/**/*.{js,jsx,ts,tsx}', '**/*.{perf,perf-test}.{js,jsx,ts,tsx}'],
+      env: { jest: true },
       rules: {
         'no-restricted-properties': [
           'error',
