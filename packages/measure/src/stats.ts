@@ -18,10 +18,10 @@ export function median(values: number[]): number {
   return sortInPlaceAndGetMedian(new Float64Array(values));
 }
 
-export function mad(values: number[], precomputedMedian: number = median(values)): number {
+export function mad(values: number[], center: number = median(values)): number {
   const deviations = new Float64Array(values.length);
   for (let i = 0; i < values.length; i += 1) {
-    deviations[i] = Math.abs(values[i] - precomputedMedian);
+    deviations[i] = Math.abs(values[i] - center);
   }
 
   return sortInPlaceAndGetMedian(deviations);

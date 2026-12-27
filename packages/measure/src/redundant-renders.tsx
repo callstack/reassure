@@ -4,6 +4,8 @@ import type { JsonElement } from 'test-renderer';
 export type ElementJsonTree = JsonElement | JsonElement[] | null;
 
 export function detectRedundantUpdates(elementTrees: ElementJsonTree[], initialRenderCount: number): number[] {
+  // External fact: the element tree is available only after the initial render, so the first tree belongs to the last
+  // initial render.
   const initialRendersBeforeFirstTree = initialRenderCount - 1;
   const result = [];
 

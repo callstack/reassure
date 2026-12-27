@@ -21,7 +21,7 @@ import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/
 
 const PROBABILITY_CONSIDERED_SIGNIFICANT = 0.02;
 const MIN_SIGNIFICANT_RELATIVE_DURATION_DIFF = 0.05;
-const MIN_COUNT_DIFF_REPORTED_AS_CHANGED = 0.5;
+const COUNT_DIFF_THRESHOLD = 0.5;
 
 type CompareOptions = {
   baselineFile?: string;
@@ -192,7 +192,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     ? []
     : compared.filter((item) => !item.isDurationDiffSignificant).sort((a, b) => a.name.localeCompare(b.name));
   const countChanged = compared
-    .filter((item) => Math.abs(item.countDiff) > MIN_COUNT_DIFF_REPORTED_AS_CHANGED)
+    .filter((item) => Math.abs(item.countDiff) > COUNT_DIFF_THRESHOLD)
     .sort((a, b) => b.countDiff - a.countDiff);
   const renderIssues = withCurrent.filter(
     (item) => item.current.issues?.initialUpdateCount || item.current.issues?.redundantUpdates?.length

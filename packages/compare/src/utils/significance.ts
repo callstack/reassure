@@ -1,8 +1,9 @@
 // Ref: https://github.com/v8/v8/blob/master/test/benchmarks/csuite/compare-baseline.py
 
-const PROBABILITY_WHEN_NO_Z_SCORE_MATCHES = 0.2;
+const DEFAULT_PROBABILITY = 0.2;
 
-const TWO_SIDED_PROBABILITIES_BY_DESCENDING_Z_SCORE = [
+// External fact: lower bounds of the two-sided p-value of the normal distribution for each z-score.
+const TWO_SIDED_PROBABILITIES = [
   { minZScore: 2.575_829, probability: 0 },
   { minZScore: 2.326_348, probability: 0.01 },
   { minZScore: 2.170_091, probability: 0.02 },
@@ -23,6 +24,6 @@ export function computeZScore(baselineMean: number, baselineStdev: number, curre
 }
 
 export function computeProbability(z: number) {
-  const match = TWO_SIDED_PROBABILITIES_BY_DESCENDING_Z_SCORE.find(({ minZScore }) => z > minZScore);
-  return match?.probability ?? PROBABILITY_WHEN_NO_Z_SCORE_MATCHES;
+  const match = TWO_SIDED_PROBABILITIES.find(({ minZScore }) => z > minZScore);
+  return match?.probability ?? DEFAULT_PROBABILITY;
 }

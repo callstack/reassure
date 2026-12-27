@@ -86,6 +86,7 @@ async function measureRendersInternal(
         return;
       }
 
+      // External fact: React reports the initial render before `render()` returns, so there is no element tree yet.
       if (renderResult == null) {
         initialRenderCount += 1;
         return;
