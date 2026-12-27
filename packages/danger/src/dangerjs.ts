@@ -2,6 +2,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+// External fact: Danger defines these globals. Both show their message in the pull request after the CI run.
+// `warn` does not stop the run, and `markdown` accepts Markdown.
 declare function warn(message: string): void;
 declare function markdown(message: string): void;
 
