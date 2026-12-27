@@ -1,4 +1,4 @@
-/** @license Based on https://github.com/v8/v8/blob/master/test/benchmarks/csuite/compare-baseline.py */
+// Ref: https://github.com/v8/v8/blob/master/test/benchmarks/csuite/compare-baseline.py
 
 const PROBABILITY_WHEN_NO_Z_SCORE_MATCHES = 0.2;
 

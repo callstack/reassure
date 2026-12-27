@@ -1,7 +1,8 @@
-/** @license Adapted from https://github.com/sharkdp/hyperfine/blob/3b0918511aee4d6f8860bb663cb7a7af57bc3814/src/outlier_detection.rs */
+// Ref: https://github.com/sharkdp/hyperfine/blob/3b0918511aee4d6f8860bb663cb7a7af57bc3814/src/outlier_detection.rs
 
 import { mad, median } from './stats';
 
+// External fact: 1.4826 converts the median absolute deviation (MAD) to an estimate of the standard deviation.
 const MAD_TO_STANDARD_DEVIATION = 1.4826;
 const MAX_STANDARD_DEVIATIONS = 10;
 const OUTLIER_THRESHOLD = MAD_TO_STANDARD_DEVIATION * MAX_STANDARD_DEVIATIONS;

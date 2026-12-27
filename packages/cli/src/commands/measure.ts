@@ -11,9 +11,8 @@ import { getGitBranch, getGitCommitHash } from '../utils/git';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
 
+// External fact: the default `testMatch` of Jest is `**/__tests__/**/*.[jt]s?(x)` and `**/?(*.)+(spec|test).[jt]s?(x)`.
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
-
-type TestRunnerArgsAfterDoubleDash = string[];
 
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
@@ -23,7 +22,8 @@ export interface MeasureOptions extends CommonOptions {
   commitHash?: string;
   testMatch?: string[];
   testRegex?: string[];
-  _?: TestRunnerArgsAfterDoubleDash;
+  // External fact: yargs puts the arguments after the `--` separator in `_`. Reassure passes them to the test runner.
+  _?: string[];
 }
 
 export function failOnUnsupportedNodeVersion(): boolean {

@@ -121,6 +121,7 @@ export function loadFile(path: string): MeasureResults {
   };
 }
 
+// External fact: test paths use the separator of the operating system on which the tests ran.
 function toPosixTestPath(testPath: string | undefined): string | undefined {
   return testPath?.replaceAll('\\', '/');
 }

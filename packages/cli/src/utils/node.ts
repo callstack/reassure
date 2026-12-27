@@ -49,17 +49,21 @@ export function assertSupportedNodeVersion(version: string = process.versions.no
   }
 }
 
-const REDUCE_GARBAGE_COLLECTION_FREQUENCY = '--max-old-space-size=4096';
-const EXPOSE_MANUAL_GARBAGE_COLLECTION = '--expose-gc';
-const DISABLE_CONCURRENT_SWEEPING = '--no-concurrent-sweeping';
-const USE_ONLY_BASELINE_COMPILERS = '--max-opt=1';
+const MEMORY_FLAGS = [
+  // External fact: a larger heap reduces the garbage collection frequency.
+  '--max-old-space-size=4096',
+];
 
-const RENDER_COUNT_NODE_FLAGS = [REDUCE_GARBAGE_COLLECTION_FREQUENCY];
+const RENDER_COUNT_NODE_FLAGS = MEMORY_FLAGS;
+
 const DURATION_NODE_FLAGS = [
-  EXPOSE_MANUAL_GARBAGE_COLLECTION,
-  DISABLE_CONCURRENT_SWEEPING,
-  REDUCE_GARBAGE_COLLECTION_FREQUENCY,
-  USE_ONLY_BASELINE_COMPILERS,
+  // External fact: exposes the garbage collector, so that Reassure can run it manually.
+  '--expose-gc',
+  // External fact: concurrent sweeping makes measurements less stable.
+  '--no-concurrent-sweeping',
+  ...MEMORY_FLAGS,
+  // External fact: disables the optimizing compilers, and keeps the baseline ones: Sparkplug (JS) and Liftoff (WASM).
+  '--max-opt=1',
 ];
 
 export function getNodeFlags(mode: MeasureMode = 'default'): string[] {

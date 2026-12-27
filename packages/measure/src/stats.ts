@@ -32,6 +32,7 @@ function sortInPlaceAndGetMedian(values: Float64Array): number {
     throw new Error('Cannot calculate the median of an empty array');
   }
 
+  // External fact: typed arrays sort by number without a comparator, which is much faster.
   values.sort();
   const middle = Math.floor(values.length / 2);
   return values.length % 2 === 1 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
