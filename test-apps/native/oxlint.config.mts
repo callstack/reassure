@@ -5,6 +5,8 @@ const testFunctions = ['test', 'it', 'describe'];
 const FOCUSED = 'Unexpected focused test.';
 const DISABLED = 'Disabled test.';
 
+type RestrictedGlobal = string | { name: string; message?: string };
+
 const presetRestrictedGlobals = getPresetRestrictedGlobals();
 
 export default defineConfig({
@@ -63,6 +65,6 @@ function getPresetRestrictedGlobals() {
   return options;
 }
 
-function hasGlobals(options: unknown): options is { globals: unknown[] } {
+function hasGlobals(options: unknown): options is { globals: RestrictedGlobal[] } {
   return typeof options === 'object' && options !== null && 'globals' in options && Array.isArray(options.globals);
 }
