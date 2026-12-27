@@ -5,6 +5,8 @@ const testFunctions = ['test', 'it', 'describe'];
 const FOCUSED = 'Unexpected focused test.';
 const DISABLED = 'Disabled test.';
 
+const presetRestrictedGlobals = getPresetRestrictedGlobals();
+
 export default defineConfig({
   extends: [reactNative],
   env: reactNative.env,
@@ -14,7 +16,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['**/*.perf.{js,ts,tsx}'],
+      files: ['**/__perf__/**/*.{js,jsx,ts,tsx}', '**/*.{perf,perf-test}.{js,jsx,ts,tsx}'],
       rules: {
         'no-restricted-properties': [
           'error',
@@ -23,13 +25,19 @@ export default defineConfig({
         ],
         'no-restricted-globals': [
           'error',
-          ...['fit', 'fdescribe'].map(name => ({ name, message: FOCUSED })),
-          ...['xit', 'xtest', 'xdescribe'].map(name => ({ name, message: DISABLED })),
+          {
+            ...presetRestrictedGlobals,
+            globals: [
+              ...presetRestrictedGlobals.globals,
+              ...['fit', 'fdescribe'].map(name => ({ name, message: FOCUSED })),
+              ...['xit', 'xtest', 'xdescribe'].map(name => ({ name, message: DISABLED })),
+            ],
+          },
         ],
       },
     },
     {
-      files: ['*.config.js'],
+      files: ['metro.config.js'],
       rules: {
         'typescript/no-require-imports': 'off',
       },
@@ -44,3 +52,17 @@ export default defineConfig({
     },
   ],
 });
+
+function getPresetRestrictedGlobals() {
+  const rule = reactNative.rules?.['no-restricted-globals'];
+  const options: unknown = Array.isArray(rule) ? rule[1] : undefined;
+  if (!hasGlobals(options)) {
+    throw new Error('The `no-restricted-globals` options of the preset have an unknown format.');
+  }
+
+  return options;
+}
+
+function hasGlobals(options: unknown): options is { globals: unknown[] } {
+  return typeof options === 'object' && options !== null && 'globals' in options && Array.isArray(options.globals);
+}
