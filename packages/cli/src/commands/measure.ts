@@ -15,6 +15,8 @@ import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNo
 // External fact: the default `testMatch` of Jest is `**/__tests__/**/*.[jt]s?(x)` and `**/?(*.)+(spec|test).[jt]s?(x)`.
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
 
+const EXPERIMENTAL_MODES = new Set<MeasureMode>(['instruction-count']);
+
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
   mode?: MeasureMode;
@@ -57,6 +59,10 @@ function findSupportedEnvironment(mode: MeasureMode): MeasureEnvironment | undef
   return instructionCounter ? { instructionCounter } : undefined;
 }
 
+function formatMode(mode: MeasureMode): string {
+  return EXPERIMENTAL_MODES.has(mode) ? `${mode} (experimental)` : mode;
+}
+
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
 
@@ -72,7 +78,7 @@ export async function run(options: MeasureOptions) {
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);
-  logger.log(` - Mode: ${mode}\n`);
+  logger.log(` - Mode: ${formatMode(mode)}\n`);
 
   mkdirSync(RESULTS_DIRECTORY, { recursive: true });
 
@@ -195,7 +201,7 @@ export const command: CommandModule<object, MeasureOptions> = {
         choices: ['default', 'render-count', 'instruction-count'] as const,
         default: 'default' as const,
         describe:
-          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations. "instruction-count" measures CPU instructions (in millions) instead of time, which barely varies between runs; it needs hardware counters (Linux or macOS)',
+          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations. "instruction-count" (experimental) measures CPU instructions (in millions) instead of time, which barely varies between runs; it needs hardware counters (Linux or macOS)',
       })
       .option('compare', {
         type: 'boolean',

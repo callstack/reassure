@@ -61,6 +61,10 @@ If you run Jest yourself instead of using the `reassure` CLI, you can set the `R
 
 ## Instruction count mode (experimental)
 
+:::warning
+This mode is experimental. Its options, thresholds and output can change in any release.
+:::
+
 Durations change with CPU load, thermal state and the CI machine, so small regressions are hidden by noise. In instruction count mode Reassure measures the **number of CPU instructions** the JavaScript thread runs instead of time. The same code runs almost the same number of instructions on every run and on every machine of the same architecture, so the results are much steadier than durations:
 
 ```sh
@@ -87,6 +91,14 @@ steps:
 ```
 
 Before running the tests, the CLI checks that the counter works by counting a small loop. When it does not (the module is not built, access is denied, or the counter reads `0`), the CLI stops with an error that explains the cause, instead of writing results that are not meaningful.
+
+### What this mode does not measure
+
+An instruction count shows how much work the code does, not how long it takes. Use it to find changes that add work, such as extra renders or repeated calculations, and use the default mode to see the effect on time. A count does not show:
+
+- **Slow instructions**: a division or a read from main memory takes much longer than an addition, but each one counts as one instruction. A change to fewer but slower instructions looks like an improvement.
+- **Waiting time**, such as I/O and timers.
+- **Effects of the optimizing compilers**, because this mode turns them off.
 
 ### What changes in instruction count mode
 

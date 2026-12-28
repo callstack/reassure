@@ -128,6 +128,18 @@ describe('measure command', () => {
       });
     });
 
+    it('instruction-count mode is announced as experimental, and default mode is not', async () => {
+      mockTestRunner([RESULTS_FILE]);
+      jest.mocked(logger.log).mockClear();
+
+      await run({ ...options, mode: 'instruction-count' });
+      expect(jest.mocked(logger.log).mock.calls.flat().join('\n')).toContain('Mode: instruction-count (experimental)');
+
+      jest.mocked(logger.log).mockClear();
+      await run({ ...options, mode: 'default' });
+      expect(jest.mocked(logger.log).mock.calls.flat().join('\n')).not.toContain('experimental');
+    });
+
     it('instruction-count mode stops before running tests when the counter does not work', async () => {
       jest.mocked(checkInstructionCounter).mockImplementationOnce(() => {
         throw new Error('The instruction counter (linux:perf_event_open) does not count');
