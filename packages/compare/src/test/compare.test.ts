@@ -345,7 +345,6 @@ describe('compareResults instruction-count mode', () => {
   });
 
   it('should compare the lowest run, so runs with extra work do not move the result', () => {
-    // Some runs do ~3% extra work; the median would land on a different level on each side.
     const baseline = results([instructionEntry('two levels', [100, 100, 103, 103, 103])]);
     const current = results([instructionEntry('two levels', [100, 100, 100, 103, 103])]);
 

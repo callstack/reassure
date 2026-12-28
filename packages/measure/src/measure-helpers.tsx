@@ -46,21 +46,14 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
   };
 }
 
-/**
- * Current value of the measurement clock: milliseconds, or millions of CPU instructions in instruction-count mode.
- */
 export function getCurrentTime() {
   return isInstructionCountMode() ? readInstructionClock() : performance.now();
 }
 
-/**
- * In instruction-count mode, empties the young generation before each function run, so no scavenge lands inside the
- * run. V8 runs a scavenge on whichever thread picks it up first, and only the main thread is counted. A full GC is
- * avoided on purpose: it also drops compiled bytecode and inline caches, so every run would start cold.
- */
 export function prepareFunctionRun() {
   if (isInstructionCountMode()) {
-    (global.gc as ((options?: { type: 'minor' | 'major' }) => void) | undefined)?.({ type: 'minor' });
+    // External fact: a major GC also drops compiled bytecode and inline caches, so every run would start cold.
+    global.gc?.({ type: 'minor' });
   }
 }
 

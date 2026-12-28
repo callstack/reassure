@@ -1,3 +1,4 @@
+import type { MeasureEntry } from '../../types';
 import {
   formatCountChange,
   formatCountDiff,
@@ -6,7 +7,6 @@ import {
   formatPercentChange,
   getEntryDuration,
 } from '../format';
-import type { MeasureEntry } from '../../types';
 
 test(`formatCountChange`, () => {
   expect(formatCountChange(1, 2)).toMatchInlineSnapshot(`"2 → 1 (-1, -50.0%) 🟢"`);

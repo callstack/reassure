@@ -60,10 +60,6 @@ export function isInstructionCountMode(): boolean {
   return getMode() === 'instruction-count';
 }
 
-/**
- * Instruction counts barely vary between runs, so a run that looks like an outlier is real work (e.g. a GC), and
- * dropping it in one process but not in another moves the mean. Keep all runs unless configured otherwise.
- */
 export function getDefaultRemoveOutliers(): boolean {
   return explicitlyConfiguredValues.removeOutliers ?? (isInstructionCountMode() ? false : defaultConfig.removeOutliers);
 }

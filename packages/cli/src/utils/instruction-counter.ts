@@ -1,10 +1,6 @@
-import * as logger from '@callstack/reassure-logger';
 import { checkInstructionCounter } from '@callstack/reassure-instruction-counter';
+import * as logger from '@callstack/reassure-logger';
 
-/**
- * Checks the instruction counter before starting the test runner, so an unusable counter fails fast with a hint
- * instead of failing inside every test.
- */
 export function failOnUnusableInstructionCounter(): boolean {
   try {
     const { backend, loopInstructions } = checkInstructionCounter();

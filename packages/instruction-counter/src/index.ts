@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 
 interface NativeCounter {
   threadInstructions(): number;
@@ -19,7 +19,6 @@ export class InstructionCounterError extends Error {
   }
 }
 
-// Resolved from the package root, so it works from both the built output (lib/) and the sources (src/).
 const PACKAGE_ROOT = path.dirname(require.resolve('@callstack/reassure-instruction-counter/package.json'));
 const NATIVE_MODULE_PATH = path.join(PACKAGE_ROOT, 'build/Release/instruction_counter.node');
 
@@ -35,6 +34,7 @@ export function getInstructionCounter(): InstructionCounter {
 
   let native: NativeCounter;
   try {
+    // oxlint-disable-next-line typescript/no-require-imports, typescript/no-unsafe-assignment -- native modules can only be loaded with `require`
     native = require(NATIVE_MODULE_PATH);
   } catch (error) {
     throw new InstructionCounterError(
@@ -87,7 +87,7 @@ export function checkInstructionCounter(): CounterCheckResult {
     first = measureCheckLoop(counter);
     second = measureCheckLoop(counter);
   } catch (error) {
-    throw new InstructionCounterError(`${getPlatformHint(error)}`);
+    throw new InstructionCounterError(getPlatformHint(error));
   }
 
   if (first < CHECK_LOOP_ITERATIONS || second < CHECK_LOOP_ITERATIONS) {

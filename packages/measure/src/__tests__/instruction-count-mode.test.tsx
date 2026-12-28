@@ -5,7 +5,6 @@ import { measureAsyncFunction } from '../measure-async-function';
 import { measureFunction } from '../measure-function';
 import { measureRenders } from '../measure-renders';
 
-// The counter is faked: tests set how many instructions the "CPU" has retired.
 let mockRetiredInstructions = 0;
 let mockInstructionsPerRead = 0;
 
@@ -65,7 +64,7 @@ test('measureAsyncFunction reports millions of instructions', async () => {
 test('runs a minor GC before each function run, after beforeEach', async () => {
   const events: string[] = [];
   global.gc = ((options?: { type?: string }) => {
-    events.push(`gc:${options?.type}`);
+    events.push(`gc:${options?.type ?? 'unknown'}`);
   }) as typeof global.gc;
 
   await measureFunction(() => events.push('run'), {
@@ -119,7 +118,6 @@ test('measureRenders reports render durations from the instruction clock and res
 
   expect(results.durations).toHaveLength(2);
   for (const duration of results.durations) {
-    // Every clock read advances by exactly one million instructions, so durations are whole numbers of millions.
     expect(duration).toBeGreaterThan(0);
     expect(Number.isInteger(duration)).toBe(true);
   }

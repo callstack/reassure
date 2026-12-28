@@ -15,10 +15,10 @@ import type {
   MeasureMode,
   MeasureType,
 } from './types';
+import { getEntryDuration } from './utils/format';
 import { errors, warnings, logError, logWarning } from './utils/logs';
 import { computeProbability, computeZScore } from './utils/significance';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
-import { getEntryDuration } from './utils/format';
 import { DuplicatedNamesError, parseHeader, parseMeasureEntries } from './utils/validate';
 
 const PROBABILITY_CONSIDERED_SIGNIFICANT = 0.02;
@@ -128,14 +128,15 @@ function toPosixTestPath(testPath: string | undefined): string | undefined {
   return testPath?.replaceAll('\\', '/');
 }
 
+function getComparisonMode(currentMode: MeasureMode, baselineMode: MeasureMode | undefined): MeasureMode {
+  const hasModeMismatch = baselineMode !== undefined && baselineMode !== currentMode;
+  return hasModeMismatch ? 'render-count' : currentMode;
+}
+
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   const currentMode = getMeasureModeDefaultingForOldFiles(current);
   const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
-  // Durations in different modes are in different units (or absent), so a mismatch compares render counts only.
-  const mode: MeasureMode =
-    currentMode === 'render-count' || baselineMode === 'render-count' || (baselineMode && baselineMode !== currentMode)
-      ? 'render-count'
-      : currentMode;
+  const mode = getComparisonMode(currentMode, baselineMode);
   const isCountOnly = mode === 'render-count';
 
   const modeMismatchWarning = getModeMismatchWarning(currentMode, baselineMode);
@@ -296,19 +297,13 @@ function buildCompareEntry(
   };
 }
 
-/**
- * Instruction counts repeat closely run to run, so a plain threshold on the lowest run replaces the z-test: the z-test
- * treats the baseline mean as exact and flags tiny differences between nearly identical runs.
- * Thresholds come from same-code runs on CI: render scenarios stay within ~1.3%, function scenarios within a few %.
- */
 const INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD: Record<MeasureType, number> = {
   render: 0.02,
   function: 0.05,
   'async function': 0.05,
 };
 
-/** Smallest difference (in millions of instructions) treated as significant, so tiny scenarios do not flip. */
-const INSTRUCTION_COUNT_MIN_SIGNIFICANT_DIFF = 0.1;
+const MIN_SIGNIFICANT_DIFF_IN_MILLIONS_OF_INSTRUCTIONS = 0.1;
 
 function buildInstructionCountCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
   const currentDuration = getEntryDuration(current, 'instruction-count');
@@ -320,7 +315,7 @@ function buildInstructionCountCompareEntry(name: string, current: MeasureEntry, 
 
   const isDurationDiffSignificant =
     Math.abs(relativeDurationDiff) >= INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD[current.type] &&
-    Math.abs(durationDiff) >= INSTRUCTION_COUNT_MIN_SIGNIFICANT_DIFF;
+    Math.abs(durationDiff) >= MIN_SIGNIFICANT_DIFF_IN_MILLIONS_OF_INSTRUCTIONS;
 
   return {
     name,

@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 
 const NATIVE_MODULE_PATH = path.resolve(__dirname, '../../build/Release/instruction_counter.node');
 
@@ -7,7 +7,7 @@ type NativeMock = { threadInstructions: () => number; backend: () => string };
 function loadWithNative(native: NativeMock | (() => never)) {
   jest.resetModules();
   jest.doMock(NATIVE_MODULE_PATH, typeof native === 'function' ? native : () => native, { virtual: true });
-  return require('../index') as typeof import('../index');
+  return jest.requireActual<typeof import('../index')>('../index');
 }
 
 function countingNative(instructionsPerRead: number): NativeMock {
@@ -73,14 +73,14 @@ test('getInstructionCounter explains how to build the native module when it is m
   expect(() => getInstructionCounter()).toThrow(/node-gyp/);
 });
 
-// Needs a machine with working hardware counters, so it only runs when asked to.
+// External fact: many virtual machines have no working hardware counters.
 const describeOnHardware = process.env.REASSURE_TEST_HARDWARE_COUNTER ? describe : describe.skip;
 
 describeOnHardware('real hardware counter', () => {
   test('counts about twice the instructions for twice the work', () => {
     jest.resetModules();
     jest.dontMock(NATIVE_MODULE_PATH);
-    const { getInstructionCounter } = require('../index') as typeof import('../index');
+    const { getInstructionCounter } = jest.requireActual<typeof import('../index')>('../index');
     const counter = getInstructionCounter();
 
     const countLoop = (iterations: number) => {

@@ -9,9 +9,6 @@ export function formatPercent(value: number, fractionDigits = 1): string {
   return `${valueAsPercent.toFixed(fractionDigits)}%`;
 }
 
-/**
- * Instruction counts are steady enough that changes below 0.5% are real, so they are shown with two decimals.
- */
 export function formatPercentChange(value: number, mode?: MeasureMode): string {
   const isInstructionCount = mode === 'instruction-count';
   const fractionDigits = isInstructionCount ? 2 : 1;
@@ -23,9 +20,6 @@ export function formatPercentChange(value: number, mode?: MeasureMode): string {
   return `${value >= 0 ? '+' : '-'}${formatPercent(absValue, fractionDigits)}`;
 }
 
-/**
- * Formats a duration: milliseconds, or millions of CPU instructions in instruction-count mode.
- */
 export function formatDuration(duration: number, mode?: MeasureMode): string {
   return mode === 'instruction-count' ? `${duration.toFixed(2)} M instr` : `${duration.toFixed(1)} ms`;
 }
@@ -40,10 +34,6 @@ export function formatDurationDiff(value: number, mode?: MeasureMode): string {
   return mode === 'instruction-count' ? '0 M instr' : '0 ms';
 }
 
-/**
- * The value an entry is compared and reported by. Extra work in a run (GC, timers) only adds instructions, so the
- * lowest run is the cleanest instruction count; time keeps the mean.
- */
 export function getEntryDuration(entry: MeasureEntry, mode?: MeasureMode): number {
   if (mode === 'instruction-count' && entry.durations.length > 0) {
     return Math.min(...entry.durations);
@@ -111,7 +101,6 @@ function getDurationChangeSymbols(entry: CompareEntry) {
     return '';
   }
 
-  // A significant change is at least the mode's threshold (5% for time, less for instruction counts).
   if (entry.relativeDurationDiff > 0.33) return '🔴🔴';
   if (entry.relativeDurationDiff > 0) return '🔴';
   if (entry.relativeDurationDiff < -0.33) return '🟢🟢';

@@ -8,9 +8,9 @@ import type { CommandModule } from 'yargs';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, type CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
+import { failOnUnusableInstructionCounter } from '../utils/instruction-counter';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
-import { failOnUnusableInstructionCounter } from '../utils/instruction-counter';
 
 // External fact: the default `testMatch` of Jest is `**/__tests__/**/*.[jt]s?(x)` and `**/?(*.)+(spec|test).[jt]s?(x)`.
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
@@ -42,22 +42,21 @@ export function failOnUnsupportedNodeVersion(): boolean {
   }
 }
 
+function failOnUnsupportedEnvironment(mode: MeasureMode): boolean {
+  return failOnUnsupportedNodeVersion() || (mode === 'instruction-count' && failOnUnusableInstructionCounter());
+}
+
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
 
-  if (failOnUnsupportedNodeVersion()) {
+  const mode: MeasureMode = options.mode ?? 'default';
+  if (failOnUnsupportedEnvironment(mode)) {
     return;
   }
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 
-  const mode: MeasureMode = options.mode ?? 'default';
-
   const metadata = await buildMetadata(options, mode);
-
-  if (mode === 'instruction-count' && failOnUnusableInstructionCounter()) {
-    return;
-  }
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);

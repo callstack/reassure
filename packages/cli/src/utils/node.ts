@@ -70,25 +70,22 @@ const DURATION_NODE_FLAGS = [
   '--max-opt=1',
 ];
 
-/**
- * Flags that make V8 do the same work in every run, so instruction counts repeat run to run.
- */
 const INSTRUCTION_COUNT_NODE_FLAGS = [
   ...COMMON_NODE_FLAGS,
-  // Keep JS in the Ignition interpreter: no compiler tiers that kick in at different points per process.
-  // Unlike --jitless, this keeps WebAssembly, which Jest setups need (TS config files, es-module-lexer, parsers).
+  // External fact: compiler tiers start at different points in each process. These flags keep JS in the interpreter.
+  // `--jitless` does the same, but it turns off WebAssembly, which Jest setups need.
   '--no-opt',
   '--no-maglev',
   '--no-sparkplug',
-  // No background threads for compilation or GC: their timing would change what the main thread does.
+  // External fact: the timing of background compilation and GC threads changes what the main thread does.
   '--single-threaded',
   '--predictable',
-  // Without helper threads, incremental marking steps would run inside measured code at varying points.
+  // External fact: without helper threads, incremental marking steps run inside measured code at varying points.
   '--no-incremental-marking',
-  // Same hash table layout and Math.random() sequence in every process.
+  // External fact: V8 seeds the hash table layout and `Math.random()` differently in every process.
   '--hash-seed=1',
   '--random-seed=1',
-  // A fixed 128 MB young generation: after the minor GC Reassure runs before each run, a run never needs a scavenge.
+  // External fact: V8 resizes the young generation while running. At a fixed 128 MB, a run needs no scavenge.
   '--min-semi-space-size=128',
   '--max-semi-space-size=128',
 ];

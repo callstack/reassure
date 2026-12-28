@@ -34,7 +34,6 @@ describe('getNodeFlags', () => {
     expect(flags).toEqual(expect.arrayContaining(['--expose-gc', '--no-opt', '--no-maglev', '--no-sparkplug']));
     expect(flags).toEqual(expect.arrayContaining(['--single-threaded', '--predictable', '--no-incremental-marking']));
     expect(flags).toEqual(expect.arrayContaining(['--min-semi-space-size=128', '--max-semi-space-size=128']));
-    // --jitless would turn off WebAssembly, which Jest setups need.
     expect(flags).not.toContain('--jitless');
     expect(flags).not.toContain('--max-opt=1');
   });
