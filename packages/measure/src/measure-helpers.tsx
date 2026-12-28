@@ -1,5 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import * as logger from '@callstack/reassure-logger';
+import { isInstructionCountMode } from './config';
+import { readInstructionClock } from './instruction-clock';
 import { findOutliers } from './outlier-helpers';
 import { mean, std } from './stats';
 import type { MeasureResults } from './types';
@@ -45,7 +47,14 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
 }
 
 export function getCurrentTime() {
-  return performance.now();
+  return isInstructionCountMode() ? readInstructionClock() : performance.now();
+}
+
+export function prepareFunctionRun() {
+  if (isInstructionCountMode()) {
+    // External fact: a major GC also drops compiled bytecode and inline caches, so every run would start cold.
+    global.gc?.({ type: 'minor' });
+  }
 }
 
 const SKIPPED_MESSAGE =

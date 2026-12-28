@@ -56,16 +56,48 @@ const MEMORY_FLAGS = [
 
 const RENDER_COUNT_NODE_FLAGS = MEMORY_FLAGS;
 
-const DURATION_NODE_FLAGS = [
+const COMMON_NODE_FLAGS = [
   // External fact: exposes the garbage collector, so that Reassure can run it manually.
   '--expose-gc',
   // External fact: concurrent sweeping makes measurements less stable.
   '--no-concurrent-sweeping',
   ...MEMORY_FLAGS,
+];
+
+const DURATION_NODE_FLAGS = [
+  ...COMMON_NODE_FLAGS,
   // External fact: disables the optimizing compilers, and keeps the baseline ones: Sparkplug (JS) and Liftoff (WASM).
   '--max-opt=1',
 ];
 
+const INSTRUCTION_COUNT_NODE_FLAGS = [
+  ...COMMON_NODE_FLAGS,
+  // External fact: compiler tiers start at different points in each process. These flags keep JS in the interpreter.
+  // `--jitless` does the same, but it turns off WebAssembly, which Jest setups need.
+  '--no-opt',
+  '--no-maglev',
+  '--no-sparkplug',
+  // External fact: the timing of background compilation and GC threads changes what the main thread does.
+  '--single-threaded',
+  '--predictable',
+  // External fact: without helper threads, incremental marking steps run inside measured code at varying points.
+  '--no-incremental-marking',
+  // External fact: V8 seeds the hash table layout and `Math.random()` differently in every process.
+  '--hash-seed=1',
+  '--random-seed=1',
+  // External fact: V8 resizes the young generation while running. At a fixed 128 MB, a run needs no scavenge.
+  '--min-semi-space-size=128',
+  '--max-semi-space-size=128',
+];
+
 export function getNodeFlags(mode: MeasureMode = 'default'): string[] {
-  return mode === 'render-count' ? RENDER_COUNT_NODE_FLAGS : DURATION_NODE_FLAGS;
+  if (mode === 'render-count') {
+    return RENDER_COUNT_NODE_FLAGS;
+  }
+
+  if (mode === 'instruction-count') {
+    return INSTRUCTION_COUNT_NODE_FLAGS;
+  }
+
+  return DURATION_NODE_FLAGS;
 }

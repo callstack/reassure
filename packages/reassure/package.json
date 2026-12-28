@@ -63,6 +63,14 @@
     "react-native-builder-bob": "^0.44.1",
     "typescript": "^6.0.3"
   },
+  "peerDependencies": {
+    "@callstack/reassure-instruction-counter": "1.7.0"
+  },
+  "peerDependenciesMeta": {
+    "@callstack/reassure-instruction-counter": {
+      "optional": true
+    }
+  },
   "engines": {
     "node": ">=22.12.0"
   },

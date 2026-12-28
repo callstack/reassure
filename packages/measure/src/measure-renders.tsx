@@ -1,6 +1,12 @@
 import * as logger from '@callstack/reassure-logger';
 import * as React from 'react';
-import { config, getDefaultRuns, getDefaultWarmupRuns, isRenderCountMode, readEnvFlag } from './config';
+import {
+  getDefaultRemoveOutliers,
+  getDefaultRuns,
+  getDefaultWarmupRuns,
+  isRenderCountMode,
+  readEnvFlag,
+} from './config';
 import { type RunResult, processRunResults } from './measure-helpers';
 import { showFlagsOutputIfNeeded, writeTestStats } from './output';
 import { disableOwnerStacksIfNeeded } from './owner-stacks';
@@ -138,7 +144,7 @@ function resolveRunOptions(options?: MeasureRendersOptions) {
   return {
     runs: options?.runs ?? getDefaultRuns(),
     warmupRuns: options?.warmupRuns ?? getDefaultWarmupRuns(),
-    removeOutliers: options?.removeOutliers ?? config.removeOutliers,
+    removeOutliers: options?.removeOutliers ?? getDefaultRemoveOutliers(),
   };
 }
 

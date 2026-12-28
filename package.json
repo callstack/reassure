@@ -34,7 +34,8 @@
     "validate": "pnpm build && pnpm lint && pnpm format:check && pnpm lint:deps && pnpm typecheck && pnpm test",
     "changeset": "changeset",
     "version": "changeset version && pnpm install",
-    "publish": "pnpm build && changeset publish",
+    "prebuilds:download": "pnpm --filter @callstack/reassure-instruction-counter prebuilds:download",
+    "publish": "pnpm build && pnpm prebuilds:download && changeset publish",
     "danger:local": "danger local -b main"
   },
   "devDependencies": {

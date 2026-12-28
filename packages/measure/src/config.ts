@@ -24,14 +24,17 @@ const defaultConfig: Config = {
 
 const DEFAULT_OUTPUT_FILE = '.reassure/current.perf';
 
-const RENDER_COUNT_MODE_DEFAULTS = {
-  runs: 3,
-  warmupRuns: 0,
-} as const;
+export type Mode = 'default' | 'render-count' | 'instruction-count';
 
-export type Mode = 'default' | 'render-count';
+const RENDER_COUNT_MODE_WARMUP_RUNS = 0;
 
-const MODES: Mode[] = ['default', 'render-count'];
+const DEFAULT_RUNS: Record<Mode, number> = {
+  default: defaultConfig.runs,
+  'render-count': 3,
+  'instruction-count': 5,
+};
+
+const MODES: Mode[] = ['default', 'render-count', 'instruction-count'];
 
 export let config = defaultConfig;
 
@@ -56,16 +59,22 @@ export function isRenderCountMode(): boolean {
   return getMode() === 'render-count';
 }
 
+export function isInstructionCountMode(): boolean {
+  return getMode() === 'instruction-count';
+}
+
+export function getDefaultRemoveOutliers(): boolean {
+  return explicitlyConfiguredValues.removeOutliers ?? (isInstructionCountMode() ? false : defaultConfig.removeOutliers);
+}
+
 export function getDefaultRuns(): number {
-  return (
-    explicitlyConfiguredValues.runs ?? (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.runs : defaultConfig.runs)
-  );
+  return explicitlyConfiguredValues.runs ?? DEFAULT_RUNS[getMode()];
 }
 
 export function getDefaultWarmupRuns(): number {
   return (
     explicitlyConfiguredValues.warmupRuns ??
-    (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.warmupRuns : defaultConfig.warmupRuns)
+    (isRenderCountMode() ? RENDER_COUNT_MODE_WARMUP_RUNS : defaultConfig.warmupRuns)
   );
 }
 

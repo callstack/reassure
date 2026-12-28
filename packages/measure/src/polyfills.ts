@@ -1,18 +1,21 @@
-import { performance as perf } from 'node:perf_hooks';
+import { isInstructionCountMode } from './config';
+import { getCurrentTime } from './measure-helpers';
 import { getTestingLibrary } from './testing-library';
 
 export function applyRenderPolyfills() {
-  const testingLibrary = getTestingLibrary();
-  if (testingLibrary === 'react-native') {
+  if (shouldPolyfillPerformanceNow()) {
     polyfillPerformanceNow();
   }
 }
 
 export function revertRenderPolyfills() {
-  const testingLibrary = getTestingLibrary();
-  if (testingLibrary === 'react-native') {
+  if (shouldPolyfillPerformanceNow()) {
     restorePerformanceNow();
   }
+}
+
+function shouldPolyfillPerformanceNow(): boolean {
+  return getTestingLibrary() === 'react-native' || isInstructionCountMode();
 }
 
 // External fact: the React Native Jest preset replaces `performance.now()` with `Date.now()`:
@@ -24,7 +27,7 @@ let originalPerformanceNow: () => number;
 function polyfillPerformanceNow() {
   // oxlint-disable-next-line typescript/unbound-method -- restored later on the same object
   originalPerformanceNow = global.performance?.now;
-  global.performance.now = () => perf.now();
+  global.performance.now = () => getCurrentTime();
 }
 
 function restorePerformanceNow() {

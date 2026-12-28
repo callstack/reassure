@@ -12,8 +12,11 @@ import type {
   MeasureResults,
   MeasureEntry,
   MeasureHeader,
+  MeasureMetadata,
   MeasureMode,
+  MeasureType,
 } from './types';
+import { getEntryDuration } from './utils/format';
 import { errors, warnings, logError, logWarning } from './utils/logs';
 import { computeProbability, computeZScore } from './utils/significance';
 import { calculateEntryStability, calculateRunStability } from './utils/stability';
@@ -128,15 +131,14 @@ function toPosixTestPath(testPath: string | undefined): string | undefined {
 
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   const currentMode = getMeasureModeDefaultingForOldFiles(current);
-  const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
-  const mode: MeasureMode =
-    currentMode === 'render-count' || baselineMode === 'render-count' ? 'render-count' : 'default';
+  const mismatchWarning = baseline ? getMismatchWarning(current, baseline) : undefined;
+  const mode: MeasureMode = mismatchWarning ? 'render-count' : currentMode;
   const isCountOnly = mode === 'render-count';
 
-  const modeMismatchWarning = getModeMismatchWarning(currentMode, baselineMode);
-  if (modeMismatchWarning) {
-    logger.warn(`🟡 ${modeMismatchWarning}`);
-  }
+  const comparisonWarnings = [
+    mismatchWarning ?? getNodeVersionWarning(mode, current.metadata, baseline?.metadata),
+  ].filter((warning) => warning !== undefined);
+  comparisonWarnings.forEach((warning) => logger.warn(`🟡 ${warning}`));
 
   const uniqueNames = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries ?? {})])];
   const compared: CompareEntry[] = [];
@@ -151,7 +153,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     const baselineEntry = baseline?.entries[name];
 
     if (currentEntry && baselineEntry) {
-      compared.push(buildCompareEntry(name, currentEntry, baselineEntry));
+      compared.push(buildCompareEntry(name, currentEntry, baselineEntry, mode));
     } else if (currentEntry) {
       added.push({
         name,
@@ -213,7 +215,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     mode,
     metadata: { current: current.metadata, baseline: baseline?.metadata },
     errors,
-    warnings: modeMismatchWarning ? [...warnings, modeMismatchWarning] : warnings,
+    warnings: [...warnings, ...comparisonWarnings],
     significant,
     meaningless,
     countChanged,
@@ -225,10 +227,44 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   };
 }
 
-function getModeMismatchWarning(currentMode: MeasureMode, baselineMode?: MeasureMode): string | undefined {
-  if (!baselineMode || baselineMode === currentMode) return undefined;
+function getMismatchWarning(current: MeasureResults, baseline: MeasureResults): string | undefined {
+  return (
+    getModeMismatchWarning(
+      getMeasureModeDefaultingForOldFiles(current),
+      getMeasureModeDefaultingForOldFiles(baseline)
+    ) ?? getInstructionCounterMismatchWarning(current.metadata, baseline.metadata)
+  );
+}
+
+function getModeMismatchWarning(currentMode: MeasureMode, baselineMode: MeasureMode): string | undefined {
+  if (baselineMode === currentMode) return undefined;
 
   return `Baseline was measured in "${baselineMode}" mode, but current in "${currentMode}" mode. Only render counts are compared, durations and function measurements are not reported.`;
+}
+
+function getInstructionCounterMismatchWarning(
+  current: MeasureMetadata | undefined,
+  baseline: MeasureMetadata | undefined
+): string | undefined {
+  const currentCounter = current?.instructionCounter;
+  const baselineCounter = baseline?.instructionCounter;
+  if (!currentCounter || !baselineCounter || currentCounter === baselineCounter) return undefined;
+
+  return `Baseline instructions were counted with "${baselineCounter}", but current with "${currentCounter}". Only render counts are compared, instruction counts and function measurements are not reported.`;
+}
+
+function getNodeVersionWarning(
+  mode: MeasureMode,
+  current: MeasureMetadata | undefined,
+  baseline: MeasureMetadata | undefined
+): string | undefined {
+  const currentVersion = current?.nodeVersion;
+  const baselineVersion = baseline?.nodeVersion;
+  if (mode !== 'instruction-count' || !currentVersion || !baselineVersion || currentVersion === baselineVersion) {
+    return undefined;
+  }
+
+  return `Baseline was measured with Node.js ${baselineVersion}, but current with Node.js ${currentVersion}. A different Node.js version can change instruction counts even when the code is the same.`;
 }
 
 function withoutEntries(results: MeasureResults, excludedNames: Set<string>): MeasureResults {
@@ -250,7 +286,16 @@ function excludeFunctionEntriesSkippedInRenderCountMode(entries: Array<AddedEntr
   }
 }
 
-function buildCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
+function buildCompareEntry(
+  name: string,
+  current: MeasureEntry,
+  baseline: MeasureEntry,
+  mode: MeasureMode
+): CompareEntry {
+  if (mode === 'instruction-count') {
+    return buildInstructionCountCompareEntry(name, current, baseline);
+  }
+
   const durationDiff = current.meanDuration - baseline.meanDuration;
   const relativeDurationDiff = durationDiff / baseline.meanDuration;
   const countDiff = current.meanCount - baseline.meanCount;
@@ -267,6 +312,40 @@ function buildCompareEntry(name: string, current: MeasureEntry, baseline: Measur
   const isDurationDiffSignificant =
     prob < PROBABILITY_CONSIDERED_SIGNIFICANT &&
     Math.abs(relativeDurationDiff) >= MIN_SIGNIFICANT_RELATIVE_DURATION_DIFF;
+
+  return {
+    name,
+    type: current.type,
+    baseline,
+    current,
+    stability: calculateEntryStability(current, baseline),
+    durationDiff,
+    relativeDurationDiff,
+    isDurationDiffSignificant,
+    countDiff,
+    relativeCountDiff,
+  };
+}
+
+const INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD: Record<MeasureType, number> = {
+  render: 0.02,
+  function: 0.05,
+  'async function': 0.05,
+};
+
+const MIN_SIGNIFICANT_DIFF_IN_MILLIONS_OF_INSTRUCTIONS = 0.1;
+
+function buildInstructionCountCompareEntry(name: string, current: MeasureEntry, baseline: MeasureEntry): CompareEntry {
+  const currentDuration = getEntryDuration(current, 'instruction-count');
+  const baselineDuration = getEntryDuration(baseline, 'instruction-count');
+  const durationDiff = currentDuration - baselineDuration;
+  const relativeDurationDiff = durationDiff / baselineDuration;
+  const countDiff = current.meanCount - baseline.meanCount;
+  const relativeCountDiff = countDiff / baseline.meanCount;
+
+  const isDurationDiffSignificant =
+    Math.abs(relativeDurationDiff) >= INSTRUCTION_COUNT_SIGNIFICANT_THRESHOLD[current.type] &&
+    Math.abs(durationDiff) >= MIN_SIGNIFICANT_DIFF_IN_MILLIONS_OF_INSTRUCTIONS;
 
   return {
     name,

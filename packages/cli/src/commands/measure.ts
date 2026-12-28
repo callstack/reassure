@@ -8,11 +8,14 @@ import type { CommandModule } from 'yargs';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, type CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
+import { findUsableInstructionCounter } from '../utils/instruction-counter';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
 
 // External fact: the default `testMatch` of Jest is `**/__tests__/**/*.[jt]s?(x)` and `**/?(*.)+(spec|test).[jt]s?(x)`.
 const DEFAULT_TEST_MATCH = ['**/__perf__/**/*.[jt]s?(x)', '**/*.(perf|perf-test).[jt]s?(x)'];
+
+const EXPERIMENTAL_MODES = new Set<MeasureMode>(['instruction-count']);
 
 export interface MeasureOptions extends CommonOptions {
   baseline?: boolean;
@@ -41,22 +44,41 @@ export function failOnUnsupportedNodeVersion(): boolean {
   }
 }
 
+type MeasureEnvironment = Pick<MeasureMetadata, 'instructionCounter'>;
+
+function findSupportedEnvironment(mode: MeasureMode): MeasureEnvironment | undefined {
+  if (failOnUnsupportedNodeVersion()) {
+    return undefined;
+  }
+
+  if (mode !== 'instruction-count') {
+    return {};
+  }
+
+  const instructionCounter = findUsableInstructionCounter();
+  return instructionCounter ? { instructionCounter } : undefined;
+}
+
+function formatMode(mode: MeasureMode): string {
+  return EXPERIMENTAL_MODES.has(mode) ? `${mode} (experimental)` : mode;
+}
+
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
 
-  if (failOnUnsupportedNodeVersion()) {
+  const mode: MeasureMode = options.mode ?? 'default';
+  const environment = findSupportedEnvironment(mode);
+  if (!environment) {
     return;
   }
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 
-  const mode: MeasureMode = options.mode ?? 'default';
-
-  const metadata = await buildMetadata(options, mode);
+  const metadata = { ...(await buildMetadata(options, mode)), ...environment };
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);
-  logger.log(` - Mode: ${mode}\n`);
+  logger.log(` - Mode: ${formatMode(mode)}\n`);
 
   mkdirSync(RESULTS_DIRECTORY, { recursive: true });
 
@@ -150,6 +172,7 @@ async function buildMetadata(options: MeasureOptions, mode: MeasureMode): Promis
     branch: options.branch ?? (await getGitBranch()),
     commitHash: options.commitHash ?? (await getGitCommitHash()),
     mode,
+    nodeVersion: process.versions.node,
   };
 }
 
@@ -176,10 +199,10 @@ export const command: CommandModule<object, MeasureOptions> = {
       })
       .option('mode', {
         type: 'string',
-        choices: ['default', 'render-count'] as const,
+        choices: ['default', 'render-count', 'instruction-count'] as const,
         default: 'default' as const,
         describe:
-          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations',
+          'Measurement mode. "render-count" runs faster (fewer runs, no GC, optimizing JIT enabled) and reports only render counts, not durations. "instruction-count" (experimental) measures CPU instructions (in millions) instead of time, which barely varies between runs; it needs hardware counters (Linux or macOS)',
       })
       .option('compare', {
         type: 'boolean',

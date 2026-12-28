@@ -1,0 +1,42 @@
+name: Instruction Count
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !contains(github.ref, 'main')}}
+
+jobs:
+  check:
+    name: Check instruction count mode
+    # GitHub x64 runners do not give access to the hardware instruction counter.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup Deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Build
+        run: pnpm build && pnpm --filter @callstack/reassure-instruction-counter build:native
+
+      - name: Allow access to the hardware counter
+        run: sudo sysctl -w kernel.perf_event_paranoid=2
+
+      - name: Test the hardware counter
+        run: pnpm --filter @callstack/reassure-instruction-counter test
+        env:
+          REASSURE_TEST_HARDWARE_COUNTER: 1
+
+      - name: Compare the same code, then a known slowdown
+        working-directory: ./test-apps/native
+        run: node instruction-count-check.mts

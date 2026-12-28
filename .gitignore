@@ -12,6 +12,7 @@ jsconfig.json
 # Xcode
 #
 build/
+prebuilds/
 *.pbxuser
 !default.pbxuser
 *.mode1v3

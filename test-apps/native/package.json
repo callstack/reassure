@@ -18,6 +18,7 @@
     "@babel/preset-env": "^7.29.7",
     "@babel/runtime": "^7.29.10",
     "@callstack/oxlint-preset": "^0.2.0",
+    "@callstack/reassure-instruction-counter": "1.7.0",
     "@callstack/reassure-measure": "1.7.0",
     "@react-native-community/cli": "21.1.2",
     "@react-native-community/cli-platform-android": "21.1.2",
