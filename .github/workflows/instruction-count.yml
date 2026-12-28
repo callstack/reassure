@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Allow access to the hardware counter
+        run: sudo sysctl -w kernel.perf_event_paranoid=2
+
       - name: Test the hardware counter
         run: pnpm --filter @callstack/reassure-instruction-counter test
         env:

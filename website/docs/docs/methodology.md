@@ -74,9 +74,17 @@ reassure --mode instruction-count
 
 The instructions are read from the CPU hardware counters through a small native module (`@callstack/reassure-instruction-counter`), built with `node-gyp` when it is installed.
 
-- **Linux**: uses `perf_event_open`. `/proc/sys/kernel/perf_event_paranoid` must be `2` or lower (the default on most distributions). Containers and CI runners need access to the hardware counters. Some virtual machines hide them, and then the counters read `0`.
+- **Linux**: uses `perf_event_open`. `/proc/sys/kernel/perf_event_paranoid` must be `2` or lower. Ubuntu, also on GitHub runners, uses a higher value by default. To change it until the next restart, run `sudo sysctl -w kernel.perf_event_paranoid=2`. Containers and CI runners need access to the hardware counters. Some virtual machines hide them, and then the counters read `0`.
 - **macOS**: uses `thread_selfcounts`. No setup is needed.
 - **Windows**: not supported. Use the default mode.
+
+On GitHub Actions, use the `ubuntu-24.04-arm` runner, because the x64 runners have no hardware counter. Allow access to the counter before you run Reassure:
+
+```yaml
+runs-on: ubuntu-24.04-arm
+steps:
+  - run: sudo sysctl -w kernel.perf_event_paranoid=2
+```
 
 Before running the tests, the CLI checks that the counter works by counting a small loop. When it does not (the module is not built, access is denied, or the counter reads `0`), the CLI stops with an error that explains the cause, instead of writing results that are not meaningful.
 
