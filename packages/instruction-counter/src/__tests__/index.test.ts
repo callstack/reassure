@@ -1,6 +1,9 @@
 import * as path from 'node:path';
 
-const NATIVE_MODULE_PATH = path.resolve(__dirname, '../../build/Release/instruction_counter.node');
+const NATIVE_MODULE_PATH = path.resolve(
+  __dirname,
+  `../../prebuilds/${process.platform}-${process.arch}/instruction_counter.node`
+);
 
 type NativeMock = { threadInstructions: () => number; backend: () => string };
 
@@ -67,13 +70,13 @@ test('checkInstructionCounter says when the machine has no counter', () => {
   expect(() => checkInstructionCounter()).toThrow(/no hardware instruction counter/);
 });
 
-test('getInstructionCounter explains how to build the native module when it is missing', () => {
+test('getInstructionCounter names the supported platforms when there is no binary', () => {
   const { getInstructionCounter, InstructionCounterError } = loadWithNative(() => {
     throw new Error('Cannot find module');
   });
 
   expect(() => getInstructionCounter()).toThrow(InstructionCounterError);
-  expect(() => getInstructionCounter()).toThrow(/node-gyp/);
+  expect(() => getInstructionCounter()).toThrow(/Prebuilt binaries exist for/);
 });
 
 // External fact: many virtual machines have no working hardware counters.

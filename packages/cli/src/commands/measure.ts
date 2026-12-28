@@ -172,6 +172,7 @@ async function buildMetadata(options: MeasureOptions, mode: MeasureMode): Promis
     branch: options.branch ?? (await getGitBranch()),
     commitHash: options.commitHash ?? (await getGitCommitHash()),
     mode,
+    nodeVersion: process.versions.node,
   };
 }
 

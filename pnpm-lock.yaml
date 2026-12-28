@@ -235,9 +235,6 @@ importers:
       '@callstack/reassure-compare':
         specifier: 1.7.0
         version: link:../compare
-      '@callstack/reassure-instruction-counter':
-        specifier: 1.7.0
-        version: link:../instruction-counter
       '@callstack/reassure-logger':
         specifier: 1.7.0
         version: link:../logger
@@ -257,6 +254,9 @@ importers:
       '@babel/preset-typescript':
         specifier: ^7.29.7
         version: 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
+      '@callstack/reassure-instruction-counter':
+        specifier: 1.7.0
+        version: link:../instruction-counter
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -397,9 +397,6 @@ importers:
 
   packages/measure:
     dependencies:
-      '@callstack/reassure-instruction-counter':
-        specifier: 1.7.0
-        version: link:../instruction-counter
       '@callstack/reassure-logger':
         specifier: 1.7.0
         version: link:../logger
@@ -425,6 +422,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.10
         version: 7.29.10
+      '@callstack/reassure-instruction-counter':
+        specifier: 1.7.0
+        version: link:../instruction-counter
       '@react-native/jest-preset':
         specifier: ^0.89.1
         version: 0.89.1(@babel/core@7.29.7(supports-color@10.2.2))(react-native@0.89.1(@babel/core@7.29.7(supports-color@10.2.2))(@react-native-community/cli@21.1.2(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0)(supports-color@10.2.2)
@@ -517,6 +517,9 @@ importers:
       '@callstack/oxlint-preset':
         specifier: ^0.2.0
         version: 0.2.0(oxlint@1.99.0)(tsrs@7.1.0)
+      '@callstack/reassure-instruction-counter':
+        specifier: 1.7.0
+        version: link:../../packages/instruction-counter
       '@callstack/reassure-measure':
         specifier: 1.7.0
         version: link:../../packages/measure

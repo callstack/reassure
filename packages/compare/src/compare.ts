@@ -135,9 +135,10 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   const mode: MeasureMode = mismatchWarning ? 'render-count' : currentMode;
   const isCountOnly = mode === 'render-count';
 
-  if (mismatchWarning) {
-    logger.warn(`🟡 ${mismatchWarning}`);
-  }
+  const comparisonWarnings = [
+    mismatchWarning ?? getNodeVersionWarning(mode, current.metadata, baseline?.metadata),
+  ].filter((warning) => warning !== undefined);
+  comparisonWarnings.forEach((warning) => logger.warn(`🟡 ${warning}`));
 
   const uniqueNames = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries ?? {})])];
   const compared: CompareEntry[] = [];
@@ -214,7 +215,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     mode,
     metadata: { current: current.metadata, baseline: baseline?.metadata },
     errors,
-    warnings: mismatchWarning ? [...warnings, mismatchWarning] : warnings,
+    warnings: [...warnings, ...comparisonWarnings],
     significant,
     meaningless,
     countChanged,
@@ -250,6 +251,20 @@ function getInstructionCounterMismatchWarning(
   if (!currentCounter || !baselineCounter || currentCounter === baselineCounter) return undefined;
 
   return `Baseline instructions were counted with "${baselineCounter}", but current with "${currentCounter}". Only render counts are compared, instruction counts and function measurements are not reported.`;
+}
+
+function getNodeVersionWarning(
+  mode: MeasureMode,
+  current: MeasureMetadata | undefined,
+  baseline: MeasureMetadata | undefined
+): string | undefined {
+  const currentVersion = current?.nodeVersion;
+  const baselineVersion = baseline?.nodeVersion;
+  if (mode !== 'instruction-count' || !currentVersion || !baselineVersion || currentVersion === baselineVersion) {
+    return undefined;
+  }
+
+  return `Baseline was measured with Node.js ${baselineVersion}, but current with Node.js ${currentVersion}. A different Node.js version can change instruction counts even when the code is the same.`;
 }
 
 function withoutEntries(results: MeasureResults, excludedNames: Set<string>): MeasureResults {

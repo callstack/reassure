@@ -51,7 +51,6 @@
     "clean": "del lib"
   },
   "dependencies": {
-    "@callstack/reassure-instruction-counter": "1.7.0",
     "@callstack/reassure-logger": "1.7.0",
     "pretty-format": "^30.5.1",
     "react-test-config": "^1.0.0"
@@ -62,6 +61,7 @@
     "@babel/preset-react": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
     "@babel/runtime": "^7.29.10",
+    "@callstack/reassure-instruction-counter": "1.7.0",
     "@react-native/jest-preset": "^0.89.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/react-native": "^14.1.1",
@@ -78,7 +78,13 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
+    "@callstack/reassure-instruction-counter": "1.7.0",
     "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@callstack/reassure-instruction-counter": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22.12.0"

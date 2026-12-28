@@ -8,6 +8,7 @@ export const MeasureMetadataScheme = z.object({
   creationDate: z.iso.datetime().optional(),
   mode: MeasureModeScheme.optional(),
   instructionCounter: z.string().optional(),
+  nodeVersion: z.string().optional(),
 });
 
 export const MeasureHeaderScheme = z.object({

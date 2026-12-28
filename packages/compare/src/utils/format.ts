@@ -89,22 +89,23 @@ export function formatDurationChange(entry: CompareEntry, mode?: MeasureMode) {
     output += ` (${formatDurationDiff(entry.durationDiff, mode)}, ${formatPercentChange(entry.relativeDurationDiff, mode)})`;
   }
 
-  output += ` ${getDurationChangeSymbols(entry)}`;
+  output += ` ${getDurationChangeSymbols(entry, mode)}`;
 
   return output;
 }
 
-function getDurationChangeSymbols(entry: CompareEntry) {
+function getDurationChangeSymbols(entry: CompareEntry, mode?: MeasureMode) {
   if (!entry.isDurationDiffSignificant) {
     if (entry.relativeDurationDiff > 0.15) return '🔴';
     if (entry.relativeDurationDiff < -0.15) return '🟢';
     return '';
   }
 
+  const minMarkedChange = mode === 'instruction-count' ? 0 : 0.05;
   if (entry.relativeDurationDiff > 0.33) return '🔴🔴';
-  if (entry.relativeDurationDiff > 0) return '🔴';
+  if (entry.relativeDurationDiff > minMarkedChange) return '🔴';
   if (entry.relativeDurationDiff < -0.33) return '🟢🟢';
-  if (entry.relativeDurationDiff < 0) return ' 🟢';
+  if (entry.relativeDurationDiff < -minMarkedChange) return ' 🟢';
 
   return '';
 }

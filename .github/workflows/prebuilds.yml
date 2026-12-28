@@ -1,0 +1,77 @@
+name: Prebuilds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'packages/instruction-counter/**'
+      - '.github/workflows/prebuilds.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !contains(github.ref, 'main')}}
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-latest
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+          - platform: darwin-arm64
+            runner: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup Deps
+        uses: ./.github/actions/setup-deps
+
+      - name: Build the native module
+        run: pnpm --filter @callstack/reassure-instruction-counter build:native
+
+      - name: Load the native module
+        working-directory: packages/instruction-counter/prebuilds
+        run: |
+          file ${{ matrix.platform }}/instruction_counter.node
+          node -p "require('./${{ matrix.platform }}/instruction_counter.node').backend()"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: prebuild-${{ matrix.platform }}
+          path: packages/instruction-counter/prebuilds
+          if-no-files-found: error
+
+  collect:
+    name: Collect all platforms
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Download
+        uses: actions/download-artifact@v4
+        with:
+          pattern: prebuild-*
+          merge-multiple: true
+          path: packages/instruction-counter/prebuilds
+
+      - name: Check
+        run: node packages/instruction-counter/scripts/prebuilds.mjs check
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: prebuilds
+          path: packages/instruction-counter/prebuilds

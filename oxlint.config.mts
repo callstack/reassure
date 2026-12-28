@@ -35,6 +35,12 @@ export default defineConfig({
       },
     },
     {
+      files: ['packages/cli/src/utils/instruction-counter.ts', 'packages/measure/src/instruction-clock.ts'],
+      rules: {
+        'n/no-unpublished-require': ['error', { allowModules: ['@callstack/reassure-instruction-counter'] }],
+      },
+    },
+    {
       files: ['packages/reassure/src/bin/reassure.js'],
       rules: {
         'typescript/no-require-imports': 'off',

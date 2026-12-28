@@ -7,10 +7,9 @@ interface NativeCounter {
   backend(): string;
 }
 
-function getNativeModulePath(): string {
-  const packageRoot = path.dirname(require.resolve('@callstack/reassure-instruction-counter/package.json'));
-  return path.join(packageRoot, 'build/Release/instruction_counter.node');
-}
+const PACKAGE_ROOT = __dirname.replace(/[\\/](src|lib[\\/]commonjs)$/, '');
+const PLATFORM = `${process.platform}-${process.arch}`;
+const NATIVE_MODULE_PATH = path.join(PACKAGE_ROOT, 'prebuilds', PLATFORM, 'instruction_counter.node');
 
 let cachedCounter: InstructionCounter | undefined;
 
@@ -19,15 +18,14 @@ function getHardwareCounter(): InstructionCounter {
     return cachedCounter;
   }
 
-  const nativeModulePath = getNativeModulePath();
   let native: NativeCounter;
   try {
     // oxlint-disable-next-line typescript/no-require-imports, typescript/no-unsafe-assignment -- native modules can only be loaded with `require`
-    native = require(nativeModulePath);
+    native = require(NATIVE_MODULE_PATH);
   } catch (error) {
     throw new InstructionCounterError(
-      `The native instruction counter is not built (${nativeModulePath}). It is compiled on install with ` +
-        `node-gyp, which needs a C compiler. Reinstall dependencies with a compiler available.\n` +
+      `There is no working instruction counter for ${PLATFORM}. Prebuilt binaries exist for macOS (arm64) and ` +
+        `Linux (arm64, x64). Use the default (time) mode on other platforms.\n` +
         `Cause: ${error instanceof Error ? error.message : String(error)}`
     );
   }

@@ -27,7 +27,7 @@ jobs:
         uses: ./.github/actions/setup-deps
 
       - name: Build
-        run: pnpm build
+        run: pnpm build && pnpm --filter @callstack/reassure-instruction-counter build:native
 
       - name: Allow access to the hardware counter
         run: sudo sysctl -w kernel.perf_event_paranoid=2

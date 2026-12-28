@@ -1,8 +1,9 @@
-import type { MeasureEntry } from '../../types';
+import type { CompareEntry, MeasureEntry } from '../../types';
 import {
   formatCountChange,
   formatCountDiff,
   formatDuration,
+  formatDurationChange,
   formatDurationDiff,
   formatPercentChange,
   getEntryDuration,
@@ -43,6 +44,24 @@ describe('instruction-count durations', () => {
     expect(formatDuration(12.345, 'instruction-count')).toBe('12.35 M instr');
     expect(formatDurationDiff(0, 'instruction-count')).toBe('0 M instr');
     expect(formatDuration(12.345)).toBe('12.3 ms');
+  });
+
+  test('marks a small significant change only in instruction-count mode', () => {
+    const change: CompareEntry = {
+      name: 'scenario',
+      type: 'function',
+      baseline: entry([100]),
+      current: entry([103]),
+      stability: {},
+      durationDiff: 3,
+      relativeDurationDiff: 0.03,
+      isDurationDiffSignificant: true,
+      countDiff: 0,
+      relativeCountDiff: 0,
+    };
+
+    expect(formatDurationChange(change, 'instruction-count')).toContain('🔴');
+    expect(formatDurationChange(change)).not.toContain('🔴');
   });
 
   test('uses the lowest run in instruction-count mode and the mean otherwise', () => {

@@ -378,6 +378,22 @@ describe('compareResults instruction-count mode', () => {
     );
   });
 
+  it('should warn about different Node.js versions, but still compare instruction counts', () => {
+    const measuredWith = (nodeVersion: string, instructions: number) => ({
+      metadata: { mode: 'instruction-count' as const, instructionCounter: 'counter', nodeVersion },
+      entries: results([instructionEntry('render', [instructions])]).entries,
+    });
+
+    const result = compareResults(measuredWith('24.1.0', 110), measuredWith('22.1.0', 100));
+
+    expect(result.mode).toBe('instruction-count');
+    expect(result.significant.map((item) => item.name)).toEqual(['render']);
+    expect(result.warnings).toContainEqual(expect.stringContaining('Node.js 22.1.0'));
+    expect(compareResults(measuredWith('24.1.0', 110), measuredWith('24.1.0', 100)).warnings).not.toContainEqual(
+      expect.stringContaining('Node.js')
+    );
+  });
+
   it('should compare only render counts when one side was measured in time', () => {
     const baseline = {
       metadata: { mode: 'default' as const },

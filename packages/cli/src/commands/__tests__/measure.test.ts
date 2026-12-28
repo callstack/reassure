@@ -124,7 +124,8 @@ describe('measure command', () => {
       expect(env.REASSURE_MODE).toBe('instruction-count');
       expect(readHeader(RESULTS_FILE).metadata).toMatchObject({
         mode: 'instruction-count',
-        instructionCounter: 'test:fake',
+        instructionCounter: `test:fake (${process.arch})`,
+        nodeVersion: process.versions.node,
       });
     });
 
@@ -151,6 +152,18 @@ describe('measure command', () => {
       expect(spawnSyncMock).not.toHaveBeenCalled();
       expect(process.exitCode).toBe(1);
       expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('does not count');
+    });
+
+    it('instruction-count mode says how to install the optional package when it is missing', async () => {
+      jest.mocked(checkInstructionCounter).mockImplementationOnce(() => {
+        throw new Error("Cannot find module '@callstack/reassure-instruction-counter'\nRequire stack: ...");
+      });
+      jest.mocked(logger.error).mockClear();
+
+      await run({ ...options, mode: 'instruction-count' });
+
+      expect(spawnSyncMock).not.toHaveBeenCalled();
+      expect(jest.mocked(logger.error).mock.calls.flat().join('\n')).toContain('npm install -D');
     });
 
     it('default mode keeps the Node flags', async () => {
