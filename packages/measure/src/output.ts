@@ -1,5 +1,5 @@
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import * as logger from '@callstack/reassure-logger';
 import { getOutputFile, isRenderCountMode } from './config';
 import type { MeasureResults, MeasureType } from './types';

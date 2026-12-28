@@ -1,9 +1,9 @@
 import * as logger from '@callstack/reassure-logger';
 
-export let errors: string[] = [];
-export let warnings: string[] = [];
+export const errors: string[] = [];
+export const warnings: string[] = [];
 
-export function logError(message: string, ...args: any[]) {
+export function logError(message: string, ...args: unknown[]) {
   errors.push(message);
   logger.error(`🛑 ${message}`, ...args);
 }

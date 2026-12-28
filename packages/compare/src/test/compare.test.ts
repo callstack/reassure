@@ -1,6 +1,6 @@
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { compareResults, loadFile } from '../compare';
 import type { MeasureEntry } from '../types';
 import { DuplicatedNamesError } from '../utils/validate';
@@ -90,7 +90,7 @@ describe('loadFile', () => {
   });
 });
 
-function getThrownError(callback: () => unknown): Error {
+function getThrownError(callback: () => void): Error {
   try {
     callback();
   } catch (error) {
@@ -147,7 +147,7 @@ describe('compareResults', () => {
 
   it('should match test paths written with different path separators', () => {
     const posixPath = path.relative(process.cwd(), __filename).split(path.sep).join('/');
-    const windowsPath = posixPath.replace(/\//g, '\\');
+    const windowsPath = posixPath.replaceAll('/', '\\');
     const current = { entries: { 'ran file': entry('ran file', windowsPath) } };
     const baselineEntries = {
       'ran file': entry('ran file', posixPath),
@@ -187,7 +187,6 @@ describe('compareResults modes', () => {
 
   const entries = (list: MeasureEntry[]) => Object.fromEntries(list.map((item) => [item.name, item]));
 
-  // Same count, but significantly different duration: significant in default mode
   const defaultCurrent = (mode?: 'default' | 'render-count') => ({
     metadata: mode ? { mode } : {},
     entries: entries([

@@ -2,7 +2,8 @@ import * as logger from '@callstack/reassure-logger';
 
 export type TestingLibrary = 'react' | 'react-native' | { render: Render; cleanup: Cleanup };
 
-export type Render = (component: React.ReactElement<any>) => any | Promise<any>;
+// oxlint-disable-next-line typescript/no-explicit-any -- `unknown` would break the custom render functions of users
+export type Render = (component: React.ReactElement<any>) => any;
 export type Cleanup = () => void | Promise<void>;
 
 type Config = {
@@ -42,8 +43,9 @@ export function getMode(): Mode {
     return 'default';
   }
 
-  if (MODES.includes(value as Mode)) {
-    return value as Mode;
+  const mode = MODES.find((knownMode) => knownMode === value);
+  if (mode) {
+    return mode;
   }
 
   logger.warnOnce(`Unknown REASSURE_MODE value "${value}". Falling back to "default" mode.`);

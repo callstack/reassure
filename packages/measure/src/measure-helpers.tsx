@@ -1,4 +1,4 @@
-import { performance } from 'perf_hooks';
+import { performance } from 'node:perf_hooks';
 import * as logger from '@callstack/reassure-logger';
 import { findOutliers } from './outlier-helpers';
 import { mean, std } from './stats';
@@ -31,6 +31,7 @@ export function processRunResults(inputResults: RunResult[], options: ProcessRun
   const stdevCount = std(counts);
 
   return {
+    // oxlint-disable-next-line typescript/no-deprecated -- users can still read `runs`
     runs: runResults.length,
     meanDuration,
     stdevDuration,
@@ -52,6 +53,7 @@ const SKIPPED_MESSAGE =
 
 export function getSkippedMeasureResults(): MeasureResults {
   return {
+    // oxlint-disable-next-line typescript/no-deprecated -- users can still read `runs`
     runs: 0,
     meanDuration: 0,
     stdevDuration: 0,

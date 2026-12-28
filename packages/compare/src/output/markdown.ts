@@ -1,5 +1,5 @@
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import * as logger from '@callstack/reassure-logger';
 import * as md from 'ts-markdown-builder';
 import type {
@@ -32,8 +32,8 @@ export async function writeToMarkdown(filePath: string, data: CompareResult) {
   try {
     const markdown = buildMarkdown(data);
     await writeToFile(filePath, markdown);
-  } catch (error: any) {
-    logger.error(error);
+  } catch (error) {
+    logger.error(String(error));
     throw error;
   }
 }
@@ -69,19 +69,11 @@ function buildMarkdown(data: CompareResult) {
   }
 
   if (data.errors?.length) {
-    doc = [
-      ...doc, //
-      md.heading('Errors', { level: 2 }),
-      md.list(data.errors.map((text) => `🛑 ${text}`)),
-    ];
+    doc = [...doc, md.heading('Errors', { level: 2 }), md.list(data.errors.map((text) => `🛑 ${text}`))];
   }
 
   if (data.warnings?.length) {
-    doc = [
-      ...doc, //
-      md.heading('Warnings', { level: 2 }),
-      md.list(data.warnings.map((text) => `🟡 ${text}`)),
-    ];
+    doc = [...doc, md.heading('Warnings', { level: 2 }), md.list(data.warnings.map((text) => `🟡 ${text}`))];
   }
 
   if (!isCountOnly) {
@@ -96,7 +88,6 @@ function buildMarkdown(data: CompareResult) {
     ];
   }
 
-  // Skip renders counts if user only has function measurements
   const allEntries = [...data.significant, ...data.meaningless, ...data.added, ...data.removed];
   const hasRenderEntries = isCountOnly || allEntries.some((e) => e.type === 'render');
   if (hasRenderEntries) {
@@ -130,11 +121,7 @@ function buildMarkdown(data: CompareResult) {
   }
 
   if (data.stability) {
-    doc = [
-      ...doc, //
-      md.heading('Stability', { level: 3 }),
-      buildStabilitySection(data.stability),
-    ];
+    doc = [...doc, md.heading('Stability', { level: 3 }), buildStabilitySection(data.stability)];
   }
 
   return md.joinBlocks(doc);
@@ -248,7 +235,7 @@ function buildCountDetails(title: string, entry: MeasureEntry) {
 function formatRunDurations(values: number[]) {
   if (values.length === 0) return '(none)';
 
-  return values.map((v) => `${v.toFixed(1)}`).join(' ');
+  return values.map((v) => v.toFixed(1)).join(' ');
 }
 
 function buildRenderIssuesTable(entries: Array<CompareEntry | AddedEntry>) {

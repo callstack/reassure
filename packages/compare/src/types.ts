@@ -1,4 +1,3 @@
-/** Parsed performance results file. */
 import type { z } from 'zod';
 import type {
   MeasureEntryScheme,
@@ -8,9 +7,25 @@ import type {
   RenderIssuesScheme,
 } from './type-schemas';
 
+/** Header of performance results file. */
 export type MeasureHeader = z.infer<typeof MeasureHeaderScheme>;
+/** Metadata information for performance results. */
 export type MeasureMetadata = z.infer<typeof MeasureMetadataScheme>;
 export type MeasureMode = z.infer<typeof MeasureModeScheme>;
+/**
+ * Entry in the performance results file.
+ *
+ * - `name`: name of the test scenario
+ * - `testPath`: test file the scenario is in, relative to the working directory
+ * - `type`: type of the measured characteristic (render, function execution, async function execution)
+ * - `runs`: number of times the measurement test was run
+ * - `meanDuration`, `stdevDuration`: average and standard deviation of `durations`
+ * - `durations`: measured render/execution duration of each run, without outliers
+ * - `warmupDurations`: measured render/execution duration of each warmup run
+ * - `outlierDurations`: statistical outliers that were removed from `durations`
+ * - `meanCount`, `stdevCount`: average and standard deviation of `counts`
+ * - `counts`: measured render/execution count of each run
+ */
 export type MeasureEntry = z.infer<typeof MeasureEntryScheme>;
 export type RenderIssues = z.infer<typeof RenderIssuesScheme>;
 export type MeasureType = MeasureEntry['type'];

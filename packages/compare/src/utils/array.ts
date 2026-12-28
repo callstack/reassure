@@ -1,6 +1,3 @@
-/**
- * Count elements by key, sorted by key.
- */
 export function countBy<T>(elements: T[], getKey: (element: T) => string): Array<[string, number]> {
   const counts = new Map<string, number>();
   elements.forEach((element) => {

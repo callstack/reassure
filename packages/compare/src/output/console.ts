@@ -7,8 +7,8 @@ import type {
   RemovedEntry,
   SkippedEntry,
   EntryStability,
+  MeasureMetadata,
 } from '../types';
-import type { MeasureMetadata } from '../types';
 import { countBy } from '../utils/array';
 import {
   formatCount,
@@ -22,8 +22,6 @@ import {
 } from '../utils/format';
 
 export function printToConsole(data: CompareResult) {
-  // No need to log errors or warnings as these were be logged on the fly
-
   logger.log('❇️  Performance comparison results:');
   printMetadata('Current', data.metadata.current);
   printMetadata('Baseline', data.metadata.baseline);

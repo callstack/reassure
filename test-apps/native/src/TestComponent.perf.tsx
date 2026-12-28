@@ -30,9 +30,9 @@ test('<TestComponent size={50} />: 10 runs', async () => {
   const scenario = async () => {
     const button = screen.getByText('Action');
 
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 1');
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 2');
   };
 
@@ -43,9 +43,9 @@ test('<TestComponent size={50} />: 50 runs', async () => {
   const scenario = async () => {
     const button = screen.getByText('Action');
 
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 1');
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 2');
   };
 
@@ -56,9 +56,9 @@ test('<TestComponent size={500} />: 10 runs', async () => {
   const scenario = async () => {
     const button = screen.getByText('Action');
 
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 1');
-    fireEvent.press(button);
+    await fireEvent.press(button);
     await screen.findByText('Count: 2');
   };
 

@@ -1,5 +1,6 @@
-import rawConsole from 'console';
-import readline from 'readline';
+// External fact: Jest wraps `console.*` calls, so the logger needs the raw console object.
+import rawConsole from 'node:console';
+import readline from 'node:readline';
 import chalk from 'chalk';
 import { colors } from './colors';
 
@@ -25,8 +26,6 @@ const colorVerbose = chalk.hex(colors.verbose);
 export function configure(options: Partial<LoggerOptions>) {
   config = { ...config, ...options };
 }
-
-// Jest is wrapping console.* calls, so we need to get the raw console object.
 
 export function error(message: string, ...args: unknown[]) {
   rawConsole.error(colorError(message, ...args));

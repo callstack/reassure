@@ -1,11 +1,12 @@
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { configure, resetToDefaults } from '../config';
 import { writeTestStats } from '../output';
 import type { MeasureResults } from '../types';
 
 const stats: MeasureResults = {
+  // oxlint-disable-next-line typescript/no-deprecated -- `runs` stays public until it is removed
   runs: 1,
   meanDuration: 10,
   stdevDuration: 0,

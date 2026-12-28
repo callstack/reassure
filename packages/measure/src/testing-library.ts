@@ -1,5 +1,5 @@
 import * as logger from '@callstack/reassure-logger';
-import { config, Render, Cleanup } from './config';
+import { config, type Render, type Cleanup } from './config';
 
 type TestingLibraryApi = {
   render: Render;
@@ -8,6 +8,7 @@ type TestingLibraryApi = {
 
 let RNTL: TestingLibraryApi | undefined;
 try {
+  // oxlint-disable-next-line typescript/no-require-imports, typescript/no-unsafe-assignment -- only one of the testing libraries has to be installed
   RNTL = require('@testing-library/react-native');
 } catch {
   // Do nothing
@@ -15,13 +16,13 @@ try {
 
 let RTL: TestingLibraryApi | undefined;
 try {
+  // oxlint-disable-next-line typescript/no-require-imports, typescript/no-unsafe-assignment -- only one of the testing libraries has to be installed
   RTL = require('@testing-library/react');
 } catch {
   // Do nothing
 }
 
 export function resolveTestingLibrary(): TestingLibraryApi {
-  // Explicit testing library option
   if (config.testingLibrary) {
     if (config.testingLibrary === 'react-native') {
       if (!RNTL) {
@@ -55,7 +56,6 @@ export function resolveTestingLibrary(): TestingLibraryApi {
     );
   }
 
-  // Testing library auto-detection
   if (RNTL != null && RTL != null) {
     logger.warn(
       "Both '@testing-library/react-native' and '@testing-library/react' are installed. Using '@testing-library/react-native' by default.\n\nYou can resolve this warning by explicitly calling 'configure({ testingLibrary: 'react-native' })' or 'configure({ testingLibrary: 'react' })' in your test setup file."
