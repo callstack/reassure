@@ -24,12 +24,15 @@ const defaultConfig: Config = {
 
 const DEFAULT_OUTPUT_FILE = '.reassure/current.perf';
 
-const RENDER_COUNT_MODE_DEFAULTS = {
-  runs: 3,
-  warmupRuns: 0,
-} as const;
-
 export type Mode = 'default' | 'render-count' | 'instruction-count';
+
+const RENDER_COUNT_MODE_WARMUP_RUNS = 0;
+
+const DEFAULT_RUNS: Record<Mode, number> = {
+  default: defaultConfig.runs,
+  'render-count': 3,
+  'instruction-count': 5,
+};
 
 const MODES: Mode[] = ['default', 'render-count', 'instruction-count'];
 
@@ -65,15 +68,13 @@ export function getDefaultRemoveOutliers(): boolean {
 }
 
 export function getDefaultRuns(): number {
-  return (
-    explicitlyConfiguredValues.runs ?? (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.runs : defaultConfig.runs)
-  );
+  return explicitlyConfiguredValues.runs ?? DEFAULT_RUNS[getMode()];
 }
 
 export function getDefaultWarmupRuns(): number {
   return (
     explicitlyConfiguredValues.warmupRuns ??
-    (isRenderCountMode() ? RENDER_COUNT_MODE_DEFAULTS.warmupRuns : defaultConfig.warmupRuns)
+    (isRenderCountMode() ? RENDER_COUNT_MODE_WARMUP_RUNS : defaultConfig.warmupRuns)
   );
 }
 

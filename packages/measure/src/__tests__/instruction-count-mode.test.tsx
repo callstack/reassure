@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { View } from 'react-native';
-import { configure, getDefaultRemoveOutliers, getMode, resetToDefaults } from '../config';
+import {
+  configure,
+  getDefaultRemoveOutliers,
+  getDefaultRuns,
+  getDefaultWarmupRuns,
+  getMode,
+  resetToDefaults,
+} from '../config';
 import { measureAsyncFunction } from '../measure-async-function';
 import { measureFunction } from '../measure-function';
 import { measureRenders } from '../measure-renders';
@@ -102,6 +109,15 @@ test('keeps outliers by default, since a different count is real work', async ()
   expect(getDefaultRemoveOutliers()).toBe(false);
   expect(results.durations).toEqual([1, 1, 1, 1, 50]);
   expect(results.outlierDurations).toBeUndefined();
+});
+
+test('defaults to 5 runs and 1 warmup run, unless configured', () => {
+  expect(getDefaultRuns()).toBe(5);
+  expect(getDefaultWarmupRuns()).toBe(1);
+
+  configure({ runs: 8 });
+
+  expect(getDefaultRuns()).toBe(8);
 });
 
 test('still removes outliers when configured to', () => {
