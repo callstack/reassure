@@ -8,7 +8,7 @@ import type { CommandModule } from 'yargs';
 import { RESULTS_DIRECTORY, RESULTS_FILE, BASELINE_FILE } from '../constants';
 import { applyCommonOptions, type CommonOptions } from '../options';
 import { getGitBranch, getGitCommitHash } from '../utils/git';
-import { failOnUnusableInstructionCounter } from '../utils/instruction-counter';
+import { findUsableInstructionCounter } from '../utils/instruction-counter';
 import { configureLoggerOptions } from '../utils/logger';
 import { assertSupportedNodeVersion, getJestBinPath, getNodeFlags, UnsupportedNodeVersionError } from '../utils/node';
 
@@ -42,21 +42,33 @@ export function failOnUnsupportedNodeVersion(): boolean {
   }
 }
 
-function failOnUnsupportedEnvironment(mode: MeasureMode): boolean {
-  return failOnUnsupportedNodeVersion() || (mode === 'instruction-count' && failOnUnusableInstructionCounter());
+type MeasureEnvironment = Pick<MeasureMetadata, 'instructionCounter'>;
+
+function findSupportedEnvironment(mode: MeasureMode): MeasureEnvironment | undefined {
+  if (failOnUnsupportedNodeVersion()) {
+    return undefined;
+  }
+
+  if (mode !== 'instruction-count') {
+    return {};
+  }
+
+  const instructionCounter = findUsableInstructionCounter();
+  return instructionCounter ? { instructionCounter } : undefined;
 }
 
 export async function run(options: MeasureOptions) {
   configureLoggerOptions(options);
 
   const mode: MeasureMode = options.mode ?? 'default';
-  if (failOnUnsupportedEnvironment(mode)) {
+  const environment = findSupportedEnvironment(mode);
+  if (!environment) {
     return;
   }
 
   const measurementType = options.baseline ? 'Baseline' : 'Current';
 
-  const metadata = await buildMetadata(options, mode);
+  const metadata = { ...(await buildMetadata(options, mode)), ...environment };
 
   logger.log(`\n❇️  Running performance tests:`);
   logger.log(` - ${measurementType}: ${formatMetadata(metadata)}`);

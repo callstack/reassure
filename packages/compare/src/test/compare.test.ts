@@ -361,6 +361,23 @@ describe('compareResults instruction-count mode', () => {
     expect(compareResults(current, baseline).significant).toEqual([]);
   });
 
+  it('should compare only render counts when the sides used different instruction counters', () => {
+    const measuredWith = (instructionCounter: string, instructions: number) => ({
+      metadata: { mode: 'instruction-count' as const, instructionCounter },
+      entries: results([instructionEntry('render', [instructions])]).entries,
+    });
+
+    const result = compareResults(measuredWith('counter-a', 100), measuredWith('counter-b', 10));
+
+    expect(result.mode).toBe('render-count');
+    expect(result.significant).toEqual([]);
+    expect(result.warnings).toContainEqual(expect.stringContaining('"counter-b"'));
+
+    expect(compareResults(measuredWith('counter-a', 100), measuredWith('counter-a', 10)).mode).toBe(
+      'instruction-count'
+    );
+  });
+
   it('should compare only render counts when one side was measured in time', () => {
     const baseline = {
       metadata: { mode: 'default' as const },

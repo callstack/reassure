@@ -7,6 +7,7 @@ export const MeasureMetadataScheme = z.object({
   commitHash: z.string().optional(),
   creationDate: z.iso.datetime().optional(),
   mode: MeasureModeScheme.optional(),
+  instructionCounter: z.string().optional(),
 });
 
 export const MeasureHeaderScheme = z.object({

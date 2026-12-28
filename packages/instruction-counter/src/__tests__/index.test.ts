@@ -31,7 +31,10 @@ afterEach(() => {
 test('checkInstructionCounter passes when the counter counts the check loop', () => {
   const { checkInstructionCounter } = loadWithNative(countingNative(5_000_000));
 
-  expect(checkInstructionCounter()).toEqual({ backend: 'test:mock', loopInstructions: [5_000_000, 5_000_000] });
+  expect(checkInstructionCounter()).toEqual({
+    backend: 'test:mock',
+    details: 'check loop: 5000000, 5000000 instructions',
+  });
 });
 
 test('checkInstructionCounter fails when the counter opens but always reads 0', () => {

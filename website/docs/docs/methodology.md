@@ -99,7 +99,7 @@ Seed your random data generator in the test file or in a Jest setup file (for ex
 - **Fixed thresholds**: a change is significant when the lowest run changes by at least **2%** for renders, or **5%** for functions, and by at least **0.1M instructions**. The statistical test used for durations is not used, because the spread of the runs is too small for it to be meaningful.
 - **Two decimals**: percent changes are shown with two decimals (e.g. `-0.48%`), because changes below 1% are real in this mode.
 
-When the baseline and current files were measured in different modes, only render counts are compared, as described in [Mixed modes](#mixed-modes).
+When the baseline and current files were measured in different modes, or with different counters (for example, one on Linux and one on macOS), only render counts are compared, as described in [Mixed modes](#mixed-modes).
 
 ### Running Jest directly
 

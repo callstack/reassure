@@ -10,7 +10,7 @@ import { run } from '../measure';
 
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
 jest.mock('@callstack/reassure-instruction-counter', () => ({
-  checkInstructionCounter: jest.fn(() => ({ backend: 'test:fake', loopInstructions: [5_000_000, 5_000_000] })),
+  checkInstructionCounter: jest.fn(() => ({ backend: 'test:fake', details: 'fake' })),
 }));
 jest.mock('@callstack/reassure-compare', () => ({
   ...jest.requireActual('@callstack/reassure-compare'),
@@ -122,7 +122,10 @@ describe('measure command', () => {
       expect(args).toContain('--min-semi-space-size=128');
       expect(args).not.toContain('--max-opt=1');
       expect(env.REASSURE_MODE).toBe('instruction-count');
-      expect(readHeader(RESULTS_FILE).metadata.mode).toBe('instruction-count');
+      expect(readHeader(RESULTS_FILE).metadata).toMatchObject({
+        mode: 'instruction-count',
+        instructionCounter: 'test:fake',
+      });
     });
 
     it('instruction-count mode stops before running tests when the counter does not work', async () => {

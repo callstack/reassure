@@ -12,6 +12,7 @@ import type {
   MeasureResults,
   MeasureEntry,
   MeasureHeader,
+  MeasureMetadata,
   MeasureMode,
   MeasureType,
 } from './types';
@@ -128,20 +129,14 @@ function toPosixTestPath(testPath: string | undefined): string | undefined {
   return testPath?.replaceAll('\\', '/');
 }
 
-function getComparisonMode(currentMode: MeasureMode, baselineMode: MeasureMode | undefined): MeasureMode {
-  const hasModeMismatch = baselineMode !== undefined && baselineMode !== currentMode;
-  return hasModeMismatch ? 'render-count' : currentMode;
-}
-
 export function compareResults(current: MeasureResults, baseline: MeasureResults | null): CompareResult {
   const currentMode = getMeasureModeDefaultingForOldFiles(current);
-  const baselineMode = baseline ? getMeasureModeDefaultingForOldFiles(baseline) : undefined;
-  const mode = getComparisonMode(currentMode, baselineMode);
+  const mismatchWarning = baseline ? getMismatchWarning(current, baseline) : undefined;
+  const mode: MeasureMode = mismatchWarning ? 'render-count' : currentMode;
   const isCountOnly = mode === 'render-count';
 
-  const modeMismatchWarning = getModeMismatchWarning(currentMode, baselineMode);
-  if (modeMismatchWarning) {
-    logger.warn(`🟡 ${modeMismatchWarning}`);
+  if (mismatchWarning) {
+    logger.warn(`🟡 ${mismatchWarning}`);
   }
 
   const uniqueNames = [...new Set([...Object.keys(current.entries), ...Object.keys(baseline?.entries ?? {})])];
@@ -219,7 +214,7 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
     mode,
     metadata: { current: current.metadata, baseline: baseline?.metadata },
     errors,
-    warnings: modeMismatchWarning ? [...warnings, modeMismatchWarning] : warnings,
+    warnings: mismatchWarning ? [...warnings, mismatchWarning] : warnings,
     significant,
     meaningless,
     countChanged,
@@ -231,10 +226,30 @@ export function compareResults(current: MeasureResults, baseline: MeasureResults
   };
 }
 
-function getModeMismatchWarning(currentMode: MeasureMode, baselineMode?: MeasureMode): string | undefined {
-  if (!baselineMode || baselineMode === currentMode) return undefined;
+function getMismatchWarning(current: MeasureResults, baseline: MeasureResults): string | undefined {
+  return (
+    getModeMismatchWarning(
+      getMeasureModeDefaultingForOldFiles(current),
+      getMeasureModeDefaultingForOldFiles(baseline)
+    ) ?? getInstructionCounterMismatchWarning(current.metadata, baseline.metadata)
+  );
+}
+
+function getModeMismatchWarning(currentMode: MeasureMode, baselineMode: MeasureMode): string | undefined {
+  if (baselineMode === currentMode) return undefined;
 
   return `Baseline was measured in "${baselineMode}" mode, but current in "${currentMode}" mode. Only render counts are compared, durations and function measurements are not reported.`;
+}
+
+function getInstructionCounterMismatchWarning(
+  current: MeasureMetadata | undefined,
+  baseline: MeasureMetadata | undefined
+): string | undefined {
+  const currentCounter = current?.instructionCounter;
+  const baselineCounter = baseline?.instructionCounter;
+  if (!currentCounter || !baselineCounter || currentCounter === baselineCounter) return undefined;
+
+  return `Baseline instructions were counted with "${baselineCounter}", but current with "${currentCounter}". Only render counts are compared, instruction counts and function measurements are not reported.`;
 }
 
 function withoutEntries(results: MeasureResults, excludedNames: Set<string>): MeasureResults {
